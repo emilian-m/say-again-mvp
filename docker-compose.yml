@@ -1,0 +1,49 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    entrypoint: ["/bin/sh", "-c", "ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull $${OLLAMA_MODEL}; wait"]
+    environment:
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list | grep -q \"$${OLLAMA_MODEL%%:*}\""]
+      interval: 10s
+      timeout: 10s
+      retries: 180
+
+  sut:
+    build: ${SUT_REPO_DIR:-../say-again-sut-mvp}
+    depends_on:
+      ollama:
+        condition: service_healthy
+    command: ["--host", "0.0.0.0", "--port", "8765", "--ollama-host", "http://ollama:11434", "--ollama-model", "${OLLAMA_MODEL:-qwen2.5:7b}", "--piper-voice", "/app/de_DE-kerstin-medium.onnx"]
+    volumes:
+      - whisper_data:/root/.cache/huggingface
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8765), timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  evaluator:
+    build: .
+    profiles: ["evaluator"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+      sut:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+      OUTPUT_DIR: /output
+      CALL_TIMEOUT_SECONDS: ${CALL_TIMEOUT_SECONDS:-300}
+      JUDGE_TIMEOUT_SECONDS: ${JUDGE_TIMEOUT_SECONDS:-120}
+    volumes:
+      - ${OUTPUT_DIR:-./results}:/output
+    command: ["scenarios/de_clear_formal.yaml", "--sut-endpoint", "ws://sut:8765", "--output-dir", "/output"]
+
+volumes:
+  ollama_data:
+  whisper_data:
