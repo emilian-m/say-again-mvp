@@ -46,3 +46,22 @@ def test_optional_audio_command_is_discoverable():
     result = CliRunner().invoke(app, ["--help"])
     assert result.exit_code == 0
     assert "audio-check" in result.output and "batch" in result.output
+
+
+def test_interrupted_batch_counts_its_checkpointed_active_run(monkeypatch, tmp_path):
+    import pytest
+
+    async def cancel(scenario, endpoint, sut, model, voice, root):
+        a = RunArtifacts(root, {})
+        a.report.termination_reason = "interrupted"
+        a.finish("interrupted", "Cancelled")
+        a.close()
+        raise asyncio.CancelledError()
+
+    monkeypatch.setattr("sayagain.tooling.run_scenario", cancel)
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(batch(["A"], 1, "endpoint", "model", "voice", "sut", tmp_path))
+    saved = json.loads(next(tmp_path.glob("*/batch.json")).read_text())
+    assert saved["status"] == "interrupted"
+    assert len(saved["runs"]) == 1
+    assert saved["runs"][0]["status"] == "interrupted"

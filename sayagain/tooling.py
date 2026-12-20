@@ -11,7 +11,7 @@ import httpx
 from websockets.asyncio.client import connect
 from sayagain.artifacts import atomic_json
 from sayagain.audio_codec import wav_to_opus, opus_to_wav
-from sayagain.models import CallerScript
+from sayagain.models import CallerScript, EvalReport
 from sayagain.runner import run_scenario, RunFailure
 from sayagain.scenario import load_scenario
 from sayagain.speech import PiperSpeechSynthesizer
@@ -71,6 +71,22 @@ async def prepare(scenario_path, endpoint, model, voice, sut_endpoint, output_di
         print(f"Preparation evidence: {path.resolve()}", flush=True)
 
 
+def _batch_entry(report):
+    return {
+        "run_id": report.run_id,
+        "scenario": report.scenario_name,
+        "directory": report.run_id,
+        "status": report.status,
+        "task": report.metrics.task_completion_status,
+        "llm_task": report.metrics.llm_task_completion_status,
+        "slot_check": report.metrics.slot_check,
+        "iterations": report.metrics.iteration_count,
+        "total_duration_ms": report.metrics.total_duration_ms,
+        "model_statistics": report.model_statistics,
+        "error": report.error,
+    }
+
+
 async def batch(scenarios, repeats, endpoint, model, voice, sut_endpoint, output_dir):
     if repeats < 1 or not scenarios:
         raise ValueError("At least one scenario and repeat required")
@@ -99,25 +115,16 @@ async def batch(scenarios, repeats, endpoint, model, voice, sut_endpoint, output
                     )
                 except RunFailure as error:
                     report = error.report
-                summary["runs"].append(
-                    {
-                        "run_id": report.run_id,
-                        "scenario": report.scenario_name,
-                        "directory": report.run_id,
-                        "status": report.status,
-                        "task": report.metrics.task_completion_status,
-                        "llm_task": report.metrics.llm_task_completion_status,
-                        "slot_check": report.metrics.slot_check,
-                        "iterations": report.metrics.iteration_count,
-                        "total_duration_ms": report.metrics.total_duration_ms,
-                        "model_statistics": report.model_statistics,
-                        "error": report.error,
-                    }
-                )
+                summary["runs"].append(_batch_entry(report))
                 atomic_json(root / "batch.json", summary)
         summary["status"] = "completed"
     except BaseException:
         summary["status"] = "interrupted"
+        recorded = {entry["run_id"] for entry in summary["runs"]}
+        for path in sorted(root.glob("*/evaluation.json")):
+            report = EvalReport.model_validate_json(path.read_text())
+            if report.run_id not in recorded:
+                summary["runs"].append(_batch_entry(report))
         raise
     finally:
         summary["valid_judgments"] = sum(

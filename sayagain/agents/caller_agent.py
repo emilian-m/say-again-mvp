@@ -47,37 +47,56 @@ class OllamaCallerAgent:
             "appointment": scenario.appointment.model_dump(mode="json")
             if scenario.appointment
             else None,
-            "conversation": [t.model_dump(mode="json") for t in transcript.turns],
         }
+        messages = [
+            {
+                "role": "user",
+                "content": "<scenario_data>"
+                + json.dumps(data, ensure_ascii=False)
+                + "</scenario_data>",
+            }
+        ]
+        for turn in transcript.turns:
+            if turn.speaker == "caller":
+                messages.append(
+                    {
+                        "role": "assistant",
+                        "content": json.dumps(
+                            {"done": False, "utterance": turn.text}, ensure_ascii=False
+                        ),
+                    }
+                )
+            else:
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": json.dumps(
+                            {"bot_turn_id": turn.id, "bot_response": turn.text}, ensure_ascii=False
+                        ),
+                    }
+                )
         output_schema = {
             "anyOf": [
                 {
                     "type": "object",
-                    "properties": {
-                        "utterance": {"type": "string", "minLength": 1},
-                        "done": {"const": False},
-                    },
-                    "required": ["utterance", "done"],
+                    "properties": {"done": {"const": True}, "utterance": {"type": "null"}},
+                    "required": ["done", "utterance"],
                     "additionalProperties": False,
                 },
                 {
                     "type": "object",
-                    "properties": {"utterance": {"type": "null"}, "done": {"const": True}},
-                    "required": ["utterance", "done"],
+                    "properties": {
+                        "done": {"const": False},
+                        "utterance": {"type": "string", "minLength": 1},
+                    },
+                    "required": ["done", "utterance"],
                     "additionalProperties": False,
                 },
             ]
         }
         parsed = await self.client.generate(
             CALLER_SYSTEM_PROMPT,
-            [
-                {
-                    "role": "user",
-                    "content": "<scenario_data>"
-                    + json.dumps(data, ensure_ascii=False)
-                    + "</scenario_data>",
-                }
-            ],
+            messages,
             CallerTurnResponse,
             100,
             lambda x: self.validate(x, scenario, transcript),

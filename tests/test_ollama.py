@@ -133,12 +133,46 @@ def test_caller_generation_schema_excludes_null_continuation(monkeypatch):
 
     async def generate(*args, **kwargs):
         variants = kwargs["schema_override"]["anyOf"]
-        assert variants[0]["properties"]["done"] == {"const": False}
-        assert variants[0]["properties"]["utterance"]["type"] == "string"
-        assert variants[1]["properties"]["done"] == {"const": True}
-        assert variants[1]["properties"]["utterance"]["type"] == "null"
+        assert variants[1]["properties"]["done"] == {"const": False}
+        assert variants[1]["properties"]["utterance"]["type"] == "string"
+        assert variants[0]["properties"]["done"] == {"const": True}
+        assert variants[0]["properties"]["utterance"]["type"] == "null"
         return CallerTurnResponse(utterance="Hello", done=False)
 
     monkeypatch.setattr(caller.client, "generate", generate)
     scenario = load_scenario(Path(__file__).parents[1] / "scenarios/de_clear_formal.yaml")
     assert asyncio.run(caller.next_utterance(scenario, CallTranscript())) == "Hello"
+
+
+def test_caller_continues_actual_roles_without_protocol_metadata(monkeypatch):
+    from sayagain.agents.caller_agent import OllamaCallerAgent
+    from sayagain.models import CallTranscript, TurnEvent
+    from sayagain.scenario import load_scenario
+
+    agent = OllamaCallerAgent("http://unused", "model")
+
+    async def generate(system, messages, *args, **kwargs):
+        assert [m["role"] for m in messages] == ["user", "assistant", "user"]
+        assert json.loads(messages[1]["content"])["utterance"] == "Request"
+        assert json.loads(messages[2]["content"]) == {
+            "bot_turn_id": "t002",
+            "bot_response": "Confirmed",
+        }
+        assert "sut_transcription" not in str(messages)
+        return CallerTurnResponse(utterance=None, done=True)
+
+    monkeypatch.setattr(agent.client, "generate", generate)
+    t = CallTranscript(
+        turns=[
+            TurnEvent(speaker="caller", text="Request", timestamp_ms=0),
+            TurnEvent(speaker="bot", text="Confirmed", timestamp_ms=1),
+        ]
+    )
+    assert (
+        asyncio.run(
+            agent.next_utterance(
+                load_scenario(Path(__file__).parents[1] / "scenarios/de_clear_formal.yaml"), t
+            )
+        )
+        is None
+    )

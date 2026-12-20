@@ -2,7 +2,7 @@
 
 from importlib.resources import files
 
-CALLER_PROMPT_VERSION = "2.0.0"
+CALLER_PROMPT_VERSION = "2.2.0"
 JUDGE_PROMPT_VERSION = "3.1.0"
 
 
