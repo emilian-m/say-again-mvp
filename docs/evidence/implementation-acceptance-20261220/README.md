@@ -8,7 +8,7 @@ See the [acceptance report](../../implementation-acceptance-2026-12-20.md) for i
 - `audio-analysis.json`: independent cached offline transcription summary, including the two uncorroborated January bot dates and all 80 WAV measurements.
 - Earlier batch directories/probes are interrupted or unsuccessful development candidates. They remain raw evidence, not final-code reliability samples. Some early aggregate files omit an interrupted active run; inspect its `evaluation.json` checkpoint.
 - Failed native test/CLI invocation logs expose the diagnosed hidden-`.pth` Mac issue and sandbox socket denial. Successful locked suite logs are `pytest-locked-evaluator.log` and `pytest-locked-sut.log`. Native module-help logs demonstrate the fallback.
-- `run-configuration.json`, image inspections, dependency freezes, voice hashes, preparation/build/service logs and scripts establish provenance. No models or cache weights are committed.
+- `run-configuration.json`, image inspections, dependency freezes, voice hashes, preparation/build/service logs and scripts establish provenance. No models or cache weights are committed. `shutdown.jsonl` records both isolated services stopped after explicit `docker compose stop`; exit code 137 is accompanied by `oom_killed: false` for each service.
 
 Re-run evidence verification from the repository root with `PYTHONPATH=. uv run --locked python docs/evidence/implementation-acceptance-20261220/verify-evidence.py`. It checks all final reports/audio references and the unchanged original baseline manifest. `analyze-audio.py` summarizes already-recorded transcriptions without further inference. These scripts write their summary JSON; use a scratch copy if preserving archive bytes.
 
