@@ -49,6 +49,25 @@ class OllamaCallerAgent:
             else None,
             "conversation": [t.model_dump(mode="json") for t in transcript.turns],
         }
+        output_schema = {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "utterance": {"type": "string", "minLength": 1},
+                        "done": {"const": False},
+                    },
+                    "required": ["utterance", "done"],
+                    "additionalProperties": False,
+                },
+                {
+                    "type": "object",
+                    "properties": {"utterance": {"type": "null"}, "done": {"const": True}},
+                    "required": ["utterance", "done"],
+                    "additionalProperties": False,
+                },
+            ]
+        }
         parsed = await self.client.generate(
             CALLER_SYSTEM_PROMPT,
             [
@@ -62,5 +81,6 @@ class OllamaCallerAgent:
             CallerTurnResponse,
             100,
             lambda x: self.validate(x, scenario, transcript),
+            schema_override=output_schema,
         )
         return parsed.utterance

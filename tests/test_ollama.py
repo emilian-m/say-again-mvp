@@ -122,3 +122,23 @@ def test_caller_failure_retains_completed_turns_and_audio(monkeypatch, tmp_path)
         assert report.metrics.task_completion_status is None
         assert len(list(Path(report.run_directory).glob("*.wav"))) == 4
     assert len(list(tmp_path.glob("*/evaluation.json"))) == 2
+
+
+def test_caller_generation_schema_excludes_null_continuation(monkeypatch):
+    from sayagain.agents.caller_agent import OllamaCallerAgent
+    from sayagain.models import CallTranscript
+    from sayagain.scenario import load_scenario
+
+    caller = OllamaCallerAgent("http://unused", "model")
+
+    async def generate(*args, **kwargs):
+        variants = kwargs["schema_override"]["anyOf"]
+        assert variants[0]["properties"]["done"] == {"const": False}
+        assert variants[0]["properties"]["utterance"]["type"] == "string"
+        assert variants[1]["properties"]["done"] == {"const": True}
+        assert variants[1]["properties"]["utterance"]["type"] == "null"
+        return CallerTurnResponse(utterance="Hello", done=False)
+
+    monkeypatch.setattr(caller.client, "generate", generate)
+    scenario = load_scenario(Path(__file__).parents[1] / "scenarios/de_clear_formal.yaml")
+    assert asyncio.run(caller.next_utterance(scenario, CallTranscript())) == "Hello"
