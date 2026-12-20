@@ -12,7 +12,7 @@ from sayagain.prompts import JUDGE_PROMPT_VERSION, JUDGE_SYSTEM_PROMPT
 class JudgeResult(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     task_completion_status: Literal["completed", "partial", "failed"]
-    task_completion_turn_ids: list[str] = Field(max_length=3)
+    task_completion_turn_ids: list[str] = Field(max_length=1)
     misunderstood_turn_ids: list[str]
 
 
@@ -39,7 +39,12 @@ class OllamaJudgeAgent:
         return result
 
     async def evaluate(self, scenario: Scenario, transcript: CallTranscript) -> JudgeResult:
+        bot_ids = [t.id for t in transcript.turns if t.speaker == "bot"]
+        output_schema = JudgeResult.model_json_schema()
+        for field in ("task_completion_turn_ids", "misunderstood_turn_ids"):
+            output_schema["properties"][field]["items"] = {"type": "string", "enum": bot_ids}
         data = {
+            "allowed_bot_turn_ids": bot_ids,
             "caller_goal": scenario.caller.goal,
             "appointment": scenario.appointment.model_dump(mode="json")
             if scenario.appointment
@@ -61,4 +66,5 @@ class OllamaJudgeAgent:
             JudgeResult,
             400,
             lambda x: self._validate_result(x, transcript),
+            schema_override=output_schema,
         )

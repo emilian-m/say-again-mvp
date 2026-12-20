@@ -30,6 +30,7 @@ class StructuredClient:
         schema: type[T],
         max_tokens: int,
         validate: Callable[[T], T] | None = None,
+        schema_override: dict | None = None,
     ) -> T:
         self.calls += 1
         messages = list(messages)
@@ -37,7 +38,9 @@ class StructuredClient:
             payload = {
                 "model": self.model,
                 "messages": [{"role": "system", "content": system}, *messages],
-                "format": schema.model_json_schema(),
+                "format": schema_override
+                if schema_override is not None
+                else schema.model_json_schema(),
                 "stream": False,
                 "options": {"num_predict": max_tokens, "temperature": 0},
             }

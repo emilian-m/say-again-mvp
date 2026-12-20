@@ -169,3 +169,24 @@ def test_pending_acknowledgment_is_not_completion():
 def test_mixed_clock_formats_preserve_spoken_order():
     assert facts("von 10 Uhr auf 13:30 Uhr").times == [time(10), time(13, 30)]
     assert facts("von 09:30 Uhr auf 15 Uhr").times == [time(9, 30), time(15)]
+
+
+def test_judge_grammar_allows_only_bot_ids(monkeypatch):
+    import asyncio
+    from sayagain.agents.judge_agent import OllamaJudgeAgent
+
+    t = frozen("corrected-confirmation")
+    agent = OllamaJudgeAgent("http://unused", "model")
+
+    async def generate(*args, **kwargs):
+        schema = kwargs["schema_override"]
+        for field in ["task_completion_turn_ids", "misunderstood_turn_ids"]:
+            assert schema["properties"][field]["items"]["enum"] == ["t002", "t004", "t006"]
+        return JudgeResult(
+            task_completion_status="completed",
+            task_completion_turn_ids=["t006"],
+            misunderstood_turn_ids=["t002"],
+        )
+
+    monkeypatch.setattr(agent.client, "generate", generate)
+    assert asyncio.run(agent.evaluate(scenario(), t)).task_completion_turn_ids == ["t006"]
