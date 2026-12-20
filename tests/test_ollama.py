@@ -141,6 +141,7 @@ def test_caller_generation_schema_excludes_null_continuation(monkeypatch):
 
     monkeypatch.setattr(caller.client, "generate", generate)
     scenario = load_scenario(Path(__file__).parents[1] / "scenarios/de_clear_formal.yaml")
+    scenario.appointment = None
     assert asyncio.run(caller.next_utterance(scenario, CallTranscript())) == "Hello"
 
 

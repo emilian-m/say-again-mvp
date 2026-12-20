@@ -5,7 +5,8 @@ from pathlib import Path
 from typing import Protocol
 from pydantic import BaseModel, ConfigDict, model_validator
 from sayagain.models import CallTranscript, Scenario
-from sayagain.appointments import caller_fidelity, slot_check
+from sayagain.appointments import caller_fidelity
+from sayagain.caller_policy import followup_policy, validate_policy
 from sayagain.ollama_client import StructuredClient
 from sayagain.prompts import CALLER_PROMPT_VERSION, CALLER_SYSTEM_PROMPT
 
@@ -42,14 +43,13 @@ class OllamaCallerAgent:
         return caller_fidelity(value, scenario, transcript)
 
     async def next_utterance(self, scenario: Scenario, transcript: CallTranscript) -> str | None:
+        output_schema, policy = followup_policy(scenario, transcript)
         data = {
             "caller": scenario.caller.model_dump(mode="json"),
-            "confirmation_check": slot_check(
-                scenario, transcript, [t.id for t in transcript.turns if t.speaker == "bot"]
-            ),
             "appointment": scenario.appointment.model_dump(mode="json")
             if scenario.appointment
             else None,
+            "followup_policy": policy,
         }
         messages = [
             {
@@ -78,31 +78,12 @@ class OllamaCallerAgent:
                         ),
                     }
                 )
-        output_schema = {
-            "anyOf": [
-                {
-                    "type": "object",
-                    "properties": {"done": {"const": True}, "utterance": {"type": "null"}},
-                    "required": ["done", "utterance"],
-                    "additionalProperties": False,
-                },
-                {
-                    "type": "object",
-                    "properties": {
-                        "done": {"const": False},
-                        "utterance": {"type": "string", "minLength": 1},
-                    },
-                    "required": ["done", "utterance"],
-                    "additionalProperties": False,
-                },
-            ]
-        }
         parsed = await self.client.generate(
             CALLER_SYSTEM_PROMPT,
             messages,
             CallerTurnResponse,
             100,
-            lambda x: self.validate(x, scenario, transcript),
+            lambda x: self.validate(validate_policy(x, output_schema), scenario, transcript),
             schema_override=output_schema,
         )
         return parsed.utterance
