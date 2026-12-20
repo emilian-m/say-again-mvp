@@ -82,6 +82,10 @@ def confirmation_facts(text: str) -> Facts:
     result = facts(text)
     # Within one explicit rescheduling confirmation, "auf" identifies the destination.
     suffix = re.split(r"\bauf\b", text, flags=re.I)
+    if len(suffix) == 1:
+        suffix = re.split(
+            r"\b(?:wurde|wird|ist)\s+(?:(?:erfolgreich|jetzt|nun)\s+)?um\s+", text, flags=re.I
+        )
     if len(suffix) > 1:
         target = facts(suffix[-1])
         if target.dates:
@@ -134,8 +138,13 @@ def slot_check(scenario: Scenario, transcript: CallTranscript, evidence_ids: lis
         latest.text,
         re.I,
     )
+    # Tolerate this observed broken-German past-tense form only with its auxiliary.
+    if re.search(r"\bwurde\s+(?:erfolgreich\s+)?verschieben\b", latest.text, re.I):
+        affirmative = True
     negative = re.search(
-        r"\b(nicht|kein\w*|leider|prüfe|prüfen|storniert|abgesagt)\b", latest.text, re.I
+        r"\b(nicht|kein\w*|leider|prüfe|prüfen|storniert|abgesagt|wenn|falls|würde|könnte|geplant)\b",
+        latest.text,
+        re.I,
     )
     if latest.id not in evidence_ids:
         result["reason"] = "Latest explicit bot facts are not cited"
@@ -161,6 +170,14 @@ def caller_fidelity(value, scenario: Scenario, transcript: CallTranscript):
                 "Do not end: the bot has not confirmed the requested date and time; correct wrong details"
             )
         return value
+    surname = a.doctor.split()[-1]
+    if not transcript.turns and not re.search(
+        r"\b" + re.escape(surname) + r"\b", value.utterance, re.I
+    ):
+        raise ValueError(f"First request must name the appointment doctor: {a.doctor}")
+    named = re.findall(r"\b(?:Dr\.?|Doktor)\s+([\wäöüß-]+)", value.utterance, re.I)
+    if any(name.casefold() != surname.casefold() for name in named):
+        raise ValueError(f"Preserve the appointment doctor's name: {a.doctor}")
     parsed = facts(value.utterance)
     if parsed.uncertain:
         raise ValueError("Use explicit unambiguous German dates and times")

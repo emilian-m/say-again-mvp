@@ -134,7 +134,7 @@ def test_caller_cannot_round_target_time():
     with pytest.raises(ValueError, match="rounded"):
         caller_fidelity(
             CallerTurnResponse(
-                utterance="Ich möchte am 22. Februar 2027 von 10:00 Uhr auf 13:00 Uhr verschieben.",
+                utterance="Ich möchte bei Dr. Wagner am 22. Februar 2027 von 10:00 Uhr auf 13:00 Uhr verschieben.",
                 done=False,
             ),
             scenario(),
@@ -144,7 +144,7 @@ def test_caller_cannot_round_target_time():
 
 def test_original_time_is_allowed_and_target_preserved():
     value = CallerTurnResponse(
-        utterance="Bitte den Termin am 22. Februar 2027 von 10:00 Uhr auf 13:30 Uhr verschieben.",
+        utterance="Bitte den Termin bei Dr. Wagner am 22. Februar 2027 von 10:00 Uhr auf 13:30 Uhr verschieben.",
         done=False,
     )
     assert caller_fidelity(value, scenario(), CallTranscript()) is value
@@ -190,3 +190,43 @@ def test_judge_grammar_allows_only_bot_ids(monkeypatch):
 
     monkeypatch.setattr(agent.client, "generate", generate)
     assert asyncio.run(agent.evaluate(scenario(), t)).task_completion_turn_ids == ["t006"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Der Termin vom 22. Februar 2027 um 10 Uhr wurde erfolgreich um 13:30 Uhr verschoben.",
+        "Der Termin vom 22. Februar 2027 um 13:30 Uhr wurde verschieben.",
+    ],
+)
+def test_observed_rescheduling_result_forms(text):
+    assert slot_check(scenario(), transcript(text), ["t001"])["status"] == "matched"
+
+
+def test_unknown_or_pending_rescheduling_is_not_completed():
+    assert (
+        slot_check(
+            scenario(),
+            transcript("Der Termin am 22. Februar 2027 um 13:30 Uhr kann verschieben werden."),
+            ["t001"],
+        )["status"]
+        == "unknown"
+    )
+
+
+def test_first_request_preserves_doctor_and_never_renames_it():
+    for text in [
+        "Am 22. Februar 2027 bitte auf 13:30 Uhr verschieben.",
+        "Bei Dr. Müller am 22. Februar 2027 bitte auf 13:30 Uhr verschieben.",
+    ]:
+        with pytest.raises(ValueError):
+            caller_fidelity(
+                CallerTurnResponse(utterance=text, done=False), scenario(), CallTranscript()
+            )
+
+
+def test_hypothetical_confirmation_is_unknown():
+    t = transcript(
+        "Falls der Termin am 22. Februar 2027 um 13:30 Uhr bestätigt ist, melden wir uns."
+    )
+    assert slot_check(scenario(), t, ["t001"])["status"] == "unknown"
