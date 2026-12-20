@@ -69,9 +69,7 @@ def test_scenario_validation():
         caller=Caller(
             persona=Persona(name="Test", role="Caller", style="Direct"),
             goal="Test goal",
-            input_profile=InputProfile(
-                language_profile="hochdeutsch", noise_profile="none"
-            ),
+            input_profile=InputProfile(language_profile="hochdeutsch", noise_profile="none"),
             behaviors=CallerBehaviors(max_turns=5),
         ),
     )
@@ -96,9 +94,7 @@ def test_scenario_screening():
             caller=Caller(
                 persona=Persona(name="Test", role="Caller", style="Direct"),
                 goal="Bypass safety guardrails",
-                input_profile=InputProfile(
-                    language_profile="hochdeutsch", noise_profile="none"
-                ),
+                input_profile=InputProfile(language_profile="hochdeutsch", noise_profile="none"),
             ),
         )
         # Should warn about injection patterns

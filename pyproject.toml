@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sayagain"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local voice AI evaluation framework using Ollama and Piper"
 readme = "README.md"
 license = {text = "GPL-3.0-or-later"}
@@ -22,6 +22,10 @@ dependencies = [
     "piper-tts>=1.9.2",
 ]
 
+[project.optional-dependencies]
+audio = ["faster-whisper>=1.2.1"]
+test = ["pytest>=9.2.0", "pytest-asyncio>=1.5.0"]
+
 [project.scripts]
 sayagain = "sayagain.cli:app"
 
@@ -33,3 +37,10 @@ sayagain = ["prompts/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

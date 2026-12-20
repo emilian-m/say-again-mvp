@@ -1,8 +1,8 @@
 """A run exists before its scenario is parsed and survives every handled failure."""
+
 import json
 import logging
 import platform
-import subprocess
 import time
 import uuid
 from datetime import datetime, timezone
@@ -10,41 +10,63 @@ from pathlib import Path
 from sayagain.models import EvalReport
 from sayagain.prompts import CALLER_PROMPT_VERSION, JUDGE_PROMPT_VERSION
 
+
 def utc():
     return datetime.now(timezone.utc).isoformat()
 
+
 def atomic_json(path: Path, payload):
-    temp = path.with_suffix(path.suffix + '.tmp')
-    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temp.replace(path)
+
 
 class RunArtifacts:
     def __init__(self, root: str | Path, configuration: dict):
         self.started = time.monotonic()
-        run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ-') + uuid.uuid4().hex[:10]
+        run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:10]
         self.directory = Path(root).resolve() / run_id
         self.directory.mkdir(parents=True, exist_ok=False)
-        (self.directory / 'models').mkdir()
-        self.report = EvalReport(run_id=run_id, run_directory=str(self.directory), started_at=utc(),
-            caller_prompt_version=CALLER_PROMPT_VERSION, judge_prompt_version=JUDGE_PROMPT_VERSION,
-            configuration={**configuration, 'python': platform.python_version(), 'platform': platform.platform()})
-        self.handler = logging.FileHandler(self.directory / 'run.log', encoding='utf-8')
-        self.handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(message)s'))
+        (self.directory / "models").mkdir()
+        self.report = EvalReport(
+            run_id=run_id,
+            run_directory=str(self.directory),
+            started_at=utc(),
+            caller_prompt_version=CALLER_PROMPT_VERSION,
+            judge_prompt_version=JUDGE_PROMPT_VERSION,
+            configuration={
+                **configuration,
+                "python": platform.python_version(),
+                "platform": platform.platform(),
+            },
+        )
+        self.handler = logging.FileHandler(self.directory / "run.log", encoding="utf-8")
+        self.handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
         logging.getLogger().addHandler(self.handler)
         self.checkpoint()
-        print(f'Run directory: {self.directory}', flush=True)
+        print(f"Run directory: {self.directory}", flush=True)
 
     def checkpoint(self):
-        self.report.metrics.iteration_count = sum(t.speaker == 'bot' for t in self.report.transcript.turns)
+        self.report.metrics.iteration_count = sum(
+            t.speaker == "bot" for t in self.report.transcript.turns
+        )
         self.report.metrics.total_duration_ms = (time.monotonic() - self.started) * 1000
-        attempts = [json.loads(p.read_text()) for p in (self.directory / 'models').glob('*.json')]
+        attempts = [json.loads(p.read_text()) for p in (self.directory / "models").glob("*.json")]
         self.report.model_statistics = {
-            'requests': len(attempts),
-            'first_attempt_failures': sum(a.get('attempt') == 1 and a.get('validation_error') is not None for a in attempts),
-            'repairs': sum(a.get('attempt') == 2 for a in attempts),
-            'unrepaired_requests': sum(a.get('attempt') == 2 and a.get('validation_error') is not None for a in attempts),
+            "requests": len(attempts),
+            "first_attempt_failures": sum(
+                a.get("attempt") == 1
+                and (a.get("validation_error") is not None or a.get("transport_error") is not None)
+                for a in attempts
+            ),
+            "repairs": sum(a.get("attempt") == 2 for a in attempts),
+            "unrepaired_requests": sum(
+                a.get("attempt") == 2
+                and (a.get("validation_error") is not None or a.get("transport_error") is not None)
+                for a in attempts
+            ),
         }
-        atomic_json(self.directory / 'evaluation.json', self.report.model_dump(mode='json'))
+        atomic_json(self.directory / "evaluation.json", self.report.model_dump(mode="json"))
 
     def close(self):
         logging.getLogger().removeHandler(self.handler)

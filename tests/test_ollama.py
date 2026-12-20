@@ -1,80 +1,124 @@
 import asyncio
 import json
 from pathlib import Path
-from unittest.mock import AsyncMock
 import pytest
 from sayagain.agents.caller_agent import CallerTurnResponse
 from sayagain.ollama_client import StructuredClient
 from sayagain.runner import RunFailure, run_scenario
 from sayagain.models import TurnEvent
 
-@pytest.mark.parametrize('content',[
-    {}, {'utterance':None,'done':False}, {'utterance':' ','done':False},
-    {'utterance':'Danke','done':True}, {'utterance':None,'done':'true'},
-])
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        {},
+        {"utterance": None, "done": False},
+        {"utterance": " ", "done": False},
+        {"utterance": "Danke", "done": True},
+        {"utterance": None, "done": "true"},
+    ],
+)
 def test_invalid_caller_states_are_not_done(content):
     with pytest.raises(ValueError):
         CallerTurnResponse.model_validate(content)
 
+
 def test_explicit_caller_states():
-    assert CallerTurnResponse(utterance=None,done=True).done
-    assert CallerTurnResponse(utterance='Hallo',done=False).utterance=='Hallo'
+    assert CallerTurnResponse(utterance=None, done=True).done
+    assert CallerTurnResponse(utterance="Hallo", done=False).utterance == "Hallo"
+
 
 class FakeHTTP:
-    def __init__(self, replies): self.replies=iter(replies); self.requests=[]
-    async def __aenter__(self): return self
-    async def __aexit__(self,*args): pass
-    async def post(self,url,json):
+    def __init__(self, replies):
+        self.replies = iter(replies)
+        self.requests = []
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        pass
+
+    async def post(self, url, json):
         self.requests.append(json)
-        content=next(self.replies)
+        content = next(self.replies)
         import httpx
-        return httpx.Response(200,json={'message':{'content':content},'done_reason':'stop'},request=httpx.Request('POST',url))
 
-def test_raw_output_saved_before_validation_and_one_repair(monkeypatch,tmp_path):
-    fake=FakeHTTP(['{"utterance":null,"done":false}','{"utterance":"Hallo","done":false}'])
-    monkeypatch.setattr('sayagain.ollama_client.httpx.AsyncClient',lambda **kw:fake)
-    client=StructuredClient('http://local','model','caller','2.0.0',tmp_path)
-    result=asyncio.run(client.generate('prompt',[],CallerTurnResponse,100))
-    assert result.utterance=='Hallo'
-    records=[json.loads(p.read_text()) for p in sorted(tmp_path.glob('*.json'))]
-    assert len(records)==2
-    assert records[0]['validation_error'] and records[0]['raw_response']
-    assert records[0]['repair_instruction']
-    assert records[1]['validated']
-    assert records[0]['request']['options']['num_predict']==100
+        return httpx.Response(
+            200,
+            json={"message": {"content": content}, "done_reason": "stop"},
+            request=httpx.Request("POST", url),
+        )
 
-def test_second_invalid_response_is_final(monkeypatch,tmp_path):
-    fake=FakeHTTP(['{}','{}'])
-    monkeypatch.setattr('sayagain.ollama_client.httpx.AsyncClient',lambda **kw:fake)
-    with pytest.raises(ValueError,match='after one repair'):
-        asyncio.run(StructuredClient('http://local','model','caller','2',tmp_path).generate('prompt',[],CallerTurnResponse,100))
-    assert len(fake.requests)==2
+
+def test_raw_output_saved_before_validation_and_one_repair(monkeypatch, tmp_path):
+    fake = FakeHTTP(['{"utterance":null,"done":false}', '{"utterance":"Hallo","done":false}'])
+    monkeypatch.setattr("sayagain.ollama_client.httpx.AsyncClient", lambda **kw: fake)
+    client = StructuredClient("http://local", "model", "caller", "2.0.0", tmp_path)
+    result = asyncio.run(client.generate("prompt", [], CallerTurnResponse, 100))
+    assert result.utterance == "Hallo"
+    records = [json.loads(p.read_text()) for p in sorted(tmp_path.glob("*.json"))]
+    assert len(records) == 2
+    assert records[0]["validation_error"] and records[0]["raw_response"]
+    assert records[0]["repair_instruction"]
+    assert records[1]["validated"]
+    assert records[0]["request"]["options"]["num_predict"] == 100
+
+
+def test_second_invalid_response_is_final(monkeypatch, tmp_path):
+    fake = FakeHTTP(["{}", "{}"])
+    monkeypatch.setattr("sayagain.ollama_client.httpx.AsyncClient", lambda **kw: fake)
+    with pytest.raises(ValueError, match="after one repair"):
+        asyncio.run(
+            StructuredClient("http://local", "model", "caller", "2", tmp_path).generate(
+                "prompt", [], CallerTurnResponse, 100
+            )
+        )
+    assert len(fake.requests) == 2
+
 
 def test_invalid_scenario_still_has_report(tmp_path):
-    invalid=tmp_path/'bad.yaml'; invalid.write_text('- not a mapping')
+    invalid = tmp_path / "bad.yaml"
+    invalid.write_text("- not a mapping")
     with pytest.raises(RunFailure) as error:
-        asyncio.run(run_scenario(str(invalid),'http://unused',output_dir=tmp_path/'runs'))
-    report=error.value.report
-    assert report.status=='execution_error' and report.stage=='startup'
+        asyncio.run(run_scenario(str(invalid), "http://unused", output_dir=tmp_path / "runs"))
+    report = error.value.report
+    assert report.status == "execution_error" and report.stage == "startup"
     assert report.metrics.task_completion_status is None
-    assert (Path(report.run_directory)/'evaluation.json').is_file()
+    assert (Path(report.run_directory) / "evaluation.json").is_file()
 
-def test_caller_failure_retains_completed_turns_and_audio(monkeypatch,tmp_path):
-    async def failed_call(scenario,caller,synthesizer,output_dir,artifacts):
+
+def test_caller_failure_retains_completed_turns_and_audio(monkeypatch, tmp_path):
+    async def failed_call(scenario, caller, synthesizer, output_dir, artifacts):
         for n in range(2):
-            for speaker in ('caller','bot'):
-                filename=f'turn{n:02d}_{"sut" if speaker=="bot" else speaker}.wav'
-                (output_dir/filename).write_bytes(b'existing audio')
-                artifacts.report.transcript.turns.append(TurnEvent(id=f't{len(artifacts.report.transcript.turns)+1:03d}',speaker=speaker,text='Already exchanged',timestamp_ms=n,audio_file=filename))
-        artifacts.report.stage='caller'
-        raise ValueError('caller output invalid after one repair')
-    monkeypatch.setattr('sayagain.runner.run_call',failed_call)
+            for speaker in ("caller", "bot"):
+                filename = f"turn{n:02d}_{'sut' if speaker == 'bot' else speaker}.wav"
+                (output_dir / filename).write_bytes(b"existing audio")
+                artifacts.report.transcript.turns.append(
+                    TurnEvent(
+                        id=f"t{len(artifacts.report.transcript.turns) + 1:03d}",
+                        speaker=speaker,
+                        text="Already exchanged",
+                        timestamp_ms=n,
+                        audio_file=filename,
+                    )
+                )
+        artifacts.report.stage = "caller"
+        raise ValueError("caller output invalid after one repair")
+
+    monkeypatch.setattr("sayagain.runner.run_call", failed_call)
     for _ in range(2):
         with pytest.raises(RunFailure) as error:
-            asyncio.run(run_scenario(str(Path(__file__).parents[1]/'scenarios/de_clear_formal.yaml'),'http://unused',output_dir=tmp_path))
-        report=error.value.report
-        assert report.metrics.iteration_count==2
-        assert len(report.transcript.turns)==4
+            asyncio.run(
+                run_scenario(
+                    str(Path(__file__).parents[1] / "scenarios/de_clear_formal.yaml"),
+                    "http://unused",
+                    output_dir=tmp_path,
+                )
+            )
+        report = error.value.report
+        assert report.metrics.iteration_count == 2
+        assert len(report.transcript.turns) == 4
         assert report.metrics.task_completion_status is None
-        assert len(list(Path(report.run_directory).glob('*.wav')))==4
-    assert len(list(tmp_path.glob('*/evaluation.json')))==2
+        assert len(list(Path(report.run_directory).glob("*.wav"))) == 4
+    assert len(list(tmp_path.glob("*/evaluation.json"))) == 2
