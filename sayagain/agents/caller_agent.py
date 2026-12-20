@@ -1,111 +1,41 @@
-"""Caller agent: generate only the evaluator's next caller utterance."""
-
-import asyncio
-import html
+"""Caller utterances have explicit, validated continuing/finished states."""
 import json
-import logging
+from pathlib import Path
 from typing import Protocol
-
 from pydantic import BaseModel, ConfigDict, model_validator
-
 from sayagain.models import CallTranscript, Scenario
-from sayagain.ollama_client import chat
+from sayagain.ollama_client import StructuredClient
 from sayagain.prompts import CALLER_PROMPT_VERSION, CALLER_SYSTEM_PROMPT
 
-logger = logging.getLogger(__name__)
-
-
 class CallerPhraseAgent(Protocol):
-    """Generate the caller's next phrase or end the conversation."""
-
-    async def next_utterance(
-        self, scenario: Scenario, transcript: CallTranscript
-    ) -> str | None:
-        """Return the next utterance or None to end the call."""
-
+    async def next_utterance(self, scenario: Scenario, transcript: CallTranscript) -> str | None: ...
 
 class CallerTurnResponse(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    utterance: str | None = None
-    done: bool = False
-
-    @model_validator(mode="after")
-    def validate_turn(self) -> "CallerTurnResponse":
-        if self.done:
-            self.utterance = None
-        if not self.done and (self.utterance is None or not self.utterance.strip()):
-            raise ValueError("A continuing caller turn must include an utterance.")
+    model_config = ConfigDict(extra='forbid', strict=True)
+    utterance: str | None
+    done: bool
+    @model_validator(mode='after')
+    def validate_turn(self):
+        if self.done and self.utterance is not None:
+            raise ValueError('A finished turn requires utterance=null')
+        if not self.done and (not self.utterance or not self.utterance.strip()):
+            raise ValueError('A continuing caller turn must include an utterance')
         return self
 
-
 class OllamaCallerAgent:
-    """Generate caller turns with a versioned caller prompt."""
-
     prompt_version = CALLER_PROMPT_VERSION
+    def __init__(self, endpoint: str, model: str, artifact_dir: Path | None = None):
+        self.client = StructuredClient(endpoint, model, 'caller', self.prompt_version, artifact_dir)
 
-    def __init__(self, endpoint: str, model: str) -> None:
-        self._endpoint = endpoint
-        self._model = model
+    def validate(self, value: CallerTurnResponse, scenario: Scenario, transcript: CallTranscript):
+        if value.done and not transcript.turns:
+            raise ValueError('Caller cannot finish before the first turn')
+        return value
 
-    async def next_utterance(
-        self, scenario: Scenario, transcript: CallTranscript
-    ) -> str | None:
-        if self._conversation_is_complete(transcript):
-            return None
-        logger.info(
-            "Caller agent: generating utterance (prompt v%s).",
-            self.prompt_version,
-        )
-        return await asyncio.to_thread(self._generate_sync, scenario, transcript)
-
-    @staticmethod
-    def _conversation_is_complete(transcript: CallTranscript) -> bool:
-        if len(transcript.turns) < 2 or transcript.turns[-1].speaker != "bot":
-            return False
-        text = transcript.turns[-1].text.casefold().strip()
-        if "?" in text:
-            return False
-        closing_phrases = (
-            "gerne geschehen",
-            "gern geschehen",
-            "termin ist festgelegt",
-            "termin ist vereinbart",
-            "termin wurde vereinbart",
-            "termin wurde festgelegt",
-            "termin ist bestätigt",
-            "alles klar",
-            "schönen tag",
-        )
-        return any(phrase in text for phrase in closing_phrases)
-
-    def _generate_sync(
-        self, scenario: Scenario, transcript: CallTranscript
-    ) -> str | None:
-        scenario_data = json.dumps(
-            {
-                "caller": scenario.caller.model_dump(mode="json"),
-                "conversation": [
-                    {"speaker": turn.speaker, "text": turn.text}
-                    for turn in transcript.turns
-                ],
-            },
-            ensure_ascii=False,
-            separators=(",", ":"),
-        )
-        response = chat(
-            self._endpoint,
-            self._model,
-            CALLER_SYSTEM_PROMPT,
-            [{
-                "role": "user",
-                "content": (
-                    "<scenario_data>"
-                    f"{html.escape(scenario_data, quote=False)}"
-                    "</scenario_data>"
-                ),
-            }],
-            CallerTurnResponse,
-            max_tokens=100,
-        )
-        return CallerTurnResponse.model_validate_json(response).utterance
+    async def next_utterance(self, scenario: Scenario, transcript: CallTranscript) -> str | None:
+        data = {'caller': scenario.caller.model_dump(mode='json'),
+                'conversation': [t.model_dump(mode='json') for t in transcript.turns]}
+        parsed = await self.client.generate(CALLER_SYSTEM_PROMPT,
+            [{'role': 'user', 'content': '<scenario_data>' + json.dumps(data, ensure_ascii=False) + '</scenario_data>'}],
+            CallerTurnResponse, 100, lambda x: self.validate(x, scenario, transcript))
+        return parsed.utterance

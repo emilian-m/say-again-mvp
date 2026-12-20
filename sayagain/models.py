@@ -1,36 +1,26 @@
-"""Consolidated Pydantic models for scenarios, calls, and evaluation reports."""
-
+"""Versioned scenario, transcript and execution contracts."""
+from datetime import date, time
 from typing import Annotated, Literal
-
 from pydantic import BaseModel, ConfigDict, Field, model_validator, field_validator
 
-# Scenario definitions
-LanguageProfile = Literal["hochdeutsch", "broken_german"]
-NoiseProfile = Literal["none", "moderate", "heavy_train"]
-SUTTransport = Literal["websocket"]
-SpeakerRole = Literal["caller", "bot"]
-TaskCompletionStatus = Literal["completed", "partial", "failed"]
-
+LanguageProfile = Literal['hochdeutsch', 'broken_german']
+NoiseProfile = Literal['none', 'moderate', 'heavy_train']
+TaskCompletionStatus = Literal['completed', 'partial', 'failed']
 
 class StrictModel(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra='forbid')
 
-
-# Scenario models
 class Persona(StrictModel):
     name: str
     role: str
     style: str
 
-
 class InputProfile(StrictModel):
     language_profile: LanguageProfile
     noise_profile: NoiseProfile
 
-
 class CallerBehaviors(StrictModel):
     max_turns: Annotated[int, Field(gt=0)] = 12
-
 
 class Caller(StrictModel):
     persona: Persona
@@ -38,76 +28,95 @@ class Caller(StrictModel):
     input_profile: InputProfile
     behaviors: CallerBehaviors = Field(default_factory=CallerBehaviors)
 
-
 class SUTConnection(StrictModel):
-    transport: SUTTransport
-    endpoint: str | None = None
-
-    @model_validator(mode="after")
-    def validate_endpoint(self) -> "SUTConnection":
-        if not self.endpoint:
-            raise ValueError(f"{self.transport} SUT transport requires an endpoint")
-        return self
-
+    transport: Literal['websocket']
+    endpoint: str
+    @field_validator('endpoint')
+    @classmethod
+    def endpoint_required(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError('WebSocket endpoint required')
+        return value
 
 class Scenario(StrictModel):
     name: str
-    description: str = ""
+    description: str = ''
     caller: Caller
     sut: SUTConnection
 
-
-# Call result and transcript models
 class TurnEvent(StrictModel):
-    speaker: SpeakerRole
+    id: str = ''
+    speaker: Literal['caller', 'bot']
     text: str
     timestamp_ms: Annotated[float, Field(ge=0)]
-
+    state: Literal['generated', 'sent', 'received'] = 'received'
+    audio_file: str | None = None
+    tts_input_text: str | None = None
+    sut_transcription: str | None = None
 
 class CallTranscript(StrictModel):
     turns: list[TurnEvent] = Field(default_factory=list)
-
+    @model_validator(mode='after')
+    def assign_ids(self):
+        for i, turn in enumerate(self.turns):
+            if not turn.id:
+                turn.id = f't{i + 1:03d}'
+        if len({t.id for t in self.turns}) != len(self.turns):
+            raise ValueError('Turn IDs must be unique')
+        return self
     @property
     def text(self) -> str:
-        return "\n".join(f"{turn.speaker}: {turn.text}" for turn in self.turns)
-
+        return '\n'.join(f'{t.id} {t.speaker}: {t.text}' for t in self.turns)
 
 class CallResult(StrictModel):
     transcript: CallTranscript
+    termination_reason: str = 'turn_limit'
+    duration_ms: float = 0
 
-
-# Caller phrase and speech synthesis models
 class CallerScript(StrictModel):
     utterances: list[str] = Field(min_length=1)
-
-    @field_validator("utterances")
+    @field_validator('utterances')
     @classmethod
-    def validate_utterances(cls, utterances: list[str]) -> list[str]:
-        if any(not utterance.strip() for utterance in utterances):
-            raise ValueError("Caller utterances must not be empty.")
-        return utterances
-
+    def nonempty(cls, value):
+        if any(not t.strip() for t in value):
+            raise ValueError('Caller utterances must not be empty')
+        return value
 
 class SynthesizedUtterance(StrictModel):
     text: str
     audio: bytes
     media_type: str
     sample_rate_hz: int = Field(gt=0)
-
+    tts_input_text: str | None = None
 
 class EvaluationMetrics(StrictModel):
-    task_completion_status: TaskCompletionStatus
+    task_completion_status: TaskCompletionStatus | None = None
+    llm_task_completion_status: TaskCompletionStatus | None = None
     task_completion_evidence: list[str] = Field(default_factory=list)
-    iteration_count: Annotated[int, Field(ge=0)]
-    duration_ms: Annotated[float, Field(ge=0)]
-    misunderstood_phrase_count: Annotated[int, Field(ge=0)] | None = None
+    task_completion_turn_ids: list[str] = Field(default_factory=list)
+    slot_check: dict = Field(default_factory=lambda: {'status': 'unavailable'})
+    iteration_count: Annotated[int, Field(ge=0)] = 0
+    duration_ms: Annotated[float, Field(ge=0)] = 0
+    judge_duration_ms: float = 0
+    total_duration_ms: float = 0
+    misunderstood_phrase_count: int | None = None
     misunderstood_responses: list[str] | None = None
 
-
 class EvalReport(StrictModel):
+    schema_version: Literal[2] = 2
+    run_id: str
+    run_directory: str
+    status: str = 'running'
+    stage: str = 'startup'
+    termination_reason: str | None = None
+    error: str | None = None
+    started_at: str
+    ended_at: str | None = None
     caller_prompt_version: str
     judge_prompt_version: str
-    scenario_name: str
-    metrics: EvaluationMetrics
-    transcript: CallTranscript
+    scenario_name: str | None = None
+    configuration: dict = Field(default_factory=dict)
+    model_statistics: dict = Field(default_factory=dict)
+    metrics: EvaluationMetrics = Field(default_factory=EvaluationMetrics)
+    transcript: CallTranscript = Field(default_factory=CallTranscript)
     warnings: list[str] = Field(default_factory=list)
