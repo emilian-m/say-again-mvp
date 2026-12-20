@@ -3,7 +3,7 @@
 from importlib.resources import files
 
 CALLER_PROMPT_VERSION = "1.0.0"
-JUDGE_PROMPT_VERSION = "2.0.0"
+JUDGE_PROMPT_VERSION = "3.0.0"
 
 
 def load_prompt(role: str, version: str) -> str:

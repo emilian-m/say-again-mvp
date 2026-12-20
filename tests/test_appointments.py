@@ -1,0 +1,75 @@
+import json
+from datetime import date,time
+from pathlib import Path
+import pytest
+from sayagain.appointments import facts,slot_check,caller_fidelity
+from sayagain.agents.caller_agent import CallerTurnResponse
+from sayagain.agents.judge_agent import JudgeResult,OllamaJudgeAgent
+from sayagain.models import CallTranscript,TurnEvent
+from sayagain.scenario import load_scenario
+
+ROOT=Path(__file__).parents[1]
+
+def scenario(): return load_scenario(ROOT/'scenarios/de_train_broken_german.yaml')
+def transcript(text): return CallTranscript(turns=[TurnEvent(speaker='bot',text=text,timestamp_ms=1)])
+def frozen(name):
+    return CallTranscript.model_validate({'turns':json.loads((ROOT/'tests/fixtures'/f'{name}.json').read_text())['turns']})
+
+def test_real_false_positive_is_blocked():
+    t=frozen('wrong-confirmation')
+    result=slot_check(scenario(),t,['t004'])
+    assert result['status']=='contradicted'
+    assert result['contradictions']==['date','time']
+
+def test_real_correction_replaces_early_wrong_year():
+    t=frozen('corrected-confirmation')
+    assert slot_check(scenario(),t,['t006'])['status']=='matched'
+
+@pytest.mark.parametrize('text,status',[
+ ('Der Termin am 22. Februar 2007 um 13:30 Uhr ist eingetragen.','contradicted'),
+ ('Der Termin am 22. Februar 2027 um 13:00 Uhr ist eingetragen.','contradicted'),
+ ('Der Termin am 22. Februar um 13:30 Uhr ist eingetragen.','unknown'),
+ ('Der Termin am 22. Februar 2027 um halb zwei ist eingetragen.','unknown'),
+ ('Der Termin am 22.02.2027 um 13:30 Uhr ist eingetragen.','matched'),
+ ('Der Termin am 2027-02-22 um 13:30 Uhr ist eingetragen.','matched'),
+ ('Ist der Termin am 22. Februar 2027 um 13:30 Uhr bestätigt?','unknown'),
+ ('Der Termin am 22. Februar 2027 um 13:30 Uhr ist nicht bestätigt.','unknown'),
+ ('Der Termin am 22. Februar 2027 von 10:00 Uhr ist auf 13:30 Uhr verschoben.','matched'),
+])
+def test_conservative_confirmation(text,status):
+    t=transcript(text)
+    assert slot_check(scenario(),t,['t001'])['status']==status
+
+def test_date_dots_are_not_clock_times():
+    assert facts('22.02.2027 um 13:30 Uhr').times==[time(13,30)]
+
+@pytest.mark.parametrize('refs',[[],['t001'],['unknown'],['t002','t002']])
+def test_bad_judge_references(refs):
+    t=CallTranscript(turns=[TurnEvent(speaker='caller',text='Request',timestamp_ms=0),TurnEvent(speaker='bot',text='Reply',timestamp_ms=1)])
+    with pytest.raises(ValueError):
+        OllamaJudgeAgent._validate_result(JudgeResult(task_completion_status='completed',task_completion_turn_ids=refs,misunderstood_turn_ids=[]),t)
+
+def test_identical_text_different_turns_count_separately():
+    t=CallTranscript(turns=[TurnEvent(speaker='bot',text='Wie bitte?',timestamp_ms=0),TurnEvent(speaker='bot',text='Wie bitte?',timestamp_ms=1)])
+    result=JudgeResult(task_completion_status='failed',task_completion_turn_ids=[],misunderstood_turn_ids=['t001','t002'])
+    assert OllamaJudgeAgent._validate_result(result,t).misunderstood_turn_ids==['t001','t002']
+
+def test_effective_report_overrides_false_positive_without_repair(monkeypatch,tmp_path):
+    import asyncio
+    from unittest.mock import AsyncMock
+    from sayagain.runner import run_scenario
+    from sayagain.models import CallResult
+    t=frozen('wrong-confirmation')
+    async def call(scenario,caller,synthesizer,output_dir,artifacts):
+        artifacts.report.transcript=t
+        artifacts.report.termination_reason='caller_done'
+        return CallResult(transcript=t)
+    judge=AsyncMock(return_value=JudgeResult(task_completion_status='completed',task_completion_turn_ids=['t004'],misunderstood_turn_ids=[]))
+    monkeypatch.setattr('sayagain.runner.run_call',call)
+    monkeypatch.setattr('sayagain.runner.OllamaJudgeAgent.evaluate',judge)
+    report=asyncio.run(run_scenario(str(ROOT/'scenarios/de_train_broken_german.yaml'),'http://unused',output_dir=tmp_path))
+    assert report.metrics.llm_task_completion_status=='completed'
+    assert report.metrics.task_completion_status=='failed'
+    assert report.metrics.slot_check['contradictions']==['date','time']
+    assert report.metrics.task_completion_evidence==[t.turns[3].text]
+    assert judge.await_count==1

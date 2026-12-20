@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 from sayagain.agents import OllamaCallerAgent, OllamaJudgeAgent
 from sayagain.artifacts import RunArtifacts, atomic_json
+from sayagain.appointments import slot_check
 from sayagain.audio_codec import opus_to_wav, wav_to_opus
 from sayagain.models import CallResult, CallTranscript, CallerScript, Scenario, TurnEvent
 from sayagain.runtime import deadline, seconds, remaining
@@ -143,9 +144,16 @@ async def run_scenario(scenario_path,ollama_endpoint,sut_endpoint=None,model='qw
             deadline.reset(token)
         report.metrics.task_completion_status=result.task_completion_status
         report.metrics.llm_task_completion_status=result.task_completion_status
-        report.metrics.task_completion_evidence=result.task_completion_evidence
-        report.metrics.misunderstood_responses=result.misunderstood_responses
-        report.metrics.misunderstood_phrase_count=len(result.misunderstood_responses)
+        by_id={t.id:t.text for t in report.transcript.turns}
+        report.metrics.task_completion_turn_ids=result.task_completion_turn_ids
+        report.metrics.task_completion_evidence=[by_id[i] for i in result.task_completion_turn_ids]
+        report.metrics.misunderstood_responses=[by_id[i] for i in result.misunderstood_turn_ids]
+        report.metrics.misunderstood_phrase_count=len(result.misunderstood_turn_ids)
+        report.metrics.slot_check=slot_check(scenario,report.transcript,result.task_completion_turn_ids)
+        if report.metrics.slot_check['status']=='contradicted':
+            report.metrics.task_completion_status='failed'
+        elif scenario.appointment and result.task_completion_status=='completed' and report.metrics.slot_check['status']!='matched':
+            report.metrics.task_completion_status='partial'
         report.stage='finished'
         artifacts.finish('completed')
         return report

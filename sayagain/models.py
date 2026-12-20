@@ -38,9 +38,23 @@ class SUTConnection(StrictModel):
             raise ValueError('WebSocket endpoint required')
         return value
 
+class Appointment(StrictModel):
+    doctor: str
+    original_date: date
+    original_time: time
+    requested_date: date
+    requested_time: time
+    @field_validator("original_time", "requested_time")
+    @classmethod
+    def minute_precision(cls, value):
+        if value.second or value.microsecond or value.tzinfo:
+            raise ValueError("Appointment times must be local and minute-precision")
+        return value
+
 class Scenario(StrictModel):
     name: str
     description: str = ''
+    appointment: Appointment | None = None
     caller: Caller
     sut: SUTConnection
 

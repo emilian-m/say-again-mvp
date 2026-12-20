@@ -1,0 +1,113 @@
+"""Conservative parsing of explicit German appointment facts, never inferred from goals."""
+import re
+from datetime import date, time
+from dataclasses import dataclass, field
+from sayagain.models import Scenario, CallTranscript
+
+MONTHS=['januar','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember']
+MONTH_PATTERN='|'.join(MONTHS)
+DATE_RE=re.compile(r'\b(\d{1,2})\.?(?:\s+)('+MONTH_PATTERN+r')(?:\s+(\d{4}))?\b',re.I)
+NUMERIC_DATE_RE=re.compile(r'\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b')
+ISO_DATE_RE=re.compile(r'\b(\d{4})-(\d{2})-(\d{2})\b')
+CLOCK_RE=re.compile(r'\b(\d{1,2})[:.](\d{2})(?:\s*Uhr)?\b',re.I)
+HOUR_RE=re.compile(r'\b(\d{1,2})\s*Uhr(?:\s+(\d{1,2}))?\b',re.I)
+
+@dataclass
+class Facts:
+    dates: list[date]=field(default_factory=list)
+    times: list[time]=field(default_factory=list)
+    uncertain: bool=False
+
+def facts(text: str) -> Facts:
+    result=Facts()
+    masked=text
+    spans=[]
+    for pattern in (DATE_RE,NUMERIC_DATE_RE,ISO_DATE_RE):
+        for match in pattern.finditer(text):
+            if any(match.start()<b and match.end()>a for a,b in spans): continue
+            spans.append(match.span())
+            try:
+                if pattern is DATE_RE:
+                    day,month,year=match.groups()
+                    if year is None: result.uncertain=True;continue
+                    value=date(int(year),MONTHS.index(month.casefold())+1,int(day))
+                elif pattern is NUMERIC_DATE_RE:
+                    day,month,year=map(int,match.groups());value=date(year,month,day)
+                else: value=date.fromisoformat(match.group())
+                result.dates.append(value)
+            except ValueError: result.uncertain=True
+    for a,b in sorted(spans,reverse=True): masked=masked[:a]+' '*(b-a)+masked[b:]
+    clock_spans=[]
+    for pattern in (CLOCK_RE,HOUR_RE):
+        for match in pattern.finditer(masked):
+            if any(match.start()<b and match.end()>a for a,b in clock_spans): continue
+            clock_spans.append(match.span())
+            try: result.times.append(time(int(match[1]),int(match[2] or 0)))
+            except ValueError: result.uncertain=True
+    # Unsupported relative/colloquial time or vague ranges must not become an exact fact.
+    if re.search(r'\b(halb|viertel|ungefähr|circa|zwischen|oder)\b',text,re.I): result.uncertain=True
+    return result
+
+def confirmation_facts(text: str) -> Facts:
+    result=facts(text)
+    # Within one explicit rescheduling confirmation, "auf" identifies the destination.
+    suffix=re.split(r'\bauf\b',text,flags=re.I)
+    if len(suffix)>1:
+        target=facts(suffix[-1])
+        if target.dates: result.dates=target.dates
+        if target.times: result.times=target.times
+        result.uncertain=result.uncertain or target.uncertain
+    return result
+
+def slot_check(scenario: Scenario, transcript: CallTranscript, evidence_ids: list[str]) -> dict:
+    appointment=scenario.appointment
+    if appointment is None: return {'status':'unavailable','reason':'No structured appointment expectations'}
+    candidates=[t for t in transcript.turns if t.speaker=='bot' and (facts(t.text).dates or facts(t.text).times or facts(t.text).uncertain)]
+    if not candidates: return {'status':'unknown','reason':'No explicit bot date/time confirmation'}
+    latest=candidates[-1]
+    parsed=confirmation_facts(latest.text)
+    expected={'date':appointment.requested_date.isoformat(),'time':appointment.requested_time.strftime('%H:%M')}
+    dates=list(dict.fromkeys(parsed.dates)); times=list(dict.fromkeys(parsed.times))
+    actual={'date':dates[0].isoformat() if len(dates)==1 else None,'time':times[0].strftime('%H:%M') if len(times)==1 else None}
+    result={'status':'unknown','turn_id':latest.id,'expected':expected,'actual':actual,'contradictions':[]}
+    for key in expected:
+        if actual[key] is not None and actual[key]!=expected[key]: result['contradictions'].append(key)
+    if result['contradictions']:
+        result['status']='contradicted';return result
+    affirmative=re.search(r'\b(bestätigt|eingetragen|verschoben|umgestellt|vereinbart|festgelegt|umgesetzt|gebucht|verlegt)\b',latest.text,re.I)
+    negative=re.search(r'\b(nicht|kein\w*|leider|prüfe|prüfen|storniert|abgesagt)\b',latest.text,re.I)
+    if latest.id not in evidence_ids: result['reason']='Latest explicit bot facts are not cited'
+    elif '?' in latest.text or not affirmative or negative: result['reason']='No affirmative final confirmation'
+    elif parsed.uncertain or len(dates)!=1 or len(times)!=1: result['reason']='Missing, unsupported or ambiguous date/time'
+    else: result['status']='matched'
+    return result
+
+def caller_fidelity(value, scenario: Scenario, transcript: CallTranscript):
+    a=scenario.appointment
+    if a is None: return value
+    if value.done:
+        check=slot_check(scenario,transcript,[t.id for t in transcript.turns if t.speaker=='bot'])
+        if check['status']!='matched': raise ValueError('Do not end: the bot has not confirmed the requested date and time; correct wrong details')
+        return value
+    parsed=facts(value.utterance)
+    if parsed.uncertain: raise ValueError('Use explicit unambiguous German dates and times')
+    if any(d not in (a.original_date,a.requested_date) for d in parsed.dates):
+        raise ValueError('Caller changed the appointment date/year')
+    if any(t not in (a.original_time,a.requested_time) for t in parsed.times):
+        raise ValueError('Caller changed or rounded the appointment time')
+    if not transcript.turns and (a.requested_date not in parsed.dates or a.requested_time not in parsed.times):
+        raise ValueError('First request must explicitly preserve the requested full date/year and target time')
+    # Distinguish an old-time reference from an explicit replacement time.
+    if re.search(r'\bauf\b',value.utterance,re.I):
+        target=facts(re.split(r'\bauf\b',value.utterance,flags=re.I)[-1])
+        if target.times and any(t!=a.requested_time for t in target.times):
+            raise ValueError('The replacement time must be the requested target time')
+    if transcript.turns and transcript.turns[-1].speaker=='bot':
+        last=confirmation_facts(transcript.turns[-1].text)
+        wrong_date=any(d!=a.requested_date for d in last.dates)
+        wrong_time=bool(last.times) and a.requested_time not in last.times
+        if wrong_date and a.requested_date not in parsed.dates:
+            raise ValueError('Correct the bot with the requested full date/year')
+        if wrong_time and a.requested_time not in parsed.times:
+            raise ValueError('Correct the bot with the requested target time')
+    return value
