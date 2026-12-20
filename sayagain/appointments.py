@@ -38,12 +38,14 @@ def facts(text: str) -> Facts:
             except ValueError: result.uncertain=True
     for a,b in sorted(spans,reverse=True): masked=masked[:a]+' '*(b-a)+masked[b:]
     clock_spans=[]
+    clock_values=[]
     for pattern in (CLOCK_RE,HOUR_RE):
         for match in pattern.finditer(masked):
             if any(match.start()<b and match.end()>a for a,b in clock_spans): continue
             clock_spans.append(match.span())
-            try: result.times.append(time(int(match[1]),int(match[2] or 0)))
+            try: clock_values.append((match.start(),time(int(match[1]),int(match[2] or 0))))
             except ValueError: result.uncertain=True
+    result.times=[value for _,value in sorted(clock_values)]
     # Unsupported relative/colloquial time or vague ranges must not become an exact fact.
     if re.search(r'\b(halb|viertel|ungefähr|circa|zwischen|oder)\b',text,re.I): result.uncertain=True
     return result

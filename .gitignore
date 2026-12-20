@@ -14,3 +14,5 @@ __pycache__/
 credentials.json
 secrets.yml
 secrets.yaml
+
+.artifacts/

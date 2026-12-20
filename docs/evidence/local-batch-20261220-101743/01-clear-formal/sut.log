@@ -1,0 +1,21 @@
+sut-1  | 2026-12-20T09:17:44.116078012Z 2026-12-20 09:17:44,115 - websockets.server - INFO - connection open
+sut-1  | 2026-12-20T09:17:44.116167470Z 2026-12-20 09:17:44,116 - sayagain_ws_sut.server - INFO - Client connected: ('172.21.0.4', 59820)
+sut-1  | 2026-12-20T09:17:45.018609096Z 2026-12-20 09:17:45,018 - websockets.server - INFO - connection closed
+sut-1  | 2026-12-20T09:17:58.374509921Z 2026-12-20 09:17:58,374 - sayagain_ws_sut.audio_pipeline - INFO - Loading Whisper base model...
+sut-1  | 2026-12-20T09:17:58.613920921Z 2026-12-20 09:17:58,613 - httpx2 - INFO - HTTP Request: GET https://huggingface.co/api/models/Systran/faster-whisper-base/revision/main "HTTP/1.1 200 OK"
+sut-1  | 2026-12-20T09:17:58.748561505Z [2026-12-20 09:17:58.748] [ctranslate2] [thread 1] [warning] The compute type inferred from the saved model is float16, but the target device or backend do not support efficient float16 computation. The model weights have been automatically converted to use the float32 compute type instead.
+sut-1  | 2026-12-20T09:17:58.787668005Z 2026-12-20 09:17:58,787 - faster_whisper - INFO - Processing audio with duration 00:09.160
+sut-1  | 2026-12-20T09:17:59.600630297Z 2026-12-20 09:17:59,600 - sayagain_ws_sut.audio_pipeline - INFO - Connecting to Ollama at http://ollama:11434...
+sut-1  | 2026-12-20T09:17:59.607682630Z 2026-12-20 09:17:59,607 - httpx - INFO - HTTP Request: GET http://ollama:11434/api/tags "HTTP/1.1 200 OK"
+sut-1  | 2026-12-20T09:18:03.111368632Z 2026-12-20 09:18:03,111 - httpx - INFO - HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+sut-1  | 2026-12-20T09:18:03.725556215Z 2026-12-20 09:18:03,725 - sayagain_ws_sut.server - INFO - Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2007 und 20 von 9.30 Uhr verschieben auf 15.00 Uhr.
+sut-1  | 2026-12-20T09:18:03.725587049Z 2026-12-20 09:18:03,725 - sayagain_ws_sut.server - INFO - SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2007 von 9:30 Uhr wird auf 15:00 Uhr verschoben.
+sut-1  | 2026-12-20T09:18:03.726821715Z 2026-12-20 09:18:03,726 - websockets.server - INFO - connection closed
+sut-1  | 2026-12-20T09:18:05.135152716Z 2026-12-20 09:18:05,134 - websockets.server - INFO - connection closed
+sut-1  | 2026-12-20T09:18:06.816999134Z 2026-12-20 09:18:06,816 - faster_whisper - INFO - Processing audio with duration 00:03.889
+sut-1  | 2026-12-20T09:18:10.249560010Z 2026-12-20 09:18:10,249 - httpx - INFO - HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+sut-1  | 2026-12-20T09:18:10.619086344Z 2026-12-20 09:18:10,618 - sayagain_ws_sut.server - INFO - Client said (transcribed): Die Termine stehen korrekt übertragen, bitte bestätigen Sie die Änderung.
+sut-1  | 2026-12-20T09:18:10.619112469Z 2026-12-20 09:18:10,618 - sayagain_ws_sut.server - INFO - SUT said: Der Termin bei DR. Schneide am 15. Januar 2007 von 9:30 Uhr wurde erfolgreich auf 15:00 Uhr verschoben.
+sut-1  | 2026-12-20T09:18:12.193574719Z 2026-12-20 09:18:12,193 - websockets.server - INFO - connection closed
+sut-1  | 2026-12-20T09:18:12.193579553Z 2026-12-20 09:18:12,193 - sayagain_ws_sut.server - INFO - Client disconnected: ('172.21.0.4', 59820)
+sut-1  | 2026-12-20T09:18:15.227182138Z 2026-12-20 09:18:15,226 - websockets.server - INFO - connection closed

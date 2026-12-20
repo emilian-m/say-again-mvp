@@ -85,6 +85,8 @@ async def run_call(scenario, caller, synthesizer, output_dir=None, artifacts=Non
                     logger.info('Client said: %s',phrase)
                     checkpoint('response')
                     raw=await asyncio.wait_for(ws.recv(),remaining(seconds('RESPONSE_TIMEOUT_SECONDS',120)))
+                    if artifacts:
+                        atomic_json(artifacts.directory/f"turn{n:02d}_sut-response.json", {"raw_response": raw.decode(errors="replace") if isinstance(raw,bytes) else raw})
                     response=_parse_websocket_response(raw)
                     turn.sut_transcription=response.get('transcription')
                     if artifacts and isinstance(response.get('metadata'),dict):

@@ -1,0 +1,44 @@
+ Container sayagain-batch-101402-02 Creating 
+ Container sayagain-batch-101402-02 Created 
+Output directory: /output
+2026-12-20 09:18:24,121 INFO Caller agent: generating utterance (prompt v1.0.0).
+2026-12-20 09:18:28,052 INFO Client said: Ich möchte meinen Termin bei Dr. Wagner vom 22. Februar 2027 von 10 Uhr verschieben auf 13 Uhr. Kann ich das tun?
+2026-12-20 09:18:31,339 INFO SUT said: Ja, Sie können Ihren Termin verschieben. Ist der neue Termin mit Frau Wagner vereinbar?
+2026-12-20 09:18:31,339 INFO Caller agent: generating utterance (prompt v1.0.0).
+2026-12-20 09:18:35,650 INFO Client said: Ja, Frau Wagner kann am 22. Februar 2027 um 13:30 Uhr den Termin einlegen.
+2026-12-20 09:18:40,079 INFO SUT said: Der Termin bei Frau R. Wagner am 22. Februar 2007 von 13:00 Uhr wurde erfolgreich umgestellt.
+2026-12-20 09:18:40,079 INFO Caller agent: generating utterance (prompt v1.0.0).
+2026-12-20 09:18:41,374 INFO Client said: Ich danke Ihnen.
+2026-12-20 09:18:43,353 INFO SUT said: Gerne geschehen.
+2026-12-20 09:18:43,353 INFO Conversation complete; evaluating transcript (limit 300.0s).
+2026-12-20 09:18:43,353 INFO Judge agent: evaluating transcript (prompt v2.0.0).
+2026-12-20 09:18:49,878 INFO Evaluation report written to /output/evaluation.json
+
+Scenario: de_train_broken_german_reschedule
+Task completion: completed
+Iterations: 3
+Misunderstood phrases: 0
+Duration: 19.2s
+                              Evaluation Evidence                               
+┏━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Metric          ┃ Evidence                                                   ┃
+┡━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ Task completion │ Ja, Frau Wagner kann am 22. Februar 2027 um 13:30 Uhr den  │
+│                 │ Termin einlegen.                                           │
+│                 │ Der Termin bei Frau R. Wagner am 22. Februar 2007 von      │
+│                 │ 13:00 Uhr wurde erfolgreich umgestellt.                    │
+│ Not understood  │ None                                                       │
+└─────────────────┴────────────────────────────────────────────────────────────┘
+
+Transcript:
+  CALLER: Ich möchte meinen Termin bei Dr. Wagner vom 22. Februar 2027 von 10 
+Uhr verschieben auf 13 Uhr. Kann ich das tun?
+  BOT: Ja, Sie können Ihren Termin verschieben. Ist der neue Termin mit Frau 
+Wagner vereinbar?
+  CALLER: Ja, Frau Wagner kann am 22. Februar 2027 um 13:30 Uhr den Termin 
+einlegen.
+  BOT: Der Termin bei Frau R. Wagner am 22. Februar 2007 von 13:00 Uhr wurde 
+erfolgreich umgestellt.
+  CALLER: Ich danke Ihnen.
+  BOT: Gerne geschehen.
+

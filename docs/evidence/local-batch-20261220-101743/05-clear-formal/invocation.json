@@ -1,0 +1,26 @@
+{
+  "started_at": "2026-12-20T09:19:41.486727+00:00",
+  "scenario": "scenarios/de_clear_formal.yaml",
+  "command": [
+    "docker",
+    "compose",
+    "--profile",
+    "evaluator",
+    "run",
+    "--rm",
+    "--no-deps",
+    "--name",
+    "sayagain-batch-101402-05",
+    "evaluator",
+    "scenarios/de_clear_formal.yaml",
+    "--sut-endpoint",
+    "ws://sut:8765",
+    "--output-dir",
+    "/output"
+  ],
+  "environment_overrides": {
+    "OUTPUT_DIR": "/Users/stefanrossmeier/repos/emil/results/20261220-101402-full-cycle/05-clear-formal",
+    "CALL_TIMEOUT_SECONDS": "900",
+    "JUDGE_TIMEOUT_SECONDS": "300"
+  }
+}

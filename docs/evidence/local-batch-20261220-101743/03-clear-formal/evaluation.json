@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "caller_prompt_version": "1.0.0",
+  "judge_prompt_version": "2.0.0",
+  "scenario_name": "de_clear_formal_reschedule",
+  "metrics": {
+    "task_completion_status": "failed",
+    "task_completion_evidence": [
+      "Der Termin mit R. Schneide am 15. um 09:00 Uhr wurde erfolgreich von 15. um 15:00 Uhr auf 15. um 09:00 Uhr verschoben.",
+      "Der Termin mit R. Schneide am 15. Januar 2007 um 15:00 Uhr wurde erfolgreich vereinbart."
+    ],
+    "iteration_count": 2,
+    "duration_ms": 15687.61392403394,
+    "misunderstood_phrase_count": 2,
+    "misunderstood_responses": [
+      "Der Termin mit R. Schneide am 15. um 09:00 Uhr wurde erfolgreich von 15. um 15:00 Uhr auf 15. um 09:00 Uhr verschoben.",
+      "Der Termin mit R. Schneide am 15. Januar 2007 um 15:00 Uhr wurde erfolgreich vereinbart."
+    ]
+  },
+  "transcript": {
+    "turns": [
+      {
+        "speaker": "caller",
+        "text": "Ich möchte meinen Termin mit Dr. Schneider am 15. Januar 2027 um 09:30 Uhr verschieben auf 15:00 Uhr.",
+        "timestamp_ms": 3802.884002099745
+      },
+      {
+        "speaker": "bot",
+        "text": "Der Termin mit R. Schneide am 15. um 09:00 Uhr wurde erfolgreich von 15. um 15:00 Uhr auf 15. um 09:00 Uhr verschoben.",
+        "timestamp_ms": 8259.241795050912
+      },
+      {
+        "speaker": "caller",
+        "text": "Ich möchte meinen Termin mit Dr. Schneider am 15. Januar 2027 um 15:00 Uhr vereinbaren.",
+        "timestamp_ms": 11686.9701721007
+      },
+      {
+        "speaker": "bot",
+        "text": "Der Termin mit R. Schneide am 15. Januar 2007 um 15:00 Uhr wurde erfolgreich vereinbart.",
+        "timestamp_ms": 15687.61392403394
+      }
+    ]
+  },
+  "warnings": []
+}

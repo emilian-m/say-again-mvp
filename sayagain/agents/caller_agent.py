@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Protocol
 from pydantic import BaseModel, ConfigDict, model_validator
 from sayagain.models import CallTranscript, Scenario
+from sayagain.appointments import caller_fidelity
 from sayagain.ollama_client import StructuredClient
 from sayagain.prompts import CALLER_PROMPT_VERSION, CALLER_SYSTEM_PROMPT
 
@@ -30,10 +31,11 @@ class OllamaCallerAgent:
     def validate(self, value: CallerTurnResponse, scenario: Scenario, transcript: CallTranscript):
         if value.done and not transcript.turns:
             raise ValueError('Caller cannot finish before the first turn')
-        return value
+        return caller_fidelity(value, scenario, transcript)
 
     async def next_utterance(self, scenario: Scenario, transcript: CallTranscript) -> str | None:
         data = {'caller': scenario.caller.model_dump(mode='json'),
+                'appointment': scenario.appointment.model_dump(mode='json') if scenario.appointment else None,
                 'conversation': [t.model_dump(mode='json') for t in transcript.turns]}
         parsed = await self.client.generate(CALLER_SYSTEM_PROMPT,
             [{'role': 'user', 'content': '<scenario_data>' + json.dumps(data, ensure_ascii=False) + '</scenario_data>'}],

@@ -1,0 +1,16 @@
+sut-1  | 2026-12-20T09:19:23.202742419Z 2026-12-20 09:19:23,202 - websockets.server - INFO - connection open
+sut-1  | 2026-12-20T09:19:23.202770377Z 2026-12-20 09:19:23,202 - sayagain_ws_sut.server - INFO - Client connected: ('172.21.0.4', 49312)
+sut-1  | 2026-12-20T09:19:25.571069378Z 2026-12-20 09:19:25,570 - websockets.server - INFO - connection closed
+sut-1  | 2026-12-20T09:19:27.414869254Z 2026-12-20 09:19:27,414 - faster_whisper - INFO - Processing audio with duration 00:09.973
+sut-1  | 2026-12-20T09:19:31.594586839Z 2026-12-20 09:19:31,594 - httpx - INFO - HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+sut-1  | 2026-12-20T09:19:31.594731089Z 2026-12-20 09:19:31,594 - sayagain_ws_sut.audio_pipeline - WARNING - Ollama returned invalid structured reply JSON.
+sut-1  | 2026-12-20T09:19:31.790688006Z 2026-12-20 09:19:31,790 - sayagain_ws_sut.server - INFO - Client said (transcribed): Ich möchte mein Termin bei Dr. Wagner an 22. Februar 2007 und 2010 und 0.00 Uhr verschieben auf 13.30 Uhr. Kann ich das machen?
+sut-1  | 2026-12-20T09:19:31.790705214Z 2026-12-20 09:19:31,790 - sayagain_ws_sut.server - INFO - SUT said: Entschuldigung, bitte wiederholen Sie Ihre Anfrage.
+sut-1  | 2026-12-20T09:19:35.620849091Z 2026-12-20 09:19:35,620 - websockets.server - INFO - connection closed
+sut-1  | 2026-12-20T09:19:36.736374758Z 2026-12-20 09:19:36,736 - faster_whisper - INFO - Processing audio with duration 00:10.159
+sut-1  | 2026-12-20T09:19:39.722751760Z 2026-12-20 09:19:39,722 - httpx - INFO - HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+sut-1  | 2026-12-20T09:19:40.015906135Z 2026-12-20 09:19:40,015 - sayagain_ws_sut.server - INFO - Client said (transcribed): Ich möchte mein Termin bei Dr. Wagner an 22, Februar 2007 und 20 von 10 0 0 Uhr auf 13 oder 30 Uhr verschieben. Kann das gemacht werden?
+sut-1  | 2026-12-20T09:19:40.015929093Z 2026-12-20 09:19:40,015 - sayagain_ws_sut.server - INFO - SUT said: Ja, dies kann gemacht werden. Bitte bestätigen Sie die neuen Terminzeiten.
+sut-1  | 2026-12-20T09:19:41.004163219Z 2026-12-20 09:19:41,003 - websockets.server - INFO - connection closed
+sut-1  | 2026-12-20T09:19:41.004180260Z 2026-12-20 09:19:41,004 - sayagain_ws_sut.server - ERROR - Error handling client ('172.21.0.4', 49312): received 1011 (internal error); then sent 1011 (internal error)
+sut-1  | 2026-12-20T09:19:41.004250594Z 2026-12-20 09:19:41,004 - sayagain_ws_sut.server - INFO - Client disconnected: ('172.21.0.4', 49312)

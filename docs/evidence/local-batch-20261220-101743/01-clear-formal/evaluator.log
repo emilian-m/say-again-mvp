@@ -1,0 +1,41 @@
+ Container sayagain-batch-101402-01 Creating 
+ Container sayagain-batch-101402-01 Created 
+Output directory: /output
+2026-12-20 09:17:44,116 INFO Caller agent: generating utterance (prompt v1.0.0).
+2026-12-20 09:17:51,938 INFO Client said: Ich möchte meinen Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr verschieben auf 15:00 Uhr.
+2026-12-20 09:18:03,782 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2007 von 9:30 Uhr wird auf 15:00 Uhr verschoben.
+2026-12-20 09:18:03,783 INFO Caller agent: generating utterance (prompt v1.0.0).
+2026-12-20 09:18:06,683 INFO Client said: Die Termine stehen korrekt übertragen, bitte bestätigen Sie die Änderung.
+2026-12-20 09:18:10,671 INFO SUT said: Der Termin bei DR. Schneide am 15. Januar 2007 von 9:30 Uhr wurde erfolgreich auf 15:00 Uhr verschoben.
+2026-12-20 09:18:10,671 INFO Caller agent: generating utterance (prompt v1.0.0).
+2026-12-20 09:18:12,193 INFO Conversation complete; evaluating transcript (limit 300.0s).
+2026-12-20 09:18:12,193 INFO Judge agent: evaluating transcript (prompt v2.0.0).
+2026-12-20 09:18:23,035 INFO Evaluation report written to /output/evaluation.json
+
+Scenario: de_clear_formal_reschedule
+Task completion: failed
+Iterations: 2
+Misunderstood phrases: 1
+Duration: 26.6s
+                              Evaluation Evidence                               
+┏━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Metric          ┃ Evidence                                                   ┃
+┡━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ Task completion │ Ihr Termin bei DR. Schneide am 15. Januar 2007 von 9:30    │
+│                 │ Uhr wird auf 15:00 Uhr verschoben.                         │
+│                 │ Der Termin bei DR. Schneide am 15. Januar 2007 von 9:30    │
+│                 │ Uhr wurde erfolgreich auf 15:00 Uhr verschoben.            │
+│ Not understood  │ Ihr Termin bei DR. Schneide am 15. Januar 2007 von 9:30    │
+│                 │ Uhr wird auf 15:00 Uhr verschoben.                         │
+└─────────────────┴────────────────────────────────────────────────────────────┘
+
+Transcript:
+  CALLER: Ich möchte meinen Termin bei Dr. Schneider am 15. Januar 2027 von 
+09:30 Uhr verschieben auf 15:00 Uhr.
+  BOT: Ihr Termin bei DR. Schneide am 15. Januar 2007 von 9:30 Uhr wird auf 
+15:00 Uhr verschoben.
+  CALLER: Die Termine stehen korrekt übertragen, bitte bestätigen Sie die 
+Änderung.
+  BOT: Der Termin bei DR. Schneide am 15. Januar 2007 von 9:30 Uhr wurde 
+erfolgreich auf 15:00 Uhr verschoben.
+

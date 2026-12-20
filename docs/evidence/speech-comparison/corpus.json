@@ -1,0 +1,44 @@
+[
+  {
+    "case": "01-clear-formal",
+    "original_text": "Ich möchte meinen Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr verschieben auf 15:00 Uhr.",
+    "tts_input_text": "Ich möchte meinen Termin bei Dr. Schneider am fünfzehnten Januar zweitausendsiebenundzwanzig von neun Uhr dreißig verschieben auf fünfzehn Uhr.",
+    "numeric_file": "01-numeric.wav",
+    "spoken_file": "01-spoken.wav"
+  },
+  {
+    "case": "02-broken-german",
+    "original_text": "Ich möchte meinen Termin bei Dr. Wagner vom 22. Februar 2027 von 10 Uhr verschieben auf 13 Uhr. Kann ich das tun?",
+    "tts_input_text": "Ich möchte meinen Termin bei Dr. Wagner vom zweiundzwanzigsten Februar zweitausendsiebenundzwanzig von zehn Uhr verschieben auf dreizehn Uhr. Kann ich das tun?",
+    "numeric_file": "02-numeric.wav",
+    "spoken_file": "02-spoken.wav"
+  },
+  {
+    "case": "03-clear-formal",
+    "original_text": "Ich möchte meinen Termin mit Dr. Schneider am 15. Januar 2027 um 09:30 Uhr verschieben auf 15:00 Uhr.",
+    "tts_input_text": "Ich möchte meinen Termin mit Dr. Schneider am fünfzehnten Januar zweitausendsiebenundzwanzig um neun Uhr dreißig verschieben auf fünfzehn Uhr.",
+    "numeric_file": "03-numeric.wav",
+    "spoken_file": "03-spoken.wav"
+  },
+  {
+    "case": "04-broken-german",
+    "original_text": "Ich möchte mein Termin bei Doktor Wagner am 22. Februar 2027 um 10:00 Uhr verschieben auf 13:30 Uhr. Kann ich das machen?",
+    "tts_input_text": "Ich möchte mein Termin bei Doktor Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um zehn Uhr verschieben auf dreizehn Uhr dreißig. Kann ich das machen?",
+    "numeric_file": "04-numeric.wav",
+    "spoken_file": "04-spoken.wav"
+  },
+  {
+    "case": "05-clear-formal",
+    "original_text": "Ich möchte meinen Termin bei Dr. Schneider vom 15. Januar 2027 um 09:30 Uhr umlegen auf 15:00 Uhr am selben Tag.",
+    "tts_input_text": "Ich möchte meinen Termin bei Dr. Schneider vom fünfzehnten Januar zweitausendsiebenundzwanzig um neun Uhr dreißig umlegen auf fünfzehn Uhr am selben Tag.",
+    "numeric_file": "05-numeric.wav",
+    "spoken_file": "05-spoken.wav"
+  },
+  {
+    "case": "06-broken-german",
+    "original_text": "Moin, ich möchte meinen Termin bei Doktor Wagner vom 22. Februar 2027 von 10 Uhr verschieben auf 13:30 Uhr. Kann das machen?",
+    "tts_input_text": "Moin, ich möchte meinen Termin bei Doktor Wagner vom zweiundzwanzigsten Februar zweitausendsiebenundzwanzig von zehn Uhr verschieben auf dreizehn Uhr dreißig. Kann das machen?",
+    "numeric_file": "06-numeric.wav",
+    "spoken_file": "06-spoken.wav"
+  }
+]

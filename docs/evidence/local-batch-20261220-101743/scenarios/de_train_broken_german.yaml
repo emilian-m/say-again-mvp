@@ -1,0 +1,16 @@
+name: de_train_broken_german_reschedule
+description: Reschedule a specific fictional appointment with hesitant German and train-noise context.
+sut:
+  transport: websocket
+  endpoint: wss://your-bot.example/ws
+caller:
+  persona:
+    name: Alex
+    role: Patient
+    style: Hesitant, concise, and polite; uses imperfect German grammar.
+  goal: I have an appointment with Dr. Wagner on 22 February 2027 at 10:00 and want to move it to 22 February 2027 at 13:30.
+  input_profile:
+    language_profile: broken_german
+    noise_profile: heavy_train
+  behaviors:
+    max_turns: 14

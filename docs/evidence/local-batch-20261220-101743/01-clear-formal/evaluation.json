@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "caller_prompt_version": "1.0.0",
+  "judge_prompt_version": "2.0.0",
+  "scenario_name": "de_clear_formal_reschedule",
+  "metrics": {
+    "task_completion_status": "failed",
+    "task_completion_evidence": [
+      "Ihr Termin bei DR. Schneide am 15. Januar 2007 von 9:30 Uhr wird auf 15:00 Uhr verschoben.",
+      "Der Termin bei DR. Schneide am 15. Januar 2007 von 9:30 Uhr wurde erfolgreich auf 15:00 Uhr verschoben."
+    ],
+    "iteration_count": 2,
+    "duration_ms": 26560.99305395037,
+    "misunderstood_phrase_count": 1,
+    "misunderstood_responses": [
+      "Ihr Termin bei DR. Schneide am 15. Januar 2007 von 9:30 Uhr wird auf 15:00 Uhr verschoben."
+    ]
+  },
+  "transcript": {
+    "turns": [
+      {
+        "speaker": "caller",
+        "text": "Ich möchte meinen Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr verschieben auf 15:00 Uhr.",
+        "timestamp_ms": 8140.234253951348
+      },
+      {
+        "speaker": "bot",
+        "text": "Ihr Termin bei DR. Schneide am 15. Januar 2007 von 9:30 Uhr wird auf 15:00 Uhr verschoben.",
+        "timestamp_ms": 19672.233175951988
+      },
+      {
+        "speaker": "caller",
+        "text": "Die Termine stehen korrekt übertragen, bitte bestätigen Sie die Änderung.",
+        "timestamp_ms": 22661.316218902357
+      },
+      {
+        "speaker": "bot",
+        "text": "Der Termin bei DR. Schneide am 15. Januar 2007 von 9:30 Uhr wurde erfolgreich auf 15:00 Uhr verschoben.",
+        "timestamp_ms": 26560.99305395037
+      }
+    ]
+  },
+  "warnings": []
+}

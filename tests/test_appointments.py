@@ -73,3 +73,26 @@ def test_effective_report_overrides_false_positive_without_repair(monkeypatch,tm
     assert report.metrics.slot_check['contradictions']==['date','time']
     assert report.metrics.task_completion_evidence==[t.turns[3].text]
     assert judge.await_count==1
+
+def test_caller_cannot_round_target_time():
+    with pytest.raises(ValueError,match='rounded'):
+        caller_fidelity(CallerTurnResponse(utterance='Ich möchte am 22. Februar 2027 von 10:00 Uhr auf 13:00 Uhr verschieben.',done=False),scenario(),CallTranscript())
+
+def test_original_time_is_allowed_and_target_preserved():
+    value=CallerTurnResponse(utterance='Bitte den Termin am 22. Februar 2027 von 10:00 Uhr auf 13:30 Uhr verschieben.',done=False)
+    assert caller_fidelity(value,scenario(),CallTranscript()) is value
+
+def test_short_correction_is_allowed_but_wrong_year_not_accepted():
+    t=transcript('Ihr Termin am 22. Februar 2007 um 13:30 Uhr ist eingetragen.')
+    with pytest.raises(ValueError): caller_fidelity(CallerTurnResponse(utterance=None,done=True),scenario(),t)
+    with pytest.raises(ValueError): caller_fidelity(CallerTurnResponse(utterance='Alles korrekt.',done=False),scenario(),t)
+    correction=CallerTurnResponse(utterance='Ich meine 22. Februar 2027.',done=False)
+    assert caller_fidelity(correction,scenario(),t) is correction
+
+def test_pending_acknowledgment_is_not_completion():
+    t=transcript('Alles klar. Ich prüfe die Verfügbarkeit.')
+    with pytest.raises(ValueError): caller_fidelity(CallerTurnResponse(utterance=None,done=True),scenario(),t)
+
+def test_mixed_clock_formats_preserve_spoken_order():
+    assert facts('von 10 Uhr auf 13:30 Uhr').times==[time(10),time(13,30)]
+    assert facts('von 09:30 Uhr auf 15 Uhr').times==[time(9,30),time(15)]

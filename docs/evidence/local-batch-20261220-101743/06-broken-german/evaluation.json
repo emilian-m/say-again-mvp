@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "status": "evaluation_error",
+  "caller_prompt_version": "1.0.0",
+  "judge_prompt_version": "2.0.0",
+  "scenario_name": "de_train_broken_german_reschedule",
+  "metrics": {
+    "task_completion_status": "partial",
+    "task_completion_evidence": [],
+    "iteration_count": 3,
+    "duration_ms": 19392.267175018787,
+    "misunderstood_phrase_count": null,
+    "misunderstood_responses": null
+  },
+  "transcript": {
+    "turns": [
+      {
+        "speaker": "caller",
+        "text": "Moin, ich möchte meinen Termin bei Doktor Wagner vom 22. Februar 2027 von 10 Uhr verschieben auf 13:30 Uhr. Kann das machen?",
+        "timestamp_ms": 3353.270375984721
+      },
+      {
+        "speaker": "bot",
+        "text": "Ja, das können wir verschieben. Ihr Termin bei Dr. Wagner am 22. Februar 2007 um 13:30 Uhr ist eingetragen.",
+        "timestamp_ms": 7141.309753060341
+      },
+      {
+        "speaker": "caller",
+        "text": "Ich meine 22. Februar 2027.",
+        "timestamp_ms": 9704.49967100285
+      },
+      {
+        "speaker": "bot",
+        "text": "Ihr Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist eingetragen.",
+        "timestamp_ms": 13087.093131034635
+      },
+      {
+        "speaker": "caller",
+        "text": "Okay, 22. Februar 2027 um 13:30 Uhr.",
+        "timestamp_ms": 15700.785674038343
+      },
+      {
+        "speaker": "bot",
+        "text": "Ihr Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist eingetragen.",
+        "timestamp_ms": 19392.267175018787
+      }
+    ]
+  },
+  "warnings": [],
+  "error": "Evaluation failed: Misunderstood responses must exactly match SUT transcript turns."
+}

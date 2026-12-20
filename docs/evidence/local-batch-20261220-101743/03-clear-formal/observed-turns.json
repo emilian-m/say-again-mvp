@@ -1,0 +1,25 @@
+{
+  "source": "Reconstructed from evaluator.log; not a replacement for evaluation.json",
+  "turns": [
+    {
+      "timestamp_utc": "2026-12-20 09:18:54,454",
+      "speaker": "caller",
+      "text": "Ich möchte meinen Termin mit Dr. Schneider am 15. Januar 2027 um 09:30 Uhr verschieben auf 15:00 Uhr."
+    },
+    {
+      "timestamp_utc": "2026-12-20 09:18:59,056",
+      "speaker": "bot",
+      "text": "Der Termin mit R. Schneide am 15. um 09:00 Uhr wurde erfolgreich von 15. um 15:00 Uhr auf 15. um 09:00 Uhr verschoben."
+    },
+    {
+      "timestamp_utc": "2026-12-20 09:19:02,345",
+      "speaker": "caller",
+      "text": "Ich möchte meinen Termin mit Dr. Schneider am 15. Januar 2027 um 15:00 Uhr vereinbaren."
+    },
+    {
+      "timestamp_utc": "2026-12-20 09:19:06,485",
+      "speaker": "bot",
+      "text": "Der Termin mit R. Schneide am 15. Januar 2007 um 15:00 Uhr wurde erfolgreich vereinbart."
+    }
+  ]
+}

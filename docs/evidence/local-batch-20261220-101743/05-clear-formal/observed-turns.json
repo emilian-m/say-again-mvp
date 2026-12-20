@@ -1,0 +1,15 @@
+{
+  "source": "Reconstructed from evaluator.log; not a replacement for evaluation.json",
+  "turns": [
+    {
+      "timestamp_utc": "2026-12-20 09:19:46,188",
+      "speaker": "caller",
+      "text": "Ich möchte meinen Termin bei Dr. Schneider vom 15. Januar 2027 um 09:30 Uhr umlegen auf 15:00 Uhr am selben Tag."
+    },
+    {
+      "timestamp_utc": "2026-12-20 09:19:50,187",
+      "speaker": "bot",
+      "text": "Ihr Termin bei DR. Schneider am 15. Januar 2007 um 15:00 Uhr wurde erfolgreich umgesetzt."
+    }
+  ]
+}
