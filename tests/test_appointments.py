@@ -250,3 +250,12 @@ def test_caller_cannot_claim_verified_clock_or_year_is_wrong():
 def test_future_rescheduling_promise_is_not_completed_action():
     t = transcript("Ihr Termin am 22. Februar 2027 wird um 13:30 Uhr verschoben.")
     assert slot_check(scenario(), t, ["t001"])["status"] == "unknown"
+
+
+def test_pending_done_repair_requests_confirmation_not_invented_correction():
+    with pytest.raises(ValueError, match="affirmative full appointment confirmation"):
+        caller_fidelity(
+            CallerTurnResponse(utterance=None, done=True),
+            scenario(),
+            transcript("Alles klar. Ich prüfe die Verfügbarkeit."),
+        )

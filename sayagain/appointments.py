@@ -166,8 +166,12 @@ def caller_fidelity(value, scenario: Scenario, transcript: CallTranscript):
             scenario, transcript, [t.id for t in transcript.turns if t.speaker == "bot"]
         )
         if check["status"] != "matched":
+            if check["status"] == "contradicted":
+                raise ValueError(
+                    f"Do not end: correct the contradictory appointment facts: {check}"
+                )
             raise ValueError(
-                "Do not end: the bot has not confirmed the requested date and time; correct wrong details"
+                "Do not end: ask for an affirmative full appointment confirmation. Do not claim matching dates/times are wrong."
             )
         return value
     surname = a.doctor.split()[-1]
