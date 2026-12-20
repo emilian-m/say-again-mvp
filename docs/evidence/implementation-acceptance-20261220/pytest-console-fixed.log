@@ -1,0 +1,93 @@
+
+==================================== ERRORS ====================================
+_________________ ERROR collecting tests/test_appointments.py __________________
+ImportError while importing test module '/Users/stefanrossmeier/Documents/ChatGPT/development/emil-implementation/evaluator/tests/test_appointments.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_appointments.py:5: in <module>
+    from sayagain.appointments import facts, slot_check, caller_fidelity
+E   ModuleNotFoundError: No module named 'sayagain'
+________________ ERROR collecting tests/test_audio_websocket.py ________________
+ImportError while importing test module '/Users/stefanrossmeier/Documents/ChatGPT/development/emil-implementation/evaluator/tests/test_audio_websocket.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_audio_websocket.py:8: in <module>
+    from sayagain.artifacts import RunArtifacts
+E   ModuleNotFoundError: No module named 'sayagain'
+_________________ ERROR collecting tests/test_caller_policy.py _________________
+ImportError while importing test module '/Users/stefanrossmeier/Documents/ChatGPT/development/emil-implementation/evaluator/tests/test_caller_policy.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_caller_policy.py:2: in <module>
+    from sayagain.caller_policy import followup_policy
+E   ModuleNotFoundError: No module named 'sayagain'
+________________ ERROR collecting tests/test_integration_mvp.py ________________
+ImportError while importing test module '/Users/stefanrossmeier/Documents/ChatGPT/development/emil-implementation/evaluator/tests/test_integration_mvp.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_integration_mvp.py:9: in <module>
+    from sayagain.models import (
+E   ModuleNotFoundError: No module named 'sayagain'
+____________________ ERROR collecting tests/test_ollama.py _____________________
+ImportError while importing test module '/Users/stefanrossmeier/Documents/ChatGPT/development/emil-implementation/evaluator/tests/test_ollama.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_ollama.py:5: in <module>
+    from sayagain.agents.caller_agent import CallerTurnResponse
+E   ModuleNotFoundError: No module named 'sayagain'
+____________________ ERROR collecting tests/test_runtime.py ____________________
+ImportError while importing test module '/Users/stefanrossmeier/Documents/ChatGPT/development/emil-implementation/evaluator/tests/test_runtime.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_runtime.py:5: in <module>
+    from sayagain.runtime import command, seconds
+E   ModuleNotFoundError: No module named 'sayagain'
+__________________ ERROR collecting tests/test_speech_text.py __________________
+ImportError while importing test module '/Users/stefanrossmeier/Documents/ChatGPT/development/emil-implementation/evaluator/tests/test_speech_text.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_speech_text.py:1: in <module>
+    from sayagain.speech_text import normalize_speech, number
+E   ModuleNotFoundError: No module named 'sayagain'
+____________________ ERROR collecting tests/test_tooling.py ____________________
+ImportError while importing test module '/Users/stefanrossmeier/Documents/ChatGPT/development/emil-implementation/evaluator/tests/test_tooling.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_tooling.py:4: in <module>
+    from sayagain.artifacts import RunArtifacts
+E   ModuleNotFoundError: No module named 'sayagain'
+=========================== short test summary info ============================
+ERROR tests/test_appointments.py
+ERROR tests/test_audio_websocket.py
+ERROR tests/test_caller_policy.py
+ERROR tests/test_integration_mvp.py
+ERROR tests/test_ollama.py
+ERROR tests/test_runtime.py
+ERROR tests/test_speech_text.py
+ERROR tests/test_tooling.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 8 errors during collection !!!!!!!!!!!!!!!!!!!!
+8 errors in 0.09s

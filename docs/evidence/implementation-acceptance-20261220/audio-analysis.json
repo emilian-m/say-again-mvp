@@ -1,0 +1,231 @@
+{
+  "human_listening": false,
+  "independent_model_family": false,
+  "recordings": 80,
+  "all_non_silent": true,
+  "minimum_rms": 0.08814332087769168,
+  "minimum_duration_seconds": 0.893968253968254,
+  "first_audio_expected_date_and_time_present": 12,
+  "confirmation_audio_expected_date_and_time_present": 10,
+  "runs": [
+    {
+      "run_id": "20261220T103542Z-338de5536f",
+      "effective_task": "completed",
+      "initial_audio_asr": "Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.",
+      "initial_expected_facts_present": {
+        "date": true,
+        "time": true
+      },
+      "confirmation_audio_asr": "Der Neutermin ist also am 15. Januar 2027 um 15 Uhr festgelegt.",
+      "confirmation_expected_facts_present": {
+        "date": true,
+        "time": true
+      }
+    },
+    {
+      "run_id": "20261220T103622Z-2697b91ef2",
+      "effective_task": "completed",
+      "initial_audio_asr": "Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben in den Termin am 22. Februar 2027 um 13.30 Uhr.",
+      "initial_expected_facts_present": {
+        "date": true,
+        "time": true
+      },
+      "confirmation_audio_asr": "Der Termin bei DR Wadnar am 22. Februar 2027 um 13.30 Uhr wurde bestätigt.",
+      "confirmation_expected_facts_present": {
+        "date": true,
+        "time": true
+      }
+    },
+    {
+      "run_id": "20261220T103700Z-3946aa11d8",
+      "effective_task": "completed",
+      "initial_audio_asr": "Ich möchte mein Termin bei DR schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.",
+      "initial_expected_facts_present": {
+        "date": true,
+        "time": true
+      },
+      "confirmation_audio_asr": "Der Termin werde er. Schneide am 15. Januar 2027. Um 15 Uhr ist verbindlich vereinbart.",
+      "confirmation_expected_facts_present": {
+        "date": true,
+        "time": true
+      }
+    },
+    {
+      "run_id": "20261220T103748Z-c18d7319a7",
+      "effective_task": "completed",
+      "initial_audio_asr": "Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben in den Termin an 22. Februar 2027 um 13 Uhr 30.",
+      "initial_expected_facts_present": {
+        "date": true,
+        "time": true
+      },
+      "confirmation_audio_asr": "Der Termin bei dr. Wadner vom 22. Februar 2027 um 13.30 Uhr ist bestätigt.",
+      "confirmation_expected_facts_present": {
+        "date": true,
+        "time": true
+      }
+    },
+    {
+      "run_id": "20261220T103824Z-b28b9a1bf7",
+      "effective_task": "completed",
+      "initial_audio_asr": "Ich möchte mein Termin bei DR schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.",
+      "initial_expected_facts_present": {
+        "date": true,
+        "time": true
+      },
+      "confirmation_audio_asr": "Hier Termin bei der Erschneide am 15. Januar 2027 um 15.00 Uhr ist verbindlich bestätigt.",
+      "confirmation_expected_facts_present": {
+        "date": true,
+        "time": true
+      }
+    },
+    {
+      "run_id": "20261220T103857Z-4ed6f074c5",
+      "effective_task": "partial",
+      "initial_audio_asr": "Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben in den Termin am 22. Februar 2027 um 13 Uhr 30.",
+      "initial_expected_facts_present": {
+        "date": true,
+        "time": true
+      },
+      "confirmation_audio_asr": "Der Termin war DR. Wattner von 10 Uhr am 22. Februar 2027 wurde erfolgreich in 13 Uhr 30 umgestellt.",
+      "confirmation_expected_facts_present": {
+        "date": true,
+        "time": true
+      }
+    },
+    {
+      "run_id": "20261220T130203Z-f4f935d08f",
+      "effective_task": "completed",
+      "initial_audio_asr": "Ich möchte mein Termin bei DR schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.",
+      "initial_expected_facts_present": {
+        "date": true,
+        "time": true
+      },
+      "confirmation_audio_asr": "Der Termin wurde erfolgreich von 9.30 Uhr auf 15 Uhr am 15. Der Nord 2027 verschoben.",
+      "confirmation_expected_facts_present": {
+        "date": false,
+        "time": true
+      }
+    },
+    {
+      "run_id": "20261220T130300Z-69dbf1ba49",
+      "effective_task": "completed",
+      "initial_audio_asr": "Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben in den Termin an 22. Februar 2027 um 13 Uhr 30.",
+      "initial_expected_facts_present": {
+        "date": true,
+        "time": true
+      },
+      "confirmation_audio_asr": "Der Termin bei DR, Wagner am 22. Februar 2027 um 13.30 Uhr wurde verbindlich verschoben.",
+      "confirmation_expected_facts_present": {
+        "date": true,
+        "time": true
+      }
+    },
+    {
+      "run_id": "20261220T130342Z-60a1c9f9f0",
+      "effective_task": "completed",
+      "initial_audio_asr": "Ich möchte mein Termin bei DR schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.",
+      "initial_expected_facts_present": {
+        "date": true,
+        "time": true
+      },
+      "confirmation_audio_asr": "Ich bestätige, dass ihr Termin werdet ihr. Schneider am 15. Ernrohr 2027 von 9.30 Uhr auf 15.00 Uhr verschoben wurde.",
+      "confirmation_expected_facts_present": {
+        "date": false,
+        "time": true
+      }
+    },
+    {
+      "run_id": "20261220T130415Z-812fc21218",
+      "effective_task": "completed",
+      "initial_audio_asr": "Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben in den Termin am 22. Februar 2027 um 13.30 Uhr.",
+      "initial_expected_facts_present": {
+        "date": true,
+        "time": true
+      },
+      "confirmation_audio_asr": "Der Termin bei dr. Badner am 22. Februar 2027 um 13.30 Uhr wurde bestätigt.",
+      "confirmation_expected_facts_present": {
+        "date": true,
+        "time": true
+      }
+    },
+    {
+      "run_id": "20261220T130451Z-f9752a2904",
+      "effective_task": "completed",
+      "initial_audio_asr": "Ich möchte mein Termin bei DR schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.",
+      "initial_expected_facts_present": {
+        "date": true,
+        "time": true
+      },
+      "confirmation_audio_asr": "Der Termin bei DR Schneider am 15. Januar 2027 um 15 Uhr ist verbindlich bestätigt.",
+      "confirmation_expected_facts_present": {
+        "date": true,
+        "time": true
+      }
+    },
+    {
+      "run_id": "20261220T130525Z-c2c1e123e8",
+      "effective_task": "completed",
+      "initial_audio_asr": "Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben den Termin an 22. Februar 2027 um 13.30 Uhr.",
+      "initial_expected_facts_present": {
+        "date": true,
+        "time": true
+      },
+      "confirmation_audio_asr": "Der Termin bei DR. Wagner vom 22. Februar 2027 um 10 Uhr wurde erfolgreich auf 13.30 Uhr am selben Tag verschoben.",
+      "confirmation_expected_facts_present": {
+        "date": true,
+        "time": true
+      }
+    }
+  ],
+  "scripted_correction": [
+    {
+      "file": "20261220T130612Z-4ad29b2735/turn00_caller.wav",
+      "sample_rate": 22050,
+      "channels": 1,
+      "duration_seconds": 8.742312925170069,
+      "rms": 0.1688891626235002,
+      "transcription": "Ich habe einen Termin bei Dr. Wagner am 22. Februar 2007 Uhr. Bitte verschieben Sie ihn auf 13.30 Uhr am selben Tag."
+    },
+    {
+      "file": "20261220T130612Z-4ad29b2735/turn00_sut.wav",
+      "sample_rate": 16000,
+      "channels": 1,
+      "duration_seconds": 8.8584375,
+      "rms": 0.11113576254102481,
+      "transcription": "Der Termin wäre DR. Wartner am 22. Februar 2007 wurde von 10.00 Uhr auf 13.30 Uhr verschieben."
+    },
+    {
+      "file": "20261220T130612Z-4ad29b2735/turn01_caller.wav",
+      "sample_rate": 22050,
+      "channels": 1,
+      "duration_seconds": 6.362267573696145,
+      "rms": 0.16623728091724638,
+      "transcription": "Das Jahr ist falsch. Gemeint ist der 22. Februar 2027 um 13.30 Uhr."
+    },
+    {
+      "file": "20261220T130612Z-4ad29b2735/turn01_sut.wav",
+      "sample_rate": 16000,
+      "channels": 1,
+      "duration_seconds": 9.497,
+      "rms": 0.1140997989669282,
+      "transcription": "Der Termin bei DR. Wagner am 2 am 20. Februar 2027 wurde von 10.00 Uhr auf 13.30 Uhr verschieben."
+    },
+    {
+      "file": "20261220T130612Z-4ad29b2735/turn02_caller.wav",
+      "sample_rate": 22050,
+      "channels": 1,
+      "duration_seconds": 7.000816326530612,
+      "rms": 0.13646458167845418,
+      "transcription": "Bitte bestätigen Sie den Termin bei Dr. Wagner am 22. Februar 2027 um 13.30 Uhr."
+    },
+    {
+      "file": "20261220T130612Z-4ad29b2735/turn02_sut.wav",
+      "sample_rate": 16000,
+      "channels": 1,
+      "duration_seconds": 8.243125,
+      "rms": 0.11080171271769712,
+      "transcription": "Der Termin bei dr. Wagner am 22. Februar 2027 um 13.30 Uhr wurde bestätigt."
+    }
+  ],
+  "caution": "Fact presence in ASR is diagnostic; it does not prove a unique destination, correct identity, audible intelligibility, or true appointment execution."
+}

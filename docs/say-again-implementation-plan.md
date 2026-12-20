@@ -1,6 +1,6 @@
 # Say-Again implementation plan: reliable local MVP
 
-Updated: 20 December 2026 after six real local evaluations. Status: proposed; application fixes have not been implemented. The local end-to-end baseline has now been exercised.
+Updated: 20 December 2026. Status: implemented across the paired evaluator and SUT branches. See the [acceptance report](implementation-acceptance-2026-12-20.md) for exact revisions, tests, repeated real local calls and remaining limitations. The baseline descriptions below remain historical acceptance inputs.
 
 Sources: [repository review](say-again-repository-review.md), [six-run evidence report](say-again-local-run-evidence-2026-12-20.md), and [archived recordings and logs](evidence/local-batch-20261220-101743). Source revisions remain evaluator `bf50a93` and SUT `81b9ece`.
 
@@ -19,6 +19,20 @@ This milestone assesses **conversational completion against the local mock assis
 | 3 | Caller fidelity, correction behavior, and date/time speech handling | Run 02 dropped “:30”; run 01 accepted an incorrect year; all initial requests had year-recognition errors |
 | 4 | Safe single-call SUT and bounded operations | Reproduced review defects; this sequential batch did not exercise concurrency or timeout recovery |
 | 5 | Reproducible preparation and an application-owned acceptance batch | Real execution is proven; manual collection must become repeatable tooling |
+
+## Implementation completion
+
+| Step | Delivered | Verification |
+| --- | --- | --- |
+| 1 | Schema-2 atomic lifecycle reports, stable turn IDs, raw model audits, bounded single repair and stage deadlines | Failure injection, interruption, isolation, partial audio and real child-process cleanup regressions |
+| 2 | Bot-only judge references, typed appointment facts, independent date/time checks and separate LLM/effective outcomes | Frozen historical wrong/corrected transcripts, live judge replays, conservative parser regressions |
+| 3 | Caller fidelity, spoken German dates/times, Whisper small and grounded follow-up actions | Frozen audio comparison, caller-policy regressions and two complete six-call batches |
+| 4 | Single-session reservation and terminable inference worker; history reset after completed calls | Busy/history protection, responsive event loop, disconnect and actual worker timeout tests |
+| 5 | Frozen/pinned builds, explicit preparation, serial batch and offline audio-check commands, local runbook | Locked native suites, Docker builds and real local acceptance evidence |
+
+Live runs exposed an additional caller failure: the 7B model repeatedly claimed `15 Uhr` differed from `15:00`. Prompt changes alone did not reliably remove it. Step 3 therefore uses a hybrid caller: a local policy constrains factual correction/confirmation/stop actions for typed appointments; initial requests, unstructured goals and genuine questions retain model-generated speech. Dynamic output constraints are also validated locally. This controls caller fidelity and never forces a judge outcome. Unsupported wording stays unknown and can produce a partial assessment. Intermediate failed and interrupted candidates are retained in the acceptance archive.
+
+All implementation work packages are complete. Human listening and broader calibration of semantic misunderstanding KPIs remain limitations, explicitly documented in the acceptance report; no calibrated audible-quality claim is made.
 
 ## 1. Preserve every run and diagnose invalid model output
 

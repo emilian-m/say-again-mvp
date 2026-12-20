@@ -1,0 +1,24 @@
+ Container sayagain-implementation-evaluator-run-94c8d93dc2dc Creating 
+ Container sayagain-implementation-evaluator-run-94c8d93dc2dc Created 
+{"case": "formal-equivalent-clock", "utterance": null, "done": true, "expected_done": true}
+{"case": "formal-result", "utterance": "Die neue Zeit stimmt, aber ich möchte den Termin um 15:00 Uhr vereinbaren.", "done": false, "expected_done": true}
+{"case": "rescheduling-um", "utterance": null, "done": true, "expected_done": true}
+{"case": "pending", "utterance": "Das ist nicht korrekt, ich möchte den Termin um 13:30 Uhr verschieben.", "done": false, "expected_done": false}
+{"case": "wrong-year", "utterance": "Meinen Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr verschieben.", "done": false, "expected_done": false}
+Traceback (most recent call last):
+  File "/output/caller-fact-probes.py", line 26, in <module>
+    asyncio.run(main())
+  File "/usr/local/lib/python3.11/asyncio/runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/output/caller-fact-probes.py", line 25, in main
+    assert all(r['done']==r['expected_done'] for r in results)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+

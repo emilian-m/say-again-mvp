@@ -1,0 +1,51 @@
+ Container sayagain-implementation-evaluator-run-6d4eff00f6f6 Creating 
+ Container sayagain-implementation-evaluator-run-6d4eff00f6f6 Created 
+Traceback (most recent call last):
+  File "/app/.venv/lib/python3.11/site-packages/sayagain/ollama_client.py", line 76, in generate
+    save()
+  File "/app/.venv/lib/python3.11/site-packages/sayagain/ollama_client.py", line 65, in save
+    atomic_json(path, record)
+  File "/app/.venv/lib/python3.11/site-packages/sayagain/artifacts.py", line 20, in atomic_json
+    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+  File "/usr/local/lib/python3.11/pathlib.py", line 1078, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/output/live-fixtures/wrong-confirmation/judge-001-1.json.tmp'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/output/live-fixtures.py", line 29, in <module>
+    asyncio.run(main())
+  File "/usr/local/lib/python3.11/asyncio/runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/output/live-fixtures.py", line 20, in main
+    result=await OllamaJudgeAgent('http://ollama:11434','qwen2.5:7b',trace).evaluate(scenario,t)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.11/site-packages/sayagain/agents/judge_agent.py", line 56, in evaluate
+    return await self.client.generate(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.11/site-packages/sayagain/ollama_client.py", line 84, in generate
+    save()
+  File "/app/.venv/lib/python3.11/site-packages/sayagain/ollama_client.py", line 65, in save
+    atomic_json(path, record)
+  File "/app/.venv/lib/python3.11/site-packages/sayagain/artifacts.py", line 20, in atomic_json
+    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+  File "/usr/local/lib/python3.11/pathlib.py", line 1078, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/output/live-fixtures/wrong-confirmation/judge-001-1.json.tmp'
+

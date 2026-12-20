@@ -1,0 +1,25 @@
+2026-12-20 14:08:01.709 Python[95204:36600581] 2026-12-20 14:08:01.709714 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+                                                                                
+ Usage: sayagain [OPTIONS] COMMAND [ARGS]...                                    
+                                                                                
+ Local evaluation, preparation, serial batches and cached offline audio checks. 
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --install-completion        <bool>  Install completion for the current       │
+│                                     shell.                                   │
+│ --show-completion           <bool>  Show completion for the current shell,   │
+│                                     to copy it or customize the              │
+│                                     installation.                            │
+│ --help                      <bool>  Show this message and exit.              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ run          Run one scenario; --output-dir is a root containing isolated    │
+│              run directories.                                                │
+│ prepare      Explicitly warm/check real models and codecs; readiness polling │
+│              never does inference.                                           │
+│ batch        Alternate supplied scenarios serially; never retry a whole      │
+│              failed call.                                                    │
+│ audio-check  Transcribe saved WAVs with cached weights (requires the audio   │
+│              extra).                                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+

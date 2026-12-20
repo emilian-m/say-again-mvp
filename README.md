@@ -24,10 +24,12 @@ docker compose --profile evaluator run --rm --no-deps evaluator run scenarios/de
 
 Every attempt gets a unique directory. Reports retain partial turns, audio references, original and synthesized text, SUT transcription, raw model output, one bounded repair and failure stage. Invalid judgment is unassessed, never silently reported as task completion. Existing German appointment scenarios have typed date/time facts; contradictions in final bot confirmation override an LLM false positive. Parsing is deliberately bounded and unsupported/ambiguous forms cannot establish completion.
 
-Caller and judge have separate versioned prompts. The SUT receives only audio/protocol metadata, never the evaluator's expected appointment facts. The SUT supports one call at a time and performs inference in a cancellable child process.
+Caller and judge have separate versioned prompts. For typed appointment scenarios, verified facts constrain follow-up actions: explicit mismatches produce a factual correction, and an established confirmation permits stopping. Initial requests and genuine questions still use model-generated speech; this hybrid caller avoids repeated invented time corrections. The SUT receives only audio/protocol metadata, never the evaluator's expected appointment facts. The SUT supports one call at a time and performs inference in a cancellable child process.
 
 ## Evidence and plan
 
+- [Implementation acceptance and before/after results](docs/implementation-acceptance-2026-12-20.md)
+- [Documentation index](docs/README.md)
 - [Implementation plan](docs/say-again-implementation-plan.md)
 - [Repository review](docs/say-again-repository-review.md)
 - [Six-run baseline](docs/say-again-local-run-evidence-2026-12-20.md), including recordings and failures
@@ -39,7 +41,7 @@ The baseline and generated speech diagnostics use fictional data. Raw model trac
 
 ```bash
 uv sync --locked --extra test
-uv run --locked --extra test pytest
+uv run --locked --extra test python -m pytest
 ```
 
 Original code is GPL-3.0-or-later. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md) for dependencies and voice-model terms. Container runtime images and Python dependencies are pinned/locked; recorded model and voice identities still matter when comparing runs.

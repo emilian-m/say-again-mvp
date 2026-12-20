@@ -1,0 +1,8 @@
+2026-12-20 10:37:54,494 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:37:55,456 INFO Client said: Ich möchte den Termin von 22. Februar 2027 um 10:00 Uhr bei Dr. Wagner verschieben in den Termin am 22. Februar 2027 um 13:30 Uhr.
+2026-12-20 10:38:02,618 INFO SUT said: Der Termin bei DR. Wagner vom 22. Februar 2027 um 10 Uhr wurde erfolgreich in den Termin um 13 Uhr 30 verschieben.
+2026-12-20 10:38:07,408 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:38:08,107 INFO Client said: Das ist korrekt, ich möchte den Termin bei Dr. Wagner vom 22. Februar 2027 um 13:30 Uhr.
+2026-12-20 10:38:14,776 INFO SUT said: Der Termin bei DR. Wagner vom 22. Februar 2027 um 13 Uhr 30 ist bestätigt.
+2026-12-20 10:38:18,457 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:38:24,515 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"

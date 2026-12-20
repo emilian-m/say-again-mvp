@@ -1,0 +1,1229 @@
+sut-1  | 2026-12-20T09:57:03.745291882Z 2026-12-20 09:57:03,745 INFO server listening on 0.0.0.0:8765
+sut-1  | 2026-12-20T09:57:03.745306215Z 2026-12-20 09:57:03,745 INFO SUT listening on 0.0.0.0:8765; single-call mode
+sut-1  | 2026-12-20T09:57:13.715772303Z 2026-12-20 09:57:13,715 INFO connection closed
+sut-1  | 2026-12-20T09:57:19.306623375Z 2026-12-20 09:57:19,306 INFO connection open
+sut-1  | 2026-12-20T09:57:23.766257752Z 2026-12-20 09:57:23,766 INFO connection closed
+sut-1  | 2026-12-20T09:57:29.733849338Z 2026-12-20 09:57:29,733 INFO connection closed
+sut-1  | 2026-12-20T09:57:33.829969257Z 2026-12-20 09:57:33,829 INFO connection closed
+sut-1  | 2026-12-20T09:57:43.888248720Z 2026-12-20 09:57:43,888 INFO connection closed
+sut-1  | 2026-12-20T09:57:53.947913252Z 2026-12-20 09:57:53,947 INFO connection closed
+sut-1  | 2026-12-20T09:58:04.010549757Z 2026-12-20 09:58:04,010 INFO connection closed
+sut-1  | 2026-12-20T09:58:14.142866262Z 2026-12-20 09:58:14,142 INFO connection closed
+sut-1  | 2026-12-20T09:58:24.205274294Z 2026-12-20 09:58:24,205 INFO connection closed
+sut-1  | 2026-12-20T09:58:34.258590049Z 2026-12-20 09:58:34,258 INFO connection closed
+sut-1  | 2026-12-20T09:58:44.329867345Z 2026-12-20 09:58:44,329 INFO connection closed
+sut-1  | 2026-12-20T09:58:54.395610961Z 2026-12-20 09:58:54,395 INFO connection closed
+sut-1  | 2026-12-20T09:59:04.457753299Z 2026-12-20 09:59:04,457 INFO connection closed
+sut-1  | 2026-12-20T09:59:14.489959512Z 2026-12-20 09:59:14,489 INFO connection closed
+sut-1  | 2026-12-20T09:59:24.540983711Z 2026-12-20 09:59:24,540 INFO connection closed
+sut-1  | 2026-12-20T09:59:34.603312715Z 2026-12-20 09:59:34,603 INFO connection closed
+sut-1  | 2026-12-20T09:59:44.666612804Z 2026-12-20 09:59:44,666 INFO connection closed
+sut-1  | 2026-12-20T09:59:54.729230961Z 2026-12-20 09:59:54,729 INFO connection closed
+sut-1  | 2026-12-20T10:00:04.766778507Z 2026-12-20 10:00:04,766 INFO connection closed
+sut-1  | 2026-12-20T10:00:14.832936554Z 2026-12-20 10:00:14,832 INFO connection closed
+sut-1  | 2026-12-20T10:00:24.890710211Z 2026-12-20 10:00:24,890 INFO connection closed
+sut-1  | 2026-12-20T10:00:34.956116882Z 2026-12-20 10:00:34,955 INFO connection closed
+sut-1  | 2026-12-20T10:00:45.002414470Z 2026-12-20 10:00:45,002 INFO connection closed
+sut-1  | 2026-12-20T10:00:55.056612919Z 2026-12-20 10:00:55,055 INFO connection closed
+sut-1  | 2026-12-20T10:01:05.107827466Z 2026-12-20 10:01:05,107 INFO connection closed
+sut-1  | 2026-12-20T10:01:15.171821637Z 2026-12-20 10:01:15,171 INFO connection closed
+sut-1  | 2026-12-20T10:01:25.252990503Z 2026-12-20 10:01:25,252 INFO connection closed
+sut-1  | 2026-12-20T10:01:35.321561549Z 2026-12-20 10:01:35,321 INFO connection closed
+sut-1  | 2026-12-20T10:01:45.386744846Z 2026-12-20 10:01:45,386 INFO connection closed
+sut-1  | 2026-12-20T10:01:55.438650878Z 2026-12-20 10:01:55,438 INFO connection closed
+sut-1  | 2026-12-20T10:02:05.494362382Z 2026-12-20 10:02:05,494 INFO connection closed
+sut-1  | 2026-12-20T10:02:15.569138179Z 2026-12-20 10:02:15,568 INFO connection closed
+sut-1  | 2026-12-20T10:02:25.634237419Z 2026-12-20 10:02:25,634 INFO connection closed
+sut-1  | 2026-12-20T10:02:35.706315674Z 2026-12-20 10:02:35,706 INFO connection closed
+sut-1  | 2026-12-20T10:02:45.768227596Z 2026-12-20 10:02:45,768 INFO connection closed
+sut-1  | 2026-12-20T10:02:55.825855253Z 2026-12-20 10:02:55,825 INFO connection closed
+sut-1  | 2026-12-20T10:03:05.892604008Z 2026-12-20 10:03:05,892 INFO connection closed
+sut-1  | 2026-12-20T10:03:15.953010096Z 2026-12-20 10:03:15,952 INFO connection closed
+sut-1  | 2026-12-20T10:03:26.020870545Z 2026-12-20 10:03:26,020 INFO connection closed
+sut-1  | 2026-12-20T10:03:31.541026714Z 2026-12-20 10:03:31,540 INFO connection open
+sut-1  | 2026-12-20T10:03:36.075382591Z 2026-12-20 10:03:36,075 INFO connection closed
+sut-1  | 2026-12-20T10:03:46.125891096Z 2026-12-20 10:03:46,125 INFO connection closed
+sut-1  | 2026-12-20T10:03:47.367104096Z 2026-12-20 10:03:47,366 INFO Client said (transcribed): Ich möchte meinen Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr verschieben auf 15 Uhr.
+sut-1  | 2026-12-20T10:03:47.367125430Z 2026-12-20 10:03:47,367 INFO SUT said: Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wurde erfolgreich auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:03:56.186829920Z 2026-12-20 10:03:56,186 INFO connection closed
+sut-1  | 2026-12-20T10:03:59.967714213Z 2026-12-20 10:03:59,967 INFO Client said (transcribed): Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr soll um 15 Uhr verschoben werden.
+sut-1  | 2026-12-20T10:03:59.967735380Z 2026-12-20 10:03:59,967 INFO SUT said: Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wurde erfolgreich auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:04:06.244671383Z 2026-12-20 10:04:06,244 INFO connection closed
+sut-1  | 2026-12-20T10:04:13.414040386Z 2026-12-20 10:04:13,413 INFO Client said (transcribed): Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr soll um 15 Uhr verschoben werden.
+sut-1  | 2026-12-20T10:04:13.414059761Z 2026-12-20 10:04:13,413 INFO SUT said: Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wurde erfolgreich auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:04:16.295271346Z 2026-12-20 10:04:16,295 INFO connection closed
+sut-1  | 2026-12-20T10:04:26.343590503Z 2026-12-20 10:04:26,343 INFO connection closed
+sut-1  | 2026-12-20T10:04:27.234287337Z 2026-12-20 10:04:27,234 INFO Client said (transcribed): Der Termin bei DR. Schneide am 15. Januar 2027 von 9 Uhr 30 soll um 15 Uhr verschoben werden.
+sut-1  | 2026-12-20T10:04:27.234309504Z 2026-12-20 10:04:27,234 INFO SUT said: Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wurde erfolgreich auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:04:36.393684758Z 2026-12-20 10:04:36,393 INFO connection closed
+sut-1  | 2026-12-20T10:04:42.968042886Z 2026-12-20 10:04:42,967 INFO Client said (transcribed): Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr soll um 15 Uhr verschoben werden.
+sut-1  | 2026-12-20T10:04:42.968066219Z 2026-12-20 10:04:42,967 INFO SUT said: Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wurde erfolgreich auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:04:46.453620888Z 2026-12-20 10:04:46,453 INFO connection closed
+sut-1  | 2026-12-20T10:04:56.502633670Z 2026-12-20 10:04:56,502 INFO connection closed
+sut-1  | 2026-12-20T10:04:57.607265504Z 2026-12-20 10:04:57,607 INFO Client said (transcribed): Der Termin bei DR. Schneide am 15. Januar 2027 von 9 Uhr 30 soll um 15 Uhr verschoben werden.
+sut-1  | 2026-12-20T10:04:57.607292712Z 2026-12-20 10:04:57,607 INFO SUT said: Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wurde erfolgreich auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:05:06.542275675Z 2026-12-20 10:05:06,542 INFO connection closed
+sut-1  | 2026-12-20T10:05:13.236585136Z 2026-12-20 10:05:13,236 INFO Client said (transcribed): Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr soll um 15 Uhr verschoben werden.
+sut-1  | 2026-12-20T10:05:13.236605386Z 2026-12-20 10:05:13,236 INFO SUT said: Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wurde erfolgreich auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:05:16.627715888Z 2026-12-20 10:05:16,627 INFO connection closed
+sut-1  | 2026-12-20T10:05:26.647771670Z 2026-12-20 10:05:26,647 INFO connection closed
+sut-1  | 2026-12-20T10:05:29.407919880Z 2026-12-20 10:05:29,407 INFO Client said (transcribed): Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr soll um 15 Uhr verschoben werden.
+sut-1  | 2026-12-20T10:05:29.407938088Z 2026-12-20 10:05:29,407 INFO SUT said: Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wurde erfolgreich auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:05:36.721502300Z 2026-12-20 10:05:36,721 INFO connection closed
+sut-1  | 2026-12-20T10:05:44.976821179Z 2026-12-20 10:05:44,976 INFO Client said (transcribed): Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr soll um 15 Uhr verschoben werden.
+sut-1  | 2026-12-20T10:05:44.976842720Z 2026-12-20 10:05:44,976 INFO SUT said: Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wurde erfolgreich auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:05:46.811514805Z 2026-12-20 10:05:46,811 INFO connection closed
+sut-1  | 2026-12-20T10:05:56.870577253Z 2026-12-20 10:05:56,870 INFO connection closed
+sut-1  | 2026-12-20T10:06:01.537963881Z 2026-12-20 10:06:01,537 INFO Client said (transcribed): Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr soll um 15 Uhr verschoben werden.
+sut-1  | 2026-12-20T10:06:01.537984339Z 2026-12-20 10:06:01,537 INFO SUT said: Der Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wurde erfolgreich auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:06:02.134307339Z 2026-12-20 10:06:02,134 INFO connection closed
+sut-1  | 2026-12-20T10:06:02.171722089Z 2026-12-20 10:06:02,137 ERROR SUT session failed
+sut-1  | 2026-12-20T10:06:02.171741881Z Traceback (most recent call last):
+sut-1  | 2026-12-20T10:06:02.171743214Z   File "/app/.venv/lib/python3.11/site-packages/sayagain_ws_sut/server.py", line 48, in handle
+sut-1  | 2026-12-20T10:06:02.171744256Z     async for raw in websocket:
+sut-1  | 2026-12-20T10:06:02.171745006Z   File "/app/.venv/lib/python3.11/site-packages/websockets/asyncio/connection.py", line 238, in __aiter__
+sut-1  | 2026-12-20T10:06:02.171745839Z     yield await self.recv()
+sut-1  | 2026-12-20T10:06:02.171746631Z           ^^^^^^^^^^^^^^^^^
+sut-1  | 2026-12-20T10:06:02.171747298Z   File "/app/.venv/lib/python3.11/site-packages/websockets/asyncio/connection.py", line 323, in recv
+sut-1  | 2026-12-20T10:06:02.171748089Z     raise self.close_exc
+sut-1  | 2026-12-20T10:06:02.171756756Z websockets.exceptions.ConnectionClosedError: received 1011 (internal error); then sent 1011 (internal error)
+sut-1  | 2026-12-20T10:06:06.936051342Z 2026-12-20 10:06:06,935 INFO connection closed
+sut-1  | 2026-12-20T10:06:17.005844846Z 2026-12-20 10:06:17,005 INFO connection closed
+sut-1  | 2026-12-20T10:06:27.078456753Z 2026-12-20 10:06:27,078 INFO connection closed
+sut-1  | 2026-12-20T10:06:37.115183883Z 2026-12-20 10:06:37,115 INFO connection closed
+sut-1  | 2026-12-20T10:06:47.184325638Z 2026-12-20 10:06:47,184 INFO connection closed
+sut-1  | 2026-12-20T10:06:57.261045712Z 2026-12-20 10:06:57,260 INFO connection closed
+sut-1  | 2026-12-20T10:07:07.336042883Z 2026-12-20 10:07:07,335 INFO connection closed
+sut-1  | 2026-12-20T10:07:17.407058555Z 2026-12-20 10:07:17,406 INFO connection closed
+sut-1  | 2026-12-20T10:07:27.455257629Z 2026-12-20 10:07:27,455 INFO connection closed
+sut-1  | 2026-12-20T10:07:37.521203758Z 2026-12-20 10:07:37,521 INFO connection closed
+sut-1  | 2026-12-20T10:07:47.607510138Z 2026-12-20 10:07:47,607 INFO connection closed
+sut-1  | 2026-12-20T10:07:57.672569629Z 2026-12-20 10:07:57,672 INFO connection closed
+sut-1  | 2026-12-20T10:08:07.727697842Z 2026-12-20 10:08:07,727 INFO connection closed
+sut-1  | 2026-12-20T10:08:17.797471722Z 2026-12-20 10:08:17,797 INFO connection closed
+sut-1  | 2026-12-20T10:08:27.874130462Z 2026-12-20 10:08:27,873 INFO connection closed
+sut-1  | 2026-12-20T10:08:37.943655759Z 2026-12-20 10:08:37,943 INFO connection closed
+sut-1  | 2026-12-20T10:08:48.013507180Z 2026-12-20 10:08:48,013 INFO connection closed
+sut-1  | 2026-12-20T10:08:58.087359504Z 2026-12-20 10:08:58,087 INFO connection closed
+sut-1  | 2026-12-20T10:09:08.138324592Z 2026-12-20 10:09:08,138 INFO connection closed
+sut-1  | 2026-12-20T10:09:18.232888430Z 2026-12-20 10:09:18,232 INFO connection closed
+sut-1  | 2026-12-20T10:09:28.297670921Z 2026-12-20 10:09:28,297 INFO connection closed
+sut-1  | 2026-12-20T10:09:38.365488134Z 2026-12-20 10:09:38,365 INFO connection closed
+sut-1  | 2026-12-20T10:09:48.435509930Z 2026-12-20 10:09:48,435 INFO connection closed
+sut-1  | 2026-12-20T10:09:51.672321543Z 2026-12-20 10:09:51,672 INFO connection open
+sut-1  | 2026-12-20T10:09:58.479529379Z 2026-12-20 10:09:58,479 INFO connection closed
+sut-1  | 2026-12-20T10:10:03.196261715Z 2026-12-20 10:10:03,196 INFO Client said (transcribed): Ich möchte meinen Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:10:03.196283715Z 2026-12-20 10:10:03,196 INFO SUT said: Der neue Termin bei DR. Schneide am 15. Januar 2027 um 15 Uhr ist bestätigt.
+sut-1  | 2026-12-20T10:10:05.125056924Z 2026-12-20 10:10:05,124 INFO connection closed
+sut-1  | 2026-12-20T10:10:08.528987884Z 2026-12-20 10:10:08,528 INFO connection closed
+sut-1  | 2026-12-20T10:10:09.101052676Z 2026-12-20 10:10:09,100 INFO connection open
+sut-1  | 2026-12-20T10:10:18.601105264Z 2026-12-20 10:10:18,600 INFO connection closed
+sut-1  | 2026-12-20T10:10:21.541498459Z 2026-12-20 10:10:21,541 INFO Client said (transcribed): Ich muss den Termin von 22. Februar 2027 um 10 Uhr verschieben in den Termin um 13.30 Uhr.
+sut-1  | 2026-12-20T10:10:21.541526001Z 2026-12-20 10:10:21,541 INFO SUT said: Der Termin vom 22. Februar 2027 um 10 Uhr wurde erfolgreich um 13:30 Uhr verschoben.
+sut-1  | 2026-12-20T10:10:28.652083588Z 2026-12-20 10:10:28,651 INFO connection closed
+sut-1  | 2026-12-20T10:10:35.325086507Z 2026-12-20 10:10:35,324 INFO Client said (transcribed): Der Termin von 22. Februar 2027 um 10 Uhr wurde nicht korrekt um 13.30 Uhr verschoben. Ich möchte den Termin um 13.30 Uhr verschieben.
+sut-1  | 2026-12-20T10:10:35.325108007Z 2026-12-20 10:10:35,324 INFO SUT said: Der Termin vom 22. Februar 2027 um 13:30 Uhr wurde verschieben.
+sut-1  | 2026-12-20T10:10:38.722114092Z 2026-12-20 10:10:38,721 INFO connection closed
+sut-1  | 2026-12-20T10:10:46.897703805Z 2026-12-20 10:10:46,897 INFO Client said (transcribed): Der Termin von 22. Februar 2027 um 13.30 Uhr wurde nicht korrekt verschoben. Ich möchte den Termin um 13.30 Uhr verschieben.
+sut-1  | 2026-12-20T10:10:46.897724180Z 2026-12-20 10:10:46,897 INFO SUT said: Der Termin vom 22. Februar 2027 um 13:30 Uhr wurde verschieben.
+sut-1  | 2026-12-20T10:10:48.784591430Z 2026-12-20 10:10:48,784 INFO connection closed
+sut-1  | 2026-12-20T10:10:58.284218046Z 2026-12-20 10:10:58,284 INFO Client said (transcribed): Der Termin von 22. Februar 2027 um 13.30 Uhr wurde nicht korrekt verschoben. Ich möchte den Termin um 13.30 Uhr verschieben.
+sut-1  | 2026-12-20T10:10:58.284240712Z 2026-12-20 10:10:58,284 INFO SUT said: Der Termin vom 22. Februar 2027 um 13:30 Uhr wurde verschieben.
+sut-1  | 2026-12-20T10:10:58.848729379Z 2026-12-20 10:10:58,848 INFO connection closed
+sut-1  | 2026-12-20T10:11:08.907085051Z 2026-12-20 10:11:08,906 INFO connection closed
+sut-1  | 2026-12-20T10:11:11.953610302Z 2026-12-20 10:11:11,953 INFO Client said (transcribed): Der Termin von 22. Februar 2027 um 13.30 Uhr wurde nicht korrekt verschoben. Ich möchte den Termin um 13.30 Uhr verschieben.
+sut-1  | 2026-12-20T10:11:11.954208261Z 2026-12-20 10:11:11,953 INFO SUT said: Der Termin vom 22. Februar 2027 um 13:30 Uhr wurde verschieben.
+sut-1  | 2026-12-20T10:11:18.973846916Z 2026-12-20 10:11:18,973 INFO connection closed
+sut-1  | 2026-12-20T10:11:26.339152003Z 2026-12-20 10:11:26,339 INFO Client said (transcribed): Der Termin von 22. Februar 2027 um 13.30 Uhr wurde nicht korrekt verschoben. Ich möchte den Termin um 13.30 Uhr verschieben.
+sut-1  | 2026-12-20T10:11:26.339174961Z 2026-12-20 10:11:26,339 INFO SUT said: Der neue Termin wurde um 13:30 Uhr am 22. Februar 2027 festgelegt.
+sut-1  | 2026-12-20T10:11:28.127088921Z 2026-12-20 10:11:28,127 INFO connection closed
+sut-1  | 2026-12-20T10:11:29.026035546Z 2026-12-20 10:11:29,025 INFO connection closed
+sut-1  | 2026-12-20T10:11:39.075866259Z 2026-12-20 10:11:39,075 INFO connection closed
+sut-1  | 2026-12-20T10:11:39.374695634Z 2026-12-20 10:11:39,374 INFO connection open
+sut-1  | 2026-12-20T10:11:49.093064333Z 2026-12-20 10:11:49,092 INFO Client said (transcribed): Ich möchte meinen Termin bei DR schneide am 15. Januar 2027 von 9.30 Uhr verschieben.
+sut-1  | 2026-12-20T10:11:49.093085208Z 2026-12-20 10:11:49,092 INFO SUT said: Wann möchten Sie den Termin neu vereinbaren?
+sut-1  | 2026-12-20T10:11:49.122556833Z 2026-12-20 10:11:49,122 INFO connection closed
+sut-1  | 2026-12-20T10:11:58.027783629Z 2026-12-20 10:11:58,027 INFO Client said (transcribed): Ich möchte den Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr verschieben.
+sut-1  | 2026-12-20T10:11:58.027806171Z 2026-12-20 10:11:58,027 INFO SUT said: Wann möchten Sie den Termin neu vereinbaren?
+sut-1  | 2026-12-20T10:11:59.191292838Z 2026-12-20 10:11:59,191 INFO connection closed
+sut-1  | 2026-12-20T10:12:08.426990675Z 2026-12-20 10:12:08,426 INFO Client said (transcribed): Ich möchte den Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:12:08.427013717Z 2026-12-20 10:12:08,426 INFO SUT said: Der neue Termin bei DR. Schneide am 15. Januar 2027 von 15 Uhr ist bestätigt.
+sut-1  | 2026-12-20T10:12:09.245319551Z 2026-12-20 10:12:09,245 INFO connection closed
+sut-1  | 2026-12-20T10:12:10.214972676Z 2026-12-20 10:12:10,214 INFO connection closed
+sut-1  | 2026-12-20T10:12:19.298527500Z 2026-12-20 10:12:19,298 INFO connection closed
+sut-1  | 2026-12-20T10:12:29.367204338Z 2026-12-20 10:12:29,367 INFO connection closed
+sut-1  | 2026-12-20T10:12:39.435447676Z 2026-12-20 10:12:39,435 INFO connection closed
+sut-1  | 2026-12-20T10:12:49.479024458Z 2026-12-20 10:12:49,478 INFO connection closed
+sut-1  | 2026-12-20T10:12:59.548299713Z 2026-12-20 10:12:59,548 INFO connection closed
+sut-1  | 2026-12-20T10:13:09.611831218Z 2026-12-20 10:13:09,611 INFO connection closed
+sut-1  | 2026-12-20T10:13:19.683521167Z 2026-12-20 10:13:19,683 INFO connection closed
+sut-1  | 2026-12-20T10:13:29.757497463Z 2026-12-20 10:13:29,757 INFO connection closed
+sut-1  | 2026-12-20T10:13:39.828021218Z 2026-12-20 10:13:39,827 INFO connection closed
+sut-1  | 2026-12-20T10:13:49.902606000Z 2026-12-20 10:13:49,902 INFO connection closed
+sut-1  | 2026-12-20T10:13:59.967895255Z 2026-12-20 10:13:59,967 INFO connection closed
+sut-1  | 2026-12-20T10:14:05.598343091Z 2026-12-20 10:14:05,598 INFO connection open
+sut-1  | 2026-12-20T10:14:10.029145176Z 2026-12-20 10:14:10,028 INFO connection closed
+sut-1  | 2026-12-20T10:14:18.517182555Z 2026-12-20 10:14:18,517 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:14:18.517202889Z 2026-12-20 10:14:18,517 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:14:20.085484125Z 2026-12-20 10:14:20,085 INFO connection closed
+sut-1  | 2026-12-20T10:14:28.966612213Z 2026-12-20 10:14:28,966 INFO Client said (transcribed): Das ist nicht korrekt, ich möchte den Termin um 15 Uhr verschieben, nicht um 15 Uhr.
+sut-1  | 2026-12-20T10:14:28.966633463Z 2026-12-20 10:14:28,966 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 wird von 9.30 Uhr auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:14:30.184644588Z 2026-12-20 10:14:30,184 INFO connection closed
+sut-1  | 2026-12-20T10:14:40.276543801Z 2026-12-20 10:14:40,276 INFO connection closed
+sut-1  | 2026-12-20T10:14:41.685076135Z 2026-12-20 10:14:41,684 INFO Client said (transcribed): Das Datum und die Uhrzeit sind falsch. Ich möchte den Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:14:41.685107427Z 2026-12-20 10:14:41,684 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:14:50.339268584Z 2026-12-20 10:14:50,339 INFO connection closed
+sut-1  | 2026-12-20T10:14:53.891826294Z 2026-12-20 10:14:53,891 INFO Client said (transcribed): Das ist immer noch nicht korrekt. Ich möchte den Termin bei DR. Schneide am 15. Januar 2027 von 9 Uhr 30 auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:14:53.891849710Z 2026-12-20 10:14:53,891 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:15:00.374914422Z 2026-12-20 10:15:00,374 INFO connection closed
+sut-1  | 2026-12-20T10:15:08.813947717Z 2026-12-20 10:15:08,813 INFO Client said (transcribed): Das Datum und die Uhrzeit sind immer noch falsch. Ich möchte den Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:15:08.813971259Z 2026-12-20 10:15:08,813 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:15:10.439247343Z 2026-12-20 10:15:10,439 INFO connection closed
+sut-1  | 2026-12-20T10:15:20.488541209Z 2026-12-20 10:15:20,488 INFO connection closed
+sut-1  | 2026-12-20T10:15:25.352817961Z 2026-12-20 10:15:25,352 INFO Client said (transcribed): Das ist immer noch nicht korrekt. Ich möchte den Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:15:25.352841378Z 2026-12-20 10:15:25,352 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:15:27.000964628Z 2026-12-20 10:15:27,000 INFO connection closed
+sut-1  | 2026-12-20T10:15:30.552488130Z 2026-12-20 10:15:30,552 INFO connection closed
+sut-1  | 2026-12-20T10:15:38.756279217Z 2026-12-20 10:15:38,756 INFO connection open
+sut-1  | 2026-12-20T10:15:40.608947135Z 2026-12-20 10:15:40,608 INFO connection closed
+sut-1  | 2026-12-20T10:15:49.576876458Z 2026-12-20 10:15:49,576 INFO Client said (transcribed): Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben auf 13.30 Uhr.
+sut-1  | 2026-12-20T10:15:49.576898833Z 2026-12-20 10:15:49,576 INFO SUT said: Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr wurde erfolgreich verschieben.
+sut-1  | 2026-12-20T10:15:50.665348625Z 2026-12-20 10:15:50,665 INFO connection closed
+sut-1  | 2026-12-20T10:15:51.554428084Z 2026-12-20 10:15:51,554 INFO connection closed
+sut-1  | 2026-12-20T10:15:55.647757711Z 2026-12-20 10:15:55,647 INFO connection open
+sut-1  | 2026-12-20T10:16:00.716398963Z 2026-12-20 10:16:00,716 INFO connection closed
+sut-1  | 2026-12-20T10:16:04.843424632Z 2026-12-20 10:16:04,843 INFO Client said (transcribed): Ich möchte mein Termin bei DR schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:16:04.843442965Z 2026-12-20 10:16:04,843 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 kann von 9.30 Uhr auf 15 Uhr verschoben werden.
+sut-1  | 2026-12-20T10:16:10.790108177Z 2026-12-20 10:16:10,790 INFO connection closed
+sut-1  | 2026-12-20T10:16:14.180094012Z 2026-12-20 10:16:14,179 INFO Client said (transcribed): Die Uhrzeit 15 Uhr ist korrekt, nicht 15 Uhr.
+sut-1  | 2026-12-20T10:16:14.180122970Z 2026-12-20 10:16:14,180 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 wird von 9.30 Uhr auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:16:20.835755334Z 2026-12-20 10:16:20,835 INFO connection closed
+sut-1  | 2026-12-20T10:16:23.114975960Z 2026-12-20 10:16:23,114 INFO Client said (transcribed): Die Uhrzeit ist 15 Uhr, nicht 15 Uhr.
+sut-1  | 2026-12-20T10:16:23.114992751Z 2026-12-20 10:16:23,114 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 wird von 9:30 Uhr auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:16:30.890692464Z 2026-12-20 10:16:30,890 INFO connection closed
+sut-1  | 2026-12-20T10:16:32.533856423Z 2026-12-20 10:16:32,533 INFO Client said (transcribed): Die Uhrzeit ist 15 Uhr, nicht 15 Uhr.
+sut-1  | 2026-12-20T10:16:32.533876048Z 2026-12-20 10:16:32,533 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 wird von 9:30 Uhr auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:16:40.952776843Z 2026-12-20 10:16:40,952 INFO connection closed
+sut-1  | 2026-12-20T10:16:42.699472178Z 2026-12-20 10:16:42,699 INFO Client said (transcribed): Die Uhrzeit ist 15 Uhr, nicht 15 Uhr.
+sut-1  | 2026-12-20T10:16:42.699491178Z 2026-12-20 10:16:42,699 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 wird von 9:30 Uhr auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:16:49.943610708Z 2026-12-20 10:16:49,943 INFO connection closed
+sut-1  | 2026-12-20T10:16:51.011665834Z 2026-12-20 10:16:51,011 INFO connection closed
+sut-1  | 2026-12-20T10:17:01.062318964Z 2026-12-20 10:17:01,062 INFO connection closed
+sut-1  | 2026-12-20T10:17:11.112388468Z 2026-12-20 10:17:11,112 INFO connection closed
+sut-1  | 2026-12-20T10:17:21.198480251Z 2026-12-20 10:17:21,168 INFO connection closed
+sut-1  | 2026-12-20T10:17:31.231300505Z 2026-12-20 10:17:31,229 INFO connection closed
+sut-1  | 2026-12-20T10:17:41.286264635Z 2026-12-20 10:17:41,286 INFO connection closed
+sut-1  | 2026-12-20T10:17:51.340412084Z 2026-12-20 10:17:51,340 INFO connection closed
+sut-1  | 2026-12-20T10:18:01.401153505Z 2026-12-20 10:18:01,401 INFO connection closed
+sut-1  | 2026-12-20T10:18:11.457291302Z 2026-12-20 10:18:11,457 INFO connection closed
+sut-1  | 2026-12-20T10:18:21.512270751Z 2026-12-20 10:18:21,512 INFO connection closed
+sut-1  | 2026-12-20T10:18:31.575847089Z 2026-12-20 10:18:31,575 INFO connection closed
+sut-1  | 2026-12-20T10:18:41.632946802Z 2026-12-20 10:18:41,632 INFO connection closed
+sut-1  | 2026-12-20T10:18:51.689266751Z 2026-12-20 10:18:51,689 INFO connection closed
+sut-1  | 2026-12-20T10:19:01.718330214Z 2026-12-20 10:19:01,718 INFO connection closed
+sut-1  | 2026-12-20T10:19:11.760253802Z 2026-12-20 10:19:11,760 INFO connection closed
+sut-1  | 2026-12-20T10:19:21.813564459Z 2026-12-20 10:19:21,813 INFO connection closed
+sut-1  | 2026-12-20T10:19:31.848544506Z 2026-12-20 10:19:31,848 INFO connection closed
+sut-1  | 2026-12-20T10:19:41.903812177Z 2026-12-20 10:19:41,903 INFO connection closed
+sut-1  | 2026-12-20T10:19:51.940011043Z 2026-12-20 10:19:51,939 INFO connection closed
+sut-1  | 2026-12-20T10:20:01.997783256Z 2026-12-20 10:20:01,997 INFO connection closed
+sut-1  | 2026-12-20T10:20:12.063514802Z 2026-12-20 10:20:12,063 INFO connection closed
+sut-1  | 2026-12-20T10:20:22.120638209Z 2026-12-20 10:20:22,120 INFO connection closed
+sut-1  | 2026-12-20T10:20:32.186395756Z 2026-12-20 10:20:32,186 INFO connection closed
+sut-1  | 2026-12-20T10:20:42.232031677Z 2026-12-20 10:20:42,231 INFO connection closed
+sut-1  | 2026-12-20T10:20:52.293722043Z 2026-12-20 10:20:52,293 INFO connection closed
+sut-1  | 2026-12-20T10:21:02.375620089Z 2026-12-20 10:21:02,375 INFO connection closed
+sut-1  | 2026-12-20T10:21:12.409547386Z 2026-12-20 10:21:12,409 INFO connection closed
+sut-1  | 2026-12-20T10:21:22.455167126Z 2026-12-20 10:21:22,455 INFO connection closed
+sut-1  | 2026-12-20T10:21:32.504141506Z 2026-12-20 10:21:32,504 INFO connection closed
+sut-1  | 2026-12-20T10:21:42.566385927Z 2026-12-20 10:21:42,566 INFO connection closed
+sut-1  | 2026-12-20T10:21:52.627878001Z 2026-12-20 10:21:52,627 INFO connection closed
+sut-1  | 2026-12-20T10:22:02.678567131Z 2026-12-20 10:22:02,678 INFO connection closed
+sut-1  | 2026-12-20T10:22:09.268267051Z 2026-12-20 10:22:09,268 INFO connection open
+sut-1  | 2026-12-20T10:22:12.724047302Z 2026-12-20 10:22:12,723 INFO connection closed
+sut-1  | 2026-12-20T10:22:22.189939084Z 2026-12-20 10:22:22,189 INFO Client said (transcribed): Ich möchte mein Termin bei DR schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:22:22.189962168Z 2026-12-20 10:22:22,189 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:22:22.849918043Z 2026-12-20 10:22:22,849 INFO connection closed
+sut-1  | 2026-12-20T10:22:32.969791631Z 2026-12-20 10:22:32,969 INFO connection closed
+sut-1  | 2026-12-20T10:22:36.370716883Z 2026-12-20 10:22:36,370 INFO Client said (transcribed): Die Uhrzeit wurde korrekt angegeben. Es ist 15 Uhr. Könnten Sie bitte bestätigen, dass der Termin am 15. Januar 2027 um 15 Uhr festgelegt ist?
+sut-1  | 2026-12-20T10:22:36.370740049Z 2026-12-20 10:22:36,370 INFO SUT said: Der Termin bei DR Schneide am 15. Januar 2027 um 15 Uhr wurde erfolgreich festgelegt.
+sut-1  | 2026-12-20T10:22:40.621649176Z 2026-12-20 10:22:40,621 INFO connection closed
+sut-1  | 2026-12-20T10:22:43.029147803Z 2026-12-20 10:22:43,029 INFO connection closed
+sut-1  | 2026-12-20T10:22:46.369201429Z 2026-12-20 10:22:46,369 INFO connection open
+sut-1  | 2026-12-20T10:22:53.084130751Z 2026-12-20 10:22:53,083 INFO connection closed
+sut-1  | 2026-12-20T10:22:57.676862712Z 2026-12-20 10:22:57,676 INFO Client said (transcribed): Ich möchte den Termin von 10 Uhr am 22. Februar 2027 bei DR Wagner um 13.30 Uhr verschieben.
+sut-1  | 2026-12-20T10:22:57.676884837Z 2026-12-20 10:22:57,676 INFO SUT said: Der Termin bei DR Wagner vom 22. Februar 2027 um 13:30 Uhr wurde erfolgreich von 10:00 Uhr versetzt.
+sut-1  | 2026-12-20T10:23:03.134392631Z 2026-12-20 10:23:03,134 INFO connection closed
+sut-1  | 2026-12-20T10:23:10.582195760Z 2026-12-20 10:23:10,582 INFO Client said (transcribed): Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr wurde erfolgreich von 10 Uhr versetzt. Ist das korrekt?
+sut-1  | 2026-12-20T10:23:10.582215551Z 2026-12-20 10:23:10,582 INFO SUT said: Ja, das ist korrekt.
+sut-1  | 2026-12-20T10:23:13.217318303Z 2026-12-20 10:23:13,217 INFO connection closed
+sut-1  | 2026-12-20T10:23:22.580343668Z 2026-12-20 10:23:22,580 INFO Client said (transcribed): Ist der Termin bei DR. Wagner am 22. Februar 2027 um 13.30 Uhr wirklich korrekt?
+sut-1  | 2026-12-20T10:23:22.580363085Z 2026-12-20 10:23:22,580 INFO SUT said: Ja, der Termin bei DR. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt.
+sut-1  | 2026-12-20T10:23:23.282801460Z 2026-12-20 10:23:23,282 INFO connection closed
+sut-1  | 2026-12-20T10:23:33.331851465Z 2026-12-20 10:23:33,331 INFO connection closed
+sut-1  | 2026-12-20T10:23:37.033762300Z 2026-12-20 10:23:37,033 INFO Client said (transcribed): Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr ist korrekt, stimmt es?
+sut-1  | 2026-12-20T10:23:37.033782550Z 2026-12-20 10:23:37,033 INFO SUT said: Ja, der Termin ist korrekt.
+sut-1  | 2026-12-20T10:23:43.385582344Z 2026-12-20 10:23:43,385 INFO connection closed
+sut-1  | 2026-12-20T10:23:47.825957680Z 2026-12-20 10:23:47,825 INFO Client said (transcribed): Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?
+sut-1  | 2026-12-20T10:23:47.825980222Z 2026-12-20 10:23:47,825 INFO SUT said: Ja, der Termin ist korrekt.
+sut-1  | 2026-12-20T10:23:53.432834502Z 2026-12-20 10:23:53,432 INFO connection closed
+sut-1  | 2026-12-20T10:23:58.094630754Z 2026-12-20 10:23:58,094 INFO Client said (transcribed): Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?
+sut-1  | 2026-12-20T10:23:58.094649587Z 2026-12-20 10:23:58,094 INFO SUT said: Ja, der Termin ist korrekt.
+sut-1  | 2026-12-20T10:24:03.495538215Z 2026-12-20 10:24:03,495 INFO connection closed
+sut-1  | 2026-12-20T10:24:08.507043384Z 2026-12-20 10:24:08,506 INFO Client said (transcribed): Der Termin bei DR. Wagner am 22. Februar 2027 und 13 Uhr 30 ist korrekt, kann ich bestätigen?
+sut-1  | 2026-12-20T10:24:08.507065759Z 2026-12-20 10:24:08,506 INFO SUT said: Ja, der Termin ist korrekt.
+sut-1  | 2026-12-20T10:24:13.539976053Z 2026-12-20 10:24:13,539 INFO connection closed
+sut-1  | 2026-12-20T10:24:21.084386917Z 2026-12-20 10:24:21,084 INFO Client said (transcribed): Der Termin bei DR. Wagner am 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?
+sut-1  | 2026-12-20T10:24:21.084410542Z 2026-12-20 10:24:21,084 INFO SUT said: Ja, der Termin ist korrekt.
+sut-1  | 2026-12-20T10:24:23.623744752Z 2026-12-20 10:24:23,623 INFO connection closed
+sut-1  | 2026-12-20T10:24:31.407051547Z 2026-12-20 10:24:31,406 INFO Client said (transcribed): Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?
+sut-1  | 2026-12-20T10:24:31.407072089Z 2026-12-20 10:24:31,406 INFO SUT said: Ja, der Termin ist korrekt.
+sut-1  | 2026-12-20T10:24:33.683402756Z 2026-12-20 10:24:33,683 INFO connection closed
+sut-1  | 2026-12-20T10:24:41.975062344Z 2026-12-20 10:24:41,974 INFO Client said (transcribed): Der Termin bei DR. Wagner am 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?
+sut-1  | 2026-12-20T10:24:41.975085052Z 2026-12-20 10:24:41,974 INFO SUT said: Ja, der Termin ist korrekt.
+sut-1  | 2026-12-20T10:24:43.785487970Z 2026-12-20 10:24:43,785 INFO connection closed
+sut-1  | 2026-12-20T10:24:52.874911793Z 2026-12-20 10:24:52,874 INFO Client said (transcribed): Der Termin bei DR. Wagner am 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?
+sut-1  | 2026-12-20T10:24:52.874934460Z 2026-12-20 10:24:52,874 INFO SUT said: Ja, der Termin ist korrekt.
+sut-1  | 2026-12-20T10:24:53.852598793Z 2026-12-20 10:24:53,852 INFO connection closed
+sut-1  | 2026-12-20T10:25:03.049355840Z 2026-12-20 10:25:03,049 INFO Client said (transcribed): Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?
+sut-1  | 2026-12-20T10:25:03.049372131Z 2026-12-20 10:25:03,049 INFO SUT said: Ja, der Termin ist korrekt.
+sut-1  | 2026-12-20T10:25:03.901559048Z 2026-12-20 10:25:03,901 INFO connection closed
+sut-1  | 2026-12-20T10:25:13.515754136Z 2026-12-20 10:25:13,515 INFO Client said (transcribed): Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?
+sut-1  | 2026-12-20T10:25:13.515777178Z 2026-12-20 10:25:13,515 INFO SUT said: Ja, der Termin ist korrekt.
+sut-1  | 2026-12-20T10:25:13.965623595Z 2026-12-20 10:25:13,965 INFO connection closed
+sut-1  | 2026-12-20T10:25:23.593340960Z 2026-12-20 10:25:23,593 INFO Client said (transcribed): Der Termin bei DR. Wagner am 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?
+sut-1  | 2026-12-20T10:25:23.593364252Z 2026-12-20 10:25:23,593 INFO SUT said: Ja, der Termin ist korrekt.
+sut-1  | 2026-12-20T10:25:23.644347960Z 2026-12-20 10:25:23,644 INFO connection closed
+sut-1  | 2026-12-20T10:25:24.016944794Z 2026-12-20 10:25:24,016 INFO connection closed
+sut-1  | 2026-12-20T10:25:34.091854298Z 2026-12-20 10:25:34,091 INFO connection closed
+sut-1  | 2026-12-20T10:25:44.151215053Z 2026-12-20 10:25:44,151 INFO connection closed
+sut-1  | 2026-12-20T10:25:44.867315387Z 2026-12-20 10:25:44,867 INFO connection open
+sut-1  | 2026-12-20T10:25:54.224710377Z 2026-12-20 10:25:54,224 INFO connection closed
+sut-1  | 2026-12-20T10:25:57.681591170Z 2026-12-20 10:25:57,681 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:25:57.681612962Z 2026-12-20 10:25:57,681 INFO SUT said: Ich bestätige den Terminverschiebungsantrag für DR. Schneide vom 15. Januar 2027 von 9:30 Uhr auf 15:00 Uhr.
+sut-1  | 2026-12-20T10:25:58.192546462Z 2026-12-20 10:25:58,192 INFO connection closed
+sut-1  | 2026-12-20T10:25:58.202043796Z 2026-12-20 10:25:58,193 ERROR SUT session failed
+sut-1  | 2026-12-20T10:25:58.202059671Z Traceback (most recent call last):
+sut-1  | 2026-12-20T10:25:58.202061004Z   File "/app/.venv/lib/python3.11/site-packages/sayagain_ws_sut/server.py", line 48, in handle
+sut-1  | 2026-12-20T10:25:58.202062046Z     async for raw in websocket:
+sut-1  | 2026-12-20T10:25:58.202062837Z   File "/app/.venv/lib/python3.11/site-packages/websockets/asyncio/connection.py", line 238, in __aiter__
+sut-1  | 2026-12-20T10:25:58.202063754Z     yield await self.recv()
+sut-1  | 2026-12-20T10:25:58.202064421Z           ^^^^^^^^^^^^^^^^^
+sut-1  | 2026-12-20T10:25:58.202065171Z   File "/app/.venv/lib/python3.11/site-packages/websockets/asyncio/connection.py", line 323, in recv
+sut-1  | 2026-12-20T10:25:58.202075504Z     raise self.close_exc
+sut-1  | 2026-12-20T10:25:58.202076337Z websockets.exceptions.ConnectionClosedError: received 1011 (internal error); then sent 1011 (internal error)
+sut-1  | 2026-12-20T10:26:04.285154215Z 2026-12-20 10:26:04,284 INFO connection closed
+sut-1  | 2026-12-20T10:26:14.344271928Z 2026-12-20 10:26:14,344 INFO connection closed
+sut-1  | 2026-12-20T10:26:24.389315085Z 2026-12-20 10:26:24,389 INFO connection closed
+sut-1  | 2026-12-20T10:26:34.461602799Z 2026-12-20 10:26:34,461 INFO connection closed
+sut-1  | 2026-12-20T10:26:44.517923928Z 2026-12-20 10:26:44,517 INFO connection closed
+sut-1  | 2026-12-20T10:26:54.591709044Z 2026-12-20 10:26:54,591 INFO connection closed
+sut-1  | 2026-12-20T10:27:04.646319382Z 2026-12-20 10:27:04,646 INFO connection closed
+sut-1  | 2026-12-20T10:27:14.706655095Z 2026-12-20 10:27:14,706 INFO connection closed
+sut-1  | 2026-12-20T10:27:24.767978086Z 2026-12-20 10:27:24,767 INFO connection closed
+sut-1  | 2026-12-20T10:27:34.835571215Z 2026-12-20 10:27:34,835 INFO connection closed
+sut-1  | 2026-12-20T10:27:44.880939303Z 2026-12-20 10:27:44,880 INFO connection closed
+sut-1  | 2026-12-20T10:27:54.940122669Z 2026-12-20 10:27:54,940 INFO connection closed
+sut-1  | 2026-12-20T10:28:05.002335590Z 2026-12-20 10:28:05,002 INFO connection closed
+sut-1  | 2026-12-20T10:28:09.482542301Z 2026-12-20 10:28:09,482 INFO connection open
+sut-1  | 2026-12-20T10:28:15.048911262Z 2026-12-20 10:28:15,048 INFO connection closed
+sut-1  | 2026-12-20T10:28:19.740690708Z 2026-12-20 10:28:19,740 INFO Client said (transcribed): Ich möchte mein Termin bei DR schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:28:19.740712750Z 2026-12-20 10:28:19,740 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:28:25.093829669Z 2026-12-20 10:28:25,093 INFO connection closed
+sut-1  | 2026-12-20T10:28:33.366041881Z 2026-12-20 10:28:33,365 INFO Client said (transcribed): Die Uhrzeit wurde korrekt angegeben. Es ist 15 Uhr. Könnten Sie bitte bestätigen, dass der Termin am 15. Januar 2027 um 15 Uhr festgelegt ist?
+sut-1  | 2026-12-20T10:28:33.366060923Z 2026-12-20 10:28:33,365 INFO SUT said: Der Termin bei DR Schneide am 15. Januar 2027 um 15 Uhr wurde erfolgreich festgelegt.
+sut-1  | 2026-12-20T10:28:35.175829007Z 2026-12-20 10:28:35,175 INFO connection closed
+sut-1  | 2026-12-20T10:28:37.948560967Z 2026-12-20 10:28:37,948 INFO connection closed
+sut-1  | 2026-12-20T10:28:45.246128220Z 2026-12-20 10:28:45,245 INFO connection closed
+sut-1  | 2026-12-20T10:28:48.379598930Z 2026-12-20 10:28:48,379 INFO connection open
+sut-1  | 2026-12-20T10:28:55.341627377Z 2026-12-20 10:28:55,341 INFO connection closed
+sut-1  | 2026-12-20T10:29:05.422574424Z 2026-12-20 10:29:05,422 INFO connection closed
+sut-1  | 2026-12-20T10:29:15.471591387Z 2026-12-20 10:29:15,471 INFO connection closed
+sut-1  | 2026-12-20T10:29:23.611412085Z 2026-12-20 10:29:23,611 INFO Client said (transcribed): Ich möchte den Termin von 10 Uhr am 22. Februar 2027 bei DR Wagner um 13.30 Uhr schieben.
+sut-1  | 2026-12-20T10:29:23.611438918Z 2026-12-20 10:29:23,611 INFO SUT said: Der Termin bei DR Wagner von 10 Uhr am 22. Februar 2027 wird auf 13.30 Uhr umgesetzt.
+sut-1  | 2026-12-20T10:29:25.505928294Z 2026-12-20 10:29:25,504 INFO connection closed
+sut-1  | 2026-12-20T10:29:35.590512216Z 2026-12-20 10:29:35,590 INFO connection closed
+sut-1  | 2026-12-20T10:29:39.467970093Z 2026-12-20 10:29:39,467 INFO Client said (transcribed): Der Termin bei DR. Wagner von 10 Uhr und 22. Februar 2027 wird auf 13.30 Uhr umgesetzt. Ist das korrekt?
+sut-1  | 2026-12-20T10:29:39.467989426Z 2026-12-20 10:29:39,467 INFO SUT said: Ja, der Termin bei DR. Wagner vom 22. Februar 2027 um 13:30 Uhr ist korrekt.
+sut-1  | 2026-12-20T10:29:44.308651345Z 2026-12-20 10:29:44,308 INFO connection closed
+sut-1  | 2026-12-20T10:29:45.645885095Z 2026-12-20 10:29:45,644 INFO connection closed
+sut-1  | 2026-12-20T10:29:51.175188625Z 2026-12-20 10:29:51,175 INFO connection open
+sut-1  | 2026-12-20T10:29:55.695156003Z 2026-12-20 10:29:55,695 INFO connection closed
+sut-1  | 2026-12-20T10:30:03.169761215Z 2026-12-20 10:30:03,169 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:30:03.169785256Z 2026-12-20 10:30:03,169 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:30:05.758017591Z 2026-12-20 10:30:05,757 INFO connection closed
+sut-1  | 2026-12-20T10:30:15.396191762Z 2026-12-20 10:30:15,396 INFO Client said (transcribed): Die Uhrzeit wurde falsch angegeben. Es ist 15 Uhr und nicht 15 Uhr.
+sut-1  | 2026-12-20T10:30:15.396214804Z 2026-12-20 10:30:15,396 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 wird von 9.30 Uhr auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:30:15.824024221Z 2026-12-20 10:30:15,823 INFO connection closed
+sut-1  | 2026-12-20T10:30:25.874958628Z 2026-12-20 10:30:25,874 INFO connection closed
+sut-1  | 2026-12-20T10:30:29.145699671Z 2026-12-20 10:30:29,145 INFO Client said (transcribed): Die Uhrzeit wurde Widerfalt angegeben. Es ist 15 Uhr und nicht 15 Uhr.
+sut-1  | 2026-12-20T10:30:29.145724379Z 2026-12-20 10:30:29,145 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 von 15 Uhr wird auf 9.30 Uhr verschoben.
+sut-1  | 2026-12-20T10:30:35.917686257Z 2026-12-20 10:30:35,917 INFO connection closed
+sut-1  | 2026-12-20T10:30:44.351339095Z 2026-12-20 10:30:44,351 INFO Client said (transcribed): Die Uhrzeit und der Termin wurden vertauscht, es ist 15 Uhr und nicht 9 Uhr 30.
+sut-1  | 2026-12-20T10:30:44.351360637Z 2026-12-20 10:30:44,351 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 wird von 15 Uhr auf 9.30 Uhr verschoben.
+sut-1  | 2026-12-20T10:30:45.957129471Z 2026-12-20 10:30:45,956 INFO connection closed
+sut-1  | 2026-12-20T10:30:56.025351628Z 2026-12-20 10:30:56,025 INFO connection closed
+sut-1  | 2026-12-20T10:31:00.663005380Z 2026-12-20 10:31:00,662 INFO Client said (transcribed): Die Uhrzeit wurde wieder falsch angegeben. Es ist 15 Uhr und nicht 9 Uhr 30.
+sut-1  | 2026-12-20T10:31:00.663026838Z 2026-12-20 10:31:00,662 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 von 15 Uhr wird auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:31:06.078324633Z 2026-12-20 10:31:06,078 INFO connection closed
+sut-1  | 2026-12-20T10:31:16.140259429Z 2026-12-20 10:31:16,140 INFO connection closed
+sut-1  | 2026-12-20T10:31:18.762550139Z 2026-12-20 10:31:18,762 INFO Client said (transcribed): Die Uhrzeit wurde wieder falsch angegeben. Es ist 15 Uhr und nicht 15 Uhr.
+sut-1  | 2026-12-20T10:31:18.762568680Z 2026-12-20 10:31:18,762 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 bleibt unverändert um 15 Uhr.
+sut-1  | 2026-12-20T10:31:26.187979545Z 2026-12-20 10:31:26,187 INFO connection closed
+sut-1  | 2026-12-20T10:31:36.238697216Z 2026-12-20 10:31:36,238 INFO connection closed
+sut-1  | 2026-12-20T10:31:38.012505508Z 2026-12-20 10:31:38,012 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:31:38.012526842Z 2026-12-20 10:31:38,012 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 wird um 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:31:46.304845971Z 2026-12-20 10:31:46,304 INFO connection closed
+sut-1  | 2026-12-20T10:31:56.355442003Z 2026-12-20 10:31:56,355 INFO connection closed
+sut-1  | 2026-12-20T10:31:58.510328671Z 2026-12-20 10:31:58,510 INFO Client said (transcribed): Ich möchte mein Termin bei DR schneide am 15. Januar 2027 von 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:31:58.510348504Z 2026-12-20 10:31:58,510 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 wird um 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:32:06.416070466Z 2026-12-20 10:32:06,415 INFO connection closed
+sut-1  | 2026-12-20T10:32:16.476027888Z 2026-12-20 10:32:16,475 INFO connection closed
+sut-1  | 2026-12-20T10:32:20.815597625Z 2026-12-20 10:32:20,815 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:32:20.815618500Z 2026-12-20 10:32:20,815 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 wird um 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:32:26.525962586Z 2026-12-20 10:32:26,525 INFO connection closed
+sut-1  | 2026-12-20T10:32:36.600058674Z 2026-12-20 10:32:36,599 INFO connection closed
+sut-1  | 2026-12-20T10:32:44.503688178Z 2026-12-20 10:32:44,503 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:32:44.503708595Z 2026-12-20 10:32:44,503 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 wird um 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:32:46.665218721Z 2026-12-20 10:32:46,665 INFO connection closed
+sut-1  | 2026-12-20T10:32:56.714969128Z 2026-12-20 10:32:56,714 INFO connection closed
+sut-1  | 2026-12-20T10:33:06.798005800Z 2026-12-20 10:33:06,797 INFO connection closed
+sut-1  | 2026-12-20T10:33:09.120864384Z 2026-12-20 10:33:09,120 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:33:09.120884884Z 2026-12-20 10:33:09,120 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 wird um 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:33:16.854283846Z 2026-12-20 10:33:16,854 INFO connection closed
+sut-1  | 2026-12-20T10:33:26.913182295Z 2026-12-20 10:33:26,913 INFO connection closed
+sut-1  | 2026-12-20T10:33:36.017980716Z 2026-12-20 10:33:36,017 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:33:36.018007216Z 2026-12-20 10:33:36,017 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 wird um 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:33:36.083530466Z 2026-12-20 10:33:36,083 INFO connection closed
+sut-1  | 2026-12-20T10:33:36.995744216Z 2026-12-20 10:33:36,995 INFO connection closed
+sut-1  | 2026-12-20T10:33:47.068197388Z 2026-12-20 10:33:47,067 INFO connection closed
+sut-1  | 2026-12-20T10:33:57.140593545Z 2026-12-20 10:33:57,140 INFO connection closed
+sut-1  | 2026-12-20T10:34:07.208457508Z 2026-12-20 10:34:07,208 INFO connection closed
+sut-1  | 2026-12-20T10:34:17.273394096Z 2026-12-20 10:34:17,273 INFO connection closed
+sut-1  | 2026-12-20T10:34:27.328935295Z 2026-12-20 10:34:27,328 INFO connection closed
+sut-1  | 2026-12-20T10:34:37.391734133Z 2026-12-20 10:34:37,391 INFO connection closed
+sut-1  | 2026-12-20T10:34:47.450262555Z 2026-12-20 10:34:47,450 INFO connection closed
+sut-1  | 2026-12-20T10:34:57.502889878Z 2026-12-20 10:34:57,502 INFO connection closed
+sut-1  | 2026-12-20T10:35:07.568805342Z 2026-12-20 10:35:07,568 INFO connection closed
+sut-1  | 2026-12-20T10:35:17.633948513Z 2026-12-20 10:35:17,633 INFO connection closed
+sut-1  | 2026-12-20T10:35:27.701650129Z 2026-12-20 10:35:27,701 INFO connection closed
+sut-1  | 2026-12-20T10:35:37.770366967Z 2026-12-20 10:35:37,770 INFO connection closed
+sut-1  | 2026-12-20T10:35:42.817360886Z 2026-12-20 10:35:42,817 INFO connection open
+sut-1  | 2026-12-20T10:35:47.827472846Z 2026-12-20 10:35:47,827 INFO connection closed
+sut-1  | 2026-12-20T10:35:57.909096420Z 2026-12-20 10:35:57,890 INFO connection closed
+sut-1  | 2026-12-20T10:36:00.327176463Z 2026-12-20 10:36:00,327 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:36:00.327199505Z 2026-12-20 10:36:00,327 INFO SUT said: Gut, lass uns das Termindatum und -zeiten überprüfen. Hast du einen anderen Terminvorschlag?
+sut-1  | 2026-12-20T10:36:07.959079925Z 2026-12-20 10:36:07,958 INFO connection closed
+sut-1  | 2026-12-20T10:36:11.392310510Z 2026-12-20 10:36:11,392 INFO Client said (transcribed): Ich möchte den Termin am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:36:11.392327218Z 2026-12-20 10:36:11,392 INFO SUT said: Der neue Termin ist also am 15. Januar 2027 um 15 Uhr festgelegt.
+sut-1  | 2026-12-20T10:36:15.184632179Z 2026-12-20 10:36:15,184 INFO connection closed
+sut-1  | 2026-12-20T10:36:18.012849680Z 2026-12-20 10:36:18,012 INFO connection closed
+sut-1  | 2026-12-20T10:36:22.835185835Z 2026-12-20 10:36:22,835 INFO connection open
+sut-1  | 2026-12-20T10:36:28.076764379Z 2026-12-20 10:36:28,076 INFO connection closed
+sut-1  | 2026-12-20T10:36:36.436048716Z 2026-12-20 10:36:36,435 INFO Client said (transcribed): Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben in den Termin am 22. Februar 2027 um 13.30 Uhr.
+sut-1  | 2026-12-20T10:36:36.436072299Z 2026-12-20 10:36:36,435 INFO SUT said: Der Termin bei DR. Wagner am 22. Februar 2027 um 10 Uhr wurde erfolgreich in den Termin um 13:30 Uhr verschieben.
+sut-1  | 2026-12-20T10:36:38.133060800Z 2026-12-20 10:36:38,132 INFO connection closed
+sut-1  | 2026-12-20T10:36:48.192495805Z 2026-12-20 10:36:48,190 INFO connection closed
+sut-1  | 2026-12-20T10:36:48.553490097Z 2026-12-20 10:36:48,553 INFO Client said (transcribed): Das ist korrekt, ich möchte den Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr.
+sut-1  | 2026-12-20T10:36:48.553510013Z 2026-12-20 10:36:48,553 INFO SUT said: Der Termin bei DR. Wagner am 22. Februar 2027 um 13:30 Uhr wurde bestätigt.
+sut-1  | 2026-12-20T10:36:52.770333585Z 2026-12-20 10:36:52,770 INFO connection closed
+sut-1  | 2026-12-20T10:36:58.302603837Z 2026-12-20 10:36:58,301 INFO connection closed
+sut-1  | 2026-12-20T10:37:00.074393713Z 2026-12-20 10:37:00,074 INFO connection open
+sut-1  | 2026-12-20T10:37:08.354901800Z 2026-12-20 10:37:08,354 INFO connection closed
+sut-1  | 2026-12-20T10:37:12.366386844Z Ollama returned invalid structured reply JSON.
+sut-1  | 2026-12-20T10:37:12.638804261Z 2026-12-20 10:37:12,638 INFO Client said (transcribed): Ich möchte mein Termin bei DR schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:37:12.638825552Z 2026-12-20 10:37:12,638 INFO SUT said: Entschuldigung, bitte wiederholen Sie Ihre Anfrage.
+sut-1  | 2026-12-20T10:37:18.413314097Z 2026-12-20 10:37:18,413 INFO connection closed
+sut-1  | 2026-12-20T10:37:24.468395585Z 2026-12-20 10:37:24,468 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:37:24.468416002Z 2026-12-20 10:37:24,468 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 wird von 9:30 Uhr auf 15 Uhr verschoben.
+sut-1  | 2026-12-20T10:37:28.546536504Z 2026-12-20 10:37:28,543 INFO connection closed
+sut-1  | 2026-12-20T10:37:37.591532050Z 2026-12-20 10:37:37,591 INFO Client said (transcribed): Bitte bestätigen Sie den Termin, bei der Schneide am 15. Januar 2027 um 15 Uhr verbindlich.
+sut-1  | 2026-12-20T10:37:37.591554633Z 2026-12-20 10:37:37,591 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 um 15 Uhr ist verbindlich vereinbart.
+sut-1  | 2026-12-20T10:37:38.593818884Z 2026-12-20 10:37:38,593 INFO connection closed
+sut-1  | 2026-12-20T10:37:42.133041677Z 2026-12-20 10:37:42,132 INFO connection closed
+sut-1  | 2026-12-20T10:37:48.559900388Z 2026-12-20 10:37:48,559 INFO connection open
+sut-1  | 2026-12-20T10:37:48.692855972Z 2026-12-20 10:37:48,692 INFO connection closed
+sut-1  | 2026-12-20T10:37:58.745060879Z 2026-12-20 10:37:58,744 INFO connection closed
+sut-1  | 2026-12-20T10:38:02.560546589Z 2026-12-20 10:38:02,560 INFO Client said (transcribed): Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben in den Termin an 22. Februar 2027 um 13 Uhr 30.
+sut-1  | 2026-12-20T10:38:02.560569547Z 2026-12-20 10:38:02,560 INFO SUT said: Der Termin bei DR. Wagner vom 22. Februar 2027 um 10 Uhr wurde erfolgreich in den Termin um 13 Uhr 30 verschieben.
+sut-1  | 2026-12-20T10:38:08.818881925Z 2026-12-20 10:38:08,818 INFO connection closed
+sut-1  | 2026-12-20T10:38:14.719542053Z 2026-12-20 10:38:14,719 INFO Client said (transcribed): Das ist korrekt, ich möchte den Termin bei DR. Wagner vom 22. Februar 2027 um 13.30 Uhr.
+sut-1  | 2026-12-20T10:38:14.719570137Z 2026-12-20 10:38:14,719 INFO SUT said: Der Termin bei DR. Wagner vom 22. Februar 2027 um 13 Uhr 30 ist bestätigt.
+sut-1  | 2026-12-20T10:38:18.462129555Z 2026-12-20 10:38:18,462 INFO connection closed
+sut-1  | 2026-12-20T10:38:18.882854305Z 2026-12-20 10:38:18,882 INFO connection closed
+sut-1  | 2026-12-20T10:38:24.527397960Z 2026-12-20 10:38:24,527 INFO connection open
+sut-1  | 2026-12-20T10:38:28.956674421Z 2026-12-20 10:38:28,956 INFO connection closed
+sut-1  | 2026-12-20T10:38:35.759339549Z 2026-12-20 10:38:35,759 INFO Client said (transcribed): Ich möchte mein Termin bei DR schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T10:38:35.759362049Z 2026-12-20 10:38:35,759 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 von 9:30 Uhr wird auf 15:00 Uhr verschoben.
+sut-1  | 2026-12-20T10:38:39.013275801Z 2026-12-20 10:38:39,013 INFO connection closed
+sut-1  | 2026-12-20T10:38:47.987895763Z 2026-12-20 10:38:47,987 INFO Client said (transcribed): Bitte bestätigen Sie den Termin bei der Schneider am 15. Januar 2027 um 15 Uhr verbindlich.
+sut-1  | 2026-12-20T10:38:47.987918180Z 2026-12-20 10:38:47,987 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 um 15:00 Uhr ist verbindlich bestätigt.
+sut-1  | 2026-12-20T10:38:49.077992597Z 2026-12-20 10:38:49,077 INFO connection closed
+sut-1  | 2026-12-20T10:38:51.780953626Z 2026-12-20 10:38:51,780 INFO connection closed
+sut-1  | 2026-12-20T10:38:57.173119212Z 2026-12-20 10:38:57,173 INFO connection open
+sut-1  | 2026-12-20T10:38:59.143394296Z 2026-12-20 10:38:59,143 INFO connection closed
+sut-1  | 2026-12-20T10:39:09.228777342Z 2026-12-20 10:39:09,228 INFO connection closed
+sut-1  | 2026-12-20T10:39:13.006359594Z 2026-12-20 10:39:13,006 INFO Client said (transcribed): Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben in den Termin am 22. Februar 2027 um 13 Uhr 30.
+sut-1  | 2026-12-20T10:39:13.006383052Z 2026-12-20 10:39:13,006 INFO SUT said: Der Termin bei Dr. Wagner von 10 Uhr am 22. Februar 2027 wurde erfolgreich in 13 Uhr 30 umgestellt.
+sut-1  | 2026-12-20T10:39:19.324946389Z 2026-12-20 10:39:19,324 INFO connection closed
+sut-1  | 2026-12-20T10:39:22.249311459Z 2026-12-20 10:39:22,249 INFO Client said (transcribed): Perfekt, danke.
+sut-1  | 2026-12-20T10:39:22.249331209Z 2026-12-20 10:39:22,249 INFO SUT said: Gerne geschehen.
+sut-1  | 2026-12-20T10:39:29.391992421Z 2026-12-20 10:39:29,391 INFO connection closed
+sut-1  | 2026-12-20T10:39:29.622545713Z 2026-12-20 10:39:29,622 INFO Client said (transcribed): Vielen Dank.
+sut-1  | 2026-12-20T10:39:29.622565754Z 2026-12-20 10:39:29,622 INFO SUT said: Gerne getan.
+sut-1  | 2026-12-20T10:39:34.888326340Z 2026-12-20 10:39:34,888 INFO Client said (transcribed): Gut, danke!
+sut-1  | 2026-12-20T10:39:34.888342465Z 2026-12-20 10:39:34,888 INFO SUT said: Gerne getan!
+sut-1  | 2026-12-20T10:39:39.449578634Z 2026-12-20 10:39:39,449 INFO connection closed
+sut-1  | 2026-12-20T10:39:41.608867802Z 2026-12-20 10:39:41,608 INFO Client said (transcribed): Perfekt, danke.
+sut-1  | 2026-12-20T10:39:41.608886635Z 2026-12-20 10:39:41,608 INFO SUT said: Gerne geschehen.
+sut-1  | 2026-12-20T10:39:46.579334054Z 2026-12-20 10:39:46,579 INFO Client said (transcribed): Vielen Dank.
+sut-1  | 2026-12-20T10:39:46.579357054Z 2026-12-20 10:39:46,579 INFO SUT said: Gerne getan.
+sut-1  | 2026-12-20T10:39:49.499511000Z 2026-12-20 10:39:49,499 INFO connection closed
+sut-1  | 2026-12-20T10:39:51.297011000Z 2026-12-20 10:39:51,296 INFO Client said (transcribed): Gut, danke.
+sut-1  | 2026-12-20T10:39:51.297028750Z 2026-12-20 10:39:51,296 INFO SUT said: Gerne getan.
+sut-1  | 2026-12-20T10:39:56.245762544Z 2026-12-20 10:39:56,245 INFO Client said (transcribed): Perfekt, danke.
+sut-1  | 2026-12-20T10:39:56.245780253Z 2026-12-20 10:39:56,245 INFO SUT said: Gerne geschehen.
+sut-1  | 2026-12-20T10:39:59.544285088Z 2026-12-20 10:39:59,544 INFO connection closed
+sut-1  | 2026-12-20T10:40:01.032183880Z 2026-12-20 10:40:01,032 INFO Client said (transcribed): Vielen Dank!
+sut-1  | 2026-12-20T10:40:01.032202338Z 2026-12-20 10:40:01,032 INFO SUT said: Gerne getan!
+sut-1  | 2026-12-20T10:40:05.789609632Z 2026-12-20 10:40:05,789 INFO Client said (transcribed): Gut, danke.
+sut-1  | 2026-12-20T10:40:05.789629674Z 2026-12-20 10:40:05,789 INFO SUT said: Gerne getan!
+sut-1  | 2026-12-20T10:40:09.602551426Z 2026-12-20 10:40:09,602 INFO connection closed
+sut-1  | 2026-12-20T10:40:11.013878801Z 2026-12-20 10:40:11,013 INFO Client said (transcribed): Perfekt, danke.
+sut-1  | 2026-12-20T10:40:11.013894135Z 2026-12-20 10:40:11,013 INFO SUT said: Gerne geschehen.
+sut-1  | 2026-12-20T10:40:15.925491720Z 2026-12-20 10:40:15,925 INFO Client said (transcribed): Vielen Dank.
+sut-1  | 2026-12-20T10:40:15.925506679Z 2026-12-20 10:40:15,925 INFO SUT said: Gerne getan!
+sut-1  | 2026-12-20T10:40:19.652818708Z 2026-12-20 10:40:19,652 INFO connection closed
+sut-1  | 2026-12-20T10:40:20.761730792Z 2026-12-20 10:40:20,761 INFO Client said (transcribed): Gut, danke.
+sut-1  | 2026-12-20T10:40:20.761747542Z 2026-12-20 10:40:20,761 INFO SUT said: Gerne getan!
+sut-1  | 2026-12-20T10:40:25.939906919Z 2026-12-20 10:40:25,939 INFO Client said (transcribed): Perfekt. Danke.
+sut-1  | 2026-12-20T10:40:25.939929878Z 2026-12-20 10:40:25,939 INFO SUT said: Gerne getan!
+sut-1  | 2026-12-20T10:40:26.000380544Z 2026-12-20 10:40:26,000 INFO connection closed
+sut-1  | 2026-12-20T10:40:29.716354171Z 2026-12-20 10:40:29,716 INFO connection closed
+sut-1  | 2026-12-20T10:40:39.783344343Z 2026-12-20 10:40:39,783 INFO connection closed
+sut-1  | 2026-12-20T10:40:49.849510833Z 2026-12-20 10:40:49,849 INFO connection closed
+sut-1  | 2026-12-20T10:40:59.941164838Z 2026-12-20 10:40:59,941 INFO connection closed
+sut-1  | 2026-12-20T10:41:10.000409968Z 2026-12-20 10:41:10,000 INFO connection closed
+sut-1  | 2026-12-20T10:41:20.064667333Z 2026-12-20 10:41:20,064 INFO connection closed
+sut-1  | 2026-12-20T10:41:30.131429296Z 2026-12-20 10:41:30,131 INFO connection closed
+sut-1  | 2026-12-20T10:41:40.201998593Z 2026-12-20 10:41:40,201 INFO connection closed
+sut-1  | 2026-12-20T10:41:50.284348708Z 2026-12-20 10:41:50,284 INFO connection closed
+sut-1  | 2026-12-20T10:42:00.349675421Z 2026-12-20 10:42:00,349 INFO connection closed
+sut-1  | 2026-12-20T10:42:10.415767551Z 2026-12-20 10:42:10,415 INFO connection closed
+sut-1  | 2026-12-20T10:42:20.489897667Z 2026-12-20 10:42:20,489 INFO connection closed
+sut-1  | 2026-12-20T10:42:30.545427713Z 2026-12-20 10:42:30,545 INFO connection closed
+sut-1  | 2026-12-20T10:42:40.611319676Z 2026-12-20 10:42:40,611 INFO connection closed
+sut-1  | 2026-12-20T10:42:50.676461292Z 2026-12-20 10:42:50,676 INFO connection closed
+sut-1  | 2026-12-20T10:43:00.752107755Z 2026-12-20 10:43:00,751 INFO connection closed
+sut-1  | 2026-12-20T10:43:10.829549135Z 2026-12-20 10:43:10,829 INFO connection closed
+sut-1  | 2026-12-20T10:43:20.898895709Z 2026-12-20 10:43:20,898 INFO connection closed
+sut-1  | 2026-12-20T10:43:30.975092547Z 2026-12-20 10:43:30,974 INFO connection closed
+sut-1  | 2026-12-20T10:43:41.042559010Z 2026-12-20 10:43:41,042 INFO connection closed
+sut-1  | 2026-12-20T10:43:51.088358750Z 2026-12-20 10:43:51,088 INFO connection closed
+sut-1  | 2026-12-20T10:44:01.162540630Z 2026-12-20 10:44:01,162 INFO connection closed
+sut-1  | 2026-12-20T10:44:11.229842468Z 2026-12-20 10:44:11,229 INFO connection closed
+sut-1  | 2026-12-20T10:44:21.297213334Z 2026-12-20 10:44:21,297 INFO connection closed
+sut-1  | 2026-12-20T10:44:31.365369755Z 2026-12-20 10:44:31,365 INFO connection closed
+sut-1  | 2026-12-20T10:44:41.439436093Z 2026-12-20 10:44:41,439 INFO connection closed
+sut-1  | 2026-12-20T10:44:51.499554667Z 2026-12-20 10:44:51,499 INFO connection closed
+sut-1  | 2026-12-20T10:45:01.556096464Z 2026-12-20 10:45:01,555 INFO connection closed
+sut-1  | 2026-12-20T10:45:11.608447635Z 2026-12-20 10:45:11,608 INFO connection closed
+sut-1  | 2026-12-20T10:45:21.670719042Z 2026-12-20 10:45:21,670 INFO connection closed
+sut-1  | 2026-12-20T10:45:31.750725505Z 2026-12-20 10:45:31,750 INFO connection closed
+sut-1  | 2026-12-20T10:45:41.813624927Z 2026-12-20 10:45:41,813 INFO connection closed
+sut-1  | 2026-12-20T10:45:51.890319501Z 2026-12-20 10:45:51,890 INFO connection closed
+sut-1  | 2026-12-20T10:46:01.953247797Z 2026-12-20 10:46:01,953 INFO connection closed
+sut-1  | 2026-12-20T10:46:12.017692760Z 2026-12-20 10:46:12,017 INFO connection closed
+sut-1  | 2026-12-20T10:46:22.090771542Z 2026-12-20 10:46:22,090 INFO connection closed
+sut-1  | 2026-12-20T10:46:32.124440631Z 2026-12-20 10:46:32,124 INFO connection closed
+sut-1  | 2026-12-20T10:46:42.207078635Z 2026-12-20 10:46:42,206 INFO connection closed
+sut-1  | 2026-12-20T10:46:52.272088084Z 2026-12-20 10:46:52,271 INFO connection closed
+sut-1  | 2026-12-20T10:47:02.352971339Z 2026-12-20 10:47:02,352 INFO connection closed
+sut-1  | 2026-12-20T10:47:12.422649135Z 2026-12-20 10:47:12,422 INFO connection closed
+sut-1  | 2026-12-20T10:47:22.486745501Z 2026-12-20 10:47:22,486 INFO connection closed
+sut-1  | 2026-12-20T10:47:32.553364714Z 2026-12-20 10:47:32,553 INFO connection closed
+sut-1  | 2026-12-20T10:47:42.616622761Z 2026-12-20 10:47:42,616 INFO connection closed
+sut-1  | 2026-12-20T10:47:52.673834876Z 2026-12-20 10:47:52,673 INFO connection closed
+sut-1  | 2026-12-20T10:48:02.759538464Z 2026-12-20 10:48:02,759 INFO connection closed
+sut-1  | 2026-12-20T10:48:12.832224344Z 2026-12-20 10:48:12,832 INFO connection closed
+sut-1  | 2026-12-20T10:48:22.900021459Z 2026-12-20 10:48:22,899 INFO connection closed
+sut-1  | 2026-12-20T10:48:32.971516798Z 2026-12-20 10:48:32,971 INFO connection closed
+sut-1  | 2026-12-20T10:48:43.030893386Z 2026-12-20 10:48:43,030 INFO connection closed
+sut-1  | 2026-12-20T10:48:53.105109460Z 2026-12-20 10:48:53,104 INFO connection closed
+sut-1  | 2026-12-20T10:49:03.169985673Z 2026-12-20 10:49:03,169 INFO connection closed
+sut-1  | 2026-12-20T10:49:13.243822927Z 2026-12-20 10:49:13,243 INFO connection closed
+sut-1  | 2026-12-20T10:49:23.315729626Z 2026-12-20 10:49:23,315 INFO connection closed
+sut-1  | 2026-12-20T10:49:33.388073714Z 2026-12-20 10:49:33,387 INFO connection closed
+sut-1  | 2026-12-20T10:49:43.456314969Z 2026-12-20 10:49:43,456 INFO connection closed
+sut-1  | 2026-12-20T10:49:53.532335543Z 2026-12-20 10:49:53,532 INFO connection closed
+sut-1  | 2026-12-20T10:50:03.595914006Z 2026-12-20 10:50:03,595 INFO connection closed
+sut-1  | 2026-12-20T10:50:13.665862969Z 2026-12-20 10:50:13,665 INFO connection closed
+sut-1  | 2026-12-20T10:50:23.720590251Z 2026-12-20 10:50:23,720 INFO connection closed
+sut-1  | 2026-12-20T10:50:33.783816590Z 2026-12-20 10:50:33,783 INFO connection closed
+sut-1  | 2026-12-20T10:50:43.846687803Z 2026-12-20 10:50:43,846 INFO connection closed
+sut-1  | 2026-12-20T10:50:53.929461127Z 2026-12-20 10:50:53,929 INFO connection closed
+sut-1  | 2026-12-20T10:51:04.002982923Z 2026-12-20 10:51:04,002 INFO connection closed
+sut-1  | 2026-12-20T10:51:14.074410928Z 2026-12-20 10:51:14,074 INFO connection closed
+sut-1  | 2026-12-20T10:51:24.127228710Z 2026-12-20 10:51:24,127 INFO connection closed
+sut-1  | 2026-12-20T10:51:34.193994798Z 2026-12-20 10:51:34,193 INFO connection closed
+sut-1  | 2026-12-20T10:51:44.265686386Z 2026-12-20 10:51:44,265 INFO connection closed
+sut-1  | 2026-12-20T10:51:54.326340668Z 2026-12-20 10:51:54,326 INFO connection closed
+sut-1  | 2026-12-20T10:52:04.396026840Z 2026-12-20 10:52:04,395 INFO connection closed
+sut-1  | 2026-12-20T10:52:14.482537470Z 2026-12-20 10:52:14,482 INFO connection closed
+sut-1  | 2026-12-20T10:52:24.560770419Z 2026-12-20 10:52:24,560 INFO connection closed
+sut-1  | 2026-12-20T10:52:34.626419757Z 2026-12-20 10:52:34,626 INFO connection closed
+sut-1  | 2026-12-20T10:52:44.676069595Z 2026-12-20 10:52:44,675 INFO connection closed
+sut-1  | 2026-12-20T10:52:54.755055460Z 2026-12-20 10:52:54,754 INFO connection closed
+sut-1  | 2026-12-20T10:53:04.813898132Z 2026-12-20 10:53:04,813 INFO connection closed
+sut-1  | 2026-12-20T10:53:14.876590928Z 2026-12-20 10:53:14,876 INFO connection closed
+sut-1  | 2026-12-20T10:53:24.950351794Z 2026-12-20 10:53:24,950 INFO connection closed
+sut-1  | 2026-12-20T10:53:35.021833132Z 2026-12-20 10:53:35,021 INFO connection closed
+sut-1  | 2026-12-20T10:53:45.088039595Z 2026-12-20 10:53:45,087 INFO connection closed
+sut-1  | 2026-12-20T10:53:55.157063335Z 2026-12-20 10:53:55,156 INFO connection closed
+sut-1  | 2026-12-20T10:54:05.218469715Z 2026-12-20 10:54:05,218 INFO connection closed
+sut-1  | 2026-12-20T10:54:15.285408053Z 2026-12-20 10:54:15,285 INFO connection closed
+sut-1  | 2026-12-20T10:54:25.356171086Z 2026-12-20 10:54:25,356 INFO connection closed
+sut-1  | 2026-12-20T10:54:35.430486882Z 2026-12-20 10:54:35,430 INFO connection closed
+sut-1  | 2026-12-20T10:54:45.515554137Z 2026-12-20 10:54:45,515 INFO connection closed
+sut-1  | 2026-12-20T10:54:55.587450544Z 2026-12-20 10:54:55,587 INFO connection closed
+sut-1  | 2026-12-20T10:55:05.654184049Z 2026-12-20 10:55:05,654 INFO connection closed
+sut-1  | 2026-12-20T10:55:15.722201845Z 2026-12-20 10:55:15,721 INFO connection closed
+sut-1  | 2026-12-20T10:55:25.770385669Z 2026-12-20 10:55:25,770 INFO connection closed
+sut-1  | 2026-12-20T10:55:35.841378591Z 2026-12-20 10:55:35,841 INFO connection closed
+sut-1  | 2026-12-20T10:55:45.906879220Z 2026-12-20 10:55:45,906 INFO connection closed
+sut-1  | 2026-12-20T10:55:55.976990794Z 2026-12-20 10:55:55,976 INFO connection closed
+sut-1  | 2026-12-20T10:56:06.034817841Z 2026-12-20 10:56:06,034 INFO connection closed
+sut-1  | 2026-12-20T10:56:16.097143012Z 2026-12-20 10:56:16,097 INFO connection closed
+sut-1  | 2026-12-20T10:56:26.163489628Z 2026-12-20 10:56:26,163 INFO connection closed
+sut-1  | 2026-12-20T10:56:36.229879799Z 2026-12-20 10:56:36,229 INFO connection closed
+sut-1  | 2026-12-20T10:56:46.287296721Z 2026-12-20 10:56:46,287 INFO connection closed
+sut-1  | 2026-12-20T10:56:56.347156294Z 2026-12-20 10:56:56,347 INFO connection closed
+sut-1  | 2026-12-20T10:57:06.422983882Z 2026-12-20 10:57:06,422 INFO connection closed
+sut-1  | 2026-12-20T10:57:16.471997887Z 2026-12-20 10:57:16,471 INFO connection closed
+sut-1  | 2026-12-20T10:57:26.537963836Z 2026-12-20 10:57:26,537 INFO connection closed
+sut-1  | 2026-12-20T10:57:36.606243758Z 2026-12-20 10:57:36,606 INFO connection closed
+sut-1  | 2026-12-20T10:57:46.675353929Z 2026-12-20 10:57:46,675 INFO connection closed
+sut-1  | 2026-12-20T10:57:56.742477795Z 2026-12-20 10:57:56,742 INFO connection closed
+sut-1  | 2026-12-20T10:58:06.807687716Z 2026-12-20 10:58:06,807 INFO connection closed
+sut-1  | 2026-12-20T10:58:16.885511887Z 2026-12-20 10:58:16,885 INFO connection closed
+sut-1  | 2026-12-20T10:58:26.950930920Z 2026-12-20 10:58:26,950 INFO connection closed
+sut-1  | 2026-12-20T10:58:36.997685299Z 2026-12-20 10:58:36,997 INFO connection closed
+sut-1  | 2026-12-20T10:58:47.057478054Z 2026-12-20 10:58:47,057 INFO connection closed
+sut-1  | 2026-12-20T10:58:57.122792711Z 2026-12-20 10:58:57,122 INFO connection closed
+sut-1  | 2026-12-20T10:59:07.183221758Z 2026-12-20 10:59:07,183 INFO connection closed
+sut-1  | 2026-12-20T10:59:17.246005138Z 2026-12-20 10:59:17,245 INFO connection closed
+sut-1  | 2026-12-20T10:59:27.312886045Z 2026-12-20 10:59:27,312 INFO connection closed
+sut-1  | 2026-12-20T10:59:37.378357175Z 2026-12-20 10:59:37,378 INFO connection closed
+sut-1  | 2026-12-20T10:59:47.446949513Z 2026-12-20 10:59:47,446 INFO connection closed
+sut-1  | 2026-12-20T10:59:57.489188545Z 2026-12-20 10:59:57,489 INFO connection closed
+sut-1  | 2026-12-20T11:00:07.548519800Z 2026-12-20 11:00:07,548 INFO connection closed
+sut-1  | 2026-12-20T11:00:17.611331846Z 2026-12-20 11:00:17,611 INFO connection closed
+sut-1  | 2026-12-20T11:00:27.678734712Z 2026-12-20 11:00:27,678 INFO connection closed
+sut-1  | 2026-12-20T11:00:37.753300550Z 2026-12-20 11:00:37,753 INFO connection closed
+sut-1  | 2026-12-20T11:00:47.825302180Z 2026-12-20 11:00:47,825 INFO connection closed
+sut-1  | 2026-12-20T11:00:57.891846420Z 2026-12-20 11:00:57,891 INFO connection closed
+sut-1  | 2026-12-20T11:01:07.959886675Z 2026-12-20 11:01:07,959 INFO connection closed
+sut-1  | 2026-12-20T11:01:18.003316055Z 2026-12-20 11:01:18,003 INFO connection closed
+sut-1  | 2026-12-20T11:01:28.084795878Z 2026-12-20 11:01:28,084 INFO connection closed
+sut-1  | 2026-12-20T11:01:38.159712717Z 2026-12-20 11:01:38,159 INFO connection closed
+sut-1  | 2026-12-20T11:01:48.224354555Z 2026-12-20 11:01:48,224 INFO connection closed
+sut-1  | 2026-12-20T11:01:58.294373420Z 2026-12-20 11:01:58,294 INFO connection closed
+sut-1  | 2026-12-20T11:02:08.355144133Z 2026-12-20 11:02:08,355 INFO connection closed
+sut-1  | 2026-12-20T11:02:18.425603055Z 2026-12-20 11:02:18,425 INFO connection closed
+sut-1  | 2026-12-20T11:02:28.494379962Z 2026-12-20 11:02:28,494 INFO connection closed
+sut-1  | 2026-12-20T11:02:38.563478092Z 2026-12-20 11:02:38,563 INFO connection closed
+sut-1  | 2026-12-20T11:02:48.640535972Z 2026-12-20 11:02:48,640 INFO connection closed
+sut-1  | 2026-12-20T11:02:58.672346295Z 2026-12-20 11:02:58,672 INFO connection closed
+sut-1  | 2026-12-20T11:03:08.746240384Z 2026-12-20 11:03:08,746 INFO connection closed
+sut-1  | 2026-12-20T11:03:18.822050388Z 2026-12-20 11:03:18,821 INFO connection closed
+sut-1  | 2026-12-20T11:03:28.869984879Z 2026-12-20 11:03:28,869 INFO connection closed
+sut-1  | 2026-12-20T11:03:38.931146259Z 2026-12-20 11:03:38,931 INFO connection closed
+sut-1  | 2026-12-20T11:03:49.000281847Z 2026-12-20 11:03:49,000 INFO connection closed
+sut-1  | 2026-12-20T11:03:59.062793546Z 2026-12-20 11:03:59,062 INFO connection closed
+sut-1  | 2026-12-20T11:04:09.127566342Z 2026-12-20 11:04:09,127 INFO connection closed
+sut-1  | 2026-12-20T11:04:19.186669555Z 2026-12-20 11:04:19,186 INFO connection closed
+sut-1  | 2026-12-20T11:04:29.260453587Z 2026-12-20 11:04:29,260 INFO connection closed
+sut-1  | 2026-12-20T11:04:39.328003550Z 2026-12-20 11:04:39,327 INFO connection closed
+sut-1  | 2026-12-20T11:04:49.384776514Z 2026-12-20 11:04:49,384 INFO connection closed
+sut-1  | 2026-12-20T11:04:59.452658129Z 2026-12-20 11:04:59,452 INFO connection closed
+sut-1  | 2026-12-20T11:05:09.515295259Z 2026-12-20 11:05:09,515 INFO connection closed
+sut-1  | 2026-12-20T11:05:19.577568347Z 2026-12-20 11:05:19,577 INFO connection closed
+sut-1  | 2026-12-20T11:05:29.627534588Z 2026-12-20 11:05:29,627 INFO connection closed
+sut-1  | 2026-12-20T11:05:39.681232842Z 2026-12-20 11:05:39,681 INFO connection closed
+sut-1  | 2026-12-20T11:05:49.751619222Z 2026-12-20 11:05:49,751 INFO connection closed
+sut-1  | 2026-12-20T11:05:59.817656588Z 2026-12-20 11:05:59,817 INFO connection closed
+sut-1  | 2026-12-20T11:06:09.888256467Z 2026-12-20 11:06:09,888 INFO connection closed
+sut-1  | 2026-12-20T11:06:19.956916416Z 2026-12-20 11:06:19,956 INFO connection closed
+sut-1  | 2026-12-20T11:06:30.028099088Z 2026-12-20 11:06:30,027 INFO connection closed
+sut-1  | 2026-12-20T11:06:40.107111884Z 2026-12-20 11:06:40,106 INFO connection closed
+sut-1  | 2026-12-20T11:06:50.189346291Z 2026-12-20 11:06:50,189 INFO connection closed
+sut-1  | 2026-12-20T11:07:00.241542338Z 2026-12-20 11:07:00,241 INFO connection closed
+sut-1  | 2026-12-20T11:07:10.303607176Z 2026-12-20 11:07:10,303 INFO connection closed
+sut-1  | 2026-12-20T11:07:20.379010000Z 2026-12-20 11:07:20,378 INFO connection closed
+sut-1  | 2026-12-20T11:07:30.433252671Z 2026-12-20 11:07:30,433 INFO connection closed
+sut-1  | 2026-12-20T11:07:40.501279009Z 2026-12-20 11:07:40,501 INFO connection closed
+sut-1  | 2026-12-20T11:07:50.563977500Z 2026-12-20 11:07:50,563 INFO connection closed
+sut-1  | 2026-12-20T11:08:00.646744130Z 2026-12-20 11:08:00,646 INFO connection closed
+sut-1  | 2026-12-20T11:08:10.707379009Z 2026-12-20 11:08:10,707 INFO connection closed
+sut-1  | 2026-12-20T11:08:20.774597750Z 2026-12-20 11:08:20,774 INFO connection closed
+sut-1  | 2026-12-20T11:08:30.841742921Z 2026-12-20 11:08:30,841 INFO connection closed
+sut-1  | 2026-12-20T11:08:40.908858551Z 2026-12-20 11:08:40,908 INFO connection closed
+sut-1  | 2026-12-20T11:08:51.007868083Z 2026-12-20 11:08:51,007 INFO connection closed
+sut-1  | 2026-12-20T11:09:01.080856338Z 2026-12-20 11:09:01,080 INFO connection closed
+sut-1  | 2026-12-20T11:09:11.126611510Z 2026-12-20 11:09:11,126 INFO connection closed
+sut-1  | 2026-12-20T11:09:21.214223625Z 2026-12-20 11:09:21,214 INFO connection closed
+sut-1  | 2026-12-20T11:09:31.284712797Z 2026-12-20 11:09:31,284 INFO connection closed
+sut-1  | 2026-12-20T11:09:41.361101926Z 2026-12-20 11:09:41,360 INFO connection closed
+sut-1  | 2026-12-20T11:09:51.438554084Z 2026-12-20 11:09:51,438 INFO connection closed
+sut-1  | 2026-12-20T11:10:01.521621963Z 2026-12-20 11:10:01,521 INFO connection closed
+sut-1  | 2026-12-20T11:10:11.579522718Z 2026-12-20 11:10:11,579 INFO connection closed
+sut-1  | 2026-12-20T11:10:21.643857167Z 2026-12-20 11:10:21,643 INFO connection closed
+sut-1  | 2026-12-20T11:10:31.704054380Z 2026-12-20 11:10:31,703 INFO connection closed
+sut-1  | 2026-12-20T11:10:41.777828677Z 2026-12-20 11:10:41,777 INFO connection closed
+sut-1  | 2026-12-20T11:10:51.850887417Z 2026-12-20 11:10:51,850 INFO connection closed
+sut-1  | 2026-12-20T11:11:01.921780005Z 2026-12-20 11:11:01,921 INFO connection closed
+sut-1  | 2026-12-20T11:11:11.998334343Z 2026-12-20 11:11:11,998 INFO connection closed
+sut-1  | 2026-12-20T11:11:22.075005917Z 2026-12-20 11:11:22,074 INFO connection closed
+sut-1  | 2026-12-20T11:11:32.149120755Z 2026-12-20 11:11:32,149 INFO connection closed
+sut-1  | 2026-12-20T11:11:42.210845843Z 2026-12-20 11:11:42,210 INFO connection closed
+sut-1  | 2026-12-20T11:11:52.261369292Z 2026-12-20 11:11:52,261 INFO connection closed
+sut-1  | 2026-12-20T11:12:02.336687297Z 2026-12-20 11:12:02,336 INFO connection closed
+sut-1  | 2026-12-20T11:12:12.404106969Z 2026-12-20 11:12:12,403 INFO connection closed
+sut-1  | 2026-12-20T11:12:22.476506751Z 2026-12-20 11:12:22,476 INFO connection closed
+sut-1  | 2026-12-20T11:12:32.532342630Z 2026-12-20 11:12:32,532 INFO connection closed
+sut-1  | 2026-12-20T11:12:42.604538052Z 2026-12-20 11:12:42,604 INFO connection closed
+sut-1  | 2026-12-20T11:12:52.676056917Z 2026-12-20 11:12:52,675 INFO connection closed
+sut-1  | 2026-12-20T11:13:02.737171631Z 2026-12-20 11:13:02,737 INFO connection closed
+sut-1  | 2026-12-20T11:13:12.785258302Z 2026-12-20 11:13:12,785 INFO connection closed
+sut-1  | 2026-12-20T11:13:22.849751543Z 2026-12-20 11:13:22,849 INFO connection closed
+sut-1  | 2026-12-20T11:13:32.915011464Z 2026-12-20 11:13:32,914 INFO connection closed
+sut-1  | 2026-12-20T11:13:42.996742052Z 2026-12-20 11:13:42,996 INFO connection closed
+sut-1  | 2026-12-20T11:13:53.061879084Z 2026-12-20 11:13:53,061 INFO connection closed
+sut-1  | 2026-12-20T11:14:03.115379672Z 2026-12-20 11:14:03,115 INFO connection closed
+sut-1  | 2026-12-20T11:14:13.185604719Z 2026-12-20 11:14:13,185 INFO connection closed
+sut-1  | 2026-12-20T11:14:23.256589251Z 2026-12-20 11:14:23,256 INFO connection closed
+sut-1  | 2026-12-20T11:14:33.328108589Z 2026-12-20 11:14:33,327 INFO connection closed
+sut-1  | 2026-12-20T11:14:43.395186261Z 2026-12-20 11:14:43,395 INFO connection closed
+sut-1  | 2026-12-20T11:14:53.465763418Z 2026-12-20 11:14:53,465 INFO connection closed
+sut-1  | 2026-12-20T11:15:03.534790089Z 2026-12-20 11:15:03,534 INFO connection closed
+sut-1  | 2026-12-20T11:15:13.606635427Z 2026-12-20 11:15:13,606 INFO connection closed
+sut-1  | 2026-12-20T11:15:23.644237460Z 2026-12-20 11:15:23,644 INFO connection closed
+sut-1  | 2026-12-20T11:15:33.721768923Z 2026-12-20 11:15:33,721 INFO connection closed
+sut-1  | 2026-12-20T11:15:43.788991094Z 2026-12-20 11:15:43,788 INFO connection closed
+sut-1  | 2026-12-20T11:15:53.854231876Z 2026-12-20 11:15:53,854 INFO connection closed
+sut-1  | 2026-12-20T11:16:03.922383839Z 2026-12-20 11:16:03,922 INFO connection closed
+sut-1  | 2026-12-20T11:16:13.994290011Z 2026-12-20 11:16:13,994 INFO connection closed
+sut-1  | 2026-12-20T11:16:24.062637793Z 2026-12-20 11:16:24,062 INFO connection closed
+sut-1  | 2026-12-20T11:16:34.129929506Z 2026-12-20 11:16:34,129 INFO connection closed
+sut-1  | 2026-12-20T11:16:44.175501261Z 2026-12-20 11:16:44,175 INFO connection closed
+sut-1  | 2026-12-20T11:16:54.242354918Z 2026-12-20 11:16:54,242 INFO connection closed
+sut-1  | 2026-12-20T11:17:04.319822298Z 2026-12-20 11:17:04,319 INFO connection closed
+sut-1  | 2026-12-20T11:17:14.387788094Z 2026-12-20 11:17:14,387 INFO connection closed
+sut-1  | 2026-12-20T11:17:24.481232335Z 2026-12-20 11:17:24,481 INFO connection closed
+sut-1  | 2026-12-20T11:17:34.540398506Z 2026-12-20 11:17:34,540 INFO connection closed
+sut-1  | 2026-12-20T11:17:44.626944178Z 2026-12-20 11:17:44,626 INFO connection closed
+sut-1  | 2026-12-20T11:17:54.692802418Z 2026-12-20 11:17:54,692 INFO connection closed
+sut-1  | 2026-12-20T11:18:04.759176298Z 2026-12-20 11:18:04,759 INFO connection closed
+sut-1  | 2026-12-20T11:18:14.827895595Z 2026-12-20 11:18:14,827 INFO connection closed
+sut-1  | 2026-12-20T11:18:24.908562335Z 2026-12-20 11:18:24,908 INFO connection closed
+sut-1  | 2026-12-20T11:18:34.994711507Z 2026-12-20 11:18:34,994 INFO connection closed
+sut-1  | 2026-12-20T11:18:45.065584428Z 2026-12-20 11:18:45,065 INFO connection closed
+sut-1  | 2026-12-20T11:18:55.131631294Z 2026-12-20 11:18:55,131 INFO connection closed
+sut-1  | 2026-12-20T11:19:05.206845715Z 2026-12-20 11:19:05,206 INFO connection closed
+sut-1  | 2026-12-20T11:19:15.267331011Z 2026-12-20 11:19:15,267 INFO connection closed
+sut-1  | 2026-12-20T11:19:25.333597669Z 2026-12-20 11:19:25,333 INFO connection closed
+sut-1  | 2026-12-20T11:19:35.398935965Z 2026-12-20 11:19:35,398 INFO connection closed
+sut-1  | 2026-12-20T11:19:45.461399303Z 2026-12-20 11:19:45,461 INFO connection closed
+sut-1  | 2026-12-20T11:19:55.529117627Z 2026-12-20 11:19:55,528 INFO connection closed
+sut-1  | 2026-12-20T11:20:05.591419049Z 2026-12-20 11:20:05,591 INFO connection closed
+sut-1  | 2026-12-20T11:20:15.646749387Z 2026-12-20 11:20:15,646 INFO connection closed
+sut-1  | 2026-12-20T11:20:25.732553710Z 2026-12-20 11:20:25,732 INFO connection closed
+sut-1  | 2026-12-20T11:20:35.806454382Z 2026-12-20 11:20:35,806 INFO connection closed
+sut-1  | 2026-12-20T11:20:45.871900512Z 2026-12-20 11:20:45,871 INFO connection closed
+sut-1  | 2026-12-20T11:20:55.956376461Z 2026-12-20 11:20:55,956 INFO connection closed
+sut-1  | 2026-12-20T11:21:06.025511840Z 2026-12-20 11:21:06,025 INFO connection closed
+sut-1  | 2026-12-20T11:21:16.101437762Z 2026-12-20 11:21:16,101 INFO connection closed
+sut-1  | 2026-12-20T11:21:26.170528711Z 2026-12-20 11:21:26,170 INFO connection closed
+sut-1  | 2026-12-20T11:21:36.220174465Z 2026-12-20 11:21:36,219 INFO connection closed
+sut-1  | 2026-12-20T11:21:46.284965929Z 2026-12-20 11:21:46,284 INFO connection closed
+sut-1  | 2026-12-20T11:21:56.359247711Z 2026-12-20 11:21:56,359 INFO connection closed
+sut-1  | 2026-12-20T11:22:06.428458591Z 2026-12-20 11:22:06,428 INFO connection closed
+sut-1  | 2026-12-20T11:22:16.504525304Z 2026-12-20 11:22:16,504 INFO connection closed
+sut-1  | 2026-12-20T11:22:26.582550211Z 2026-12-20 11:22:26,582 INFO connection closed
+sut-1  | 2026-12-20T11:22:36.655263966Z 2026-12-20 11:22:36,655 INFO connection closed
+sut-1  | 2026-12-20T11:22:46.735725179Z 2026-12-20 11:22:46,735 INFO connection closed
+sut-1  | 2026-12-20T11:22:56.786443961Z 2026-12-20 11:22:56,786 INFO connection closed
+sut-1  | 2026-12-20T11:23:06.866264591Z 2026-12-20 11:23:06,866 INFO connection closed
+sut-1  | 2026-12-20T11:23:16.918788387Z 2026-12-20 11:23:16,918 INFO connection closed
+sut-1  | 2026-12-20T11:23:26.978676794Z 2026-12-20 11:23:26,978 INFO connection closed
+sut-1  | 2026-12-20T11:23:37.064983383Z 2026-12-20 11:23:37,064 INFO connection closed
+sut-1  | 2026-12-20T11:23:47.124487012Z 2026-12-20 11:23:47,124 INFO connection closed
+sut-1  | 2026-12-20T11:23:57.193040294Z 2026-12-20 11:23:57,192 INFO connection closed
+sut-1  | 2026-12-20T11:24:07.260749133Z 2026-12-20 11:24:07,260 INFO connection closed
+sut-1  | 2026-12-20T11:24:17.291824262Z 2026-12-20 11:24:17,291 INFO connection closed
+sut-1  | 2026-12-20T11:24:27.370873128Z 2026-12-20 11:24:27,370 INFO connection closed
+sut-1  | 2026-12-20T11:24:37.427994966Z 2026-12-20 11:24:37,427 INFO connection closed
+sut-1  | 2026-12-20T11:24:47.497838096Z 2026-12-20 11:24:47,497 INFO connection closed
+sut-1  | 2026-12-20T11:24:57.556418295Z 2026-12-20 11:24:57,556 INFO connection closed
+sut-1  | 2026-12-20T11:25:07.589027966Z 2026-12-20 11:25:07,588 INFO connection closed
+sut-1  | 2026-12-20T11:25:17.654292388Z 2026-12-20 11:25:17,654 INFO connection closed
+sut-1  | 2026-12-20T11:25:27.713402086Z 2026-12-20 11:25:27,713 INFO connection closed
+sut-1  | 2026-12-20T11:25:37.782825716Z 2026-12-20 11:25:37,782 INFO connection closed
+sut-1  | 2026-12-20T11:25:47.844135304Z 2026-12-20 11:25:47,844 INFO connection closed
+sut-1  | 2026-12-20T11:25:57.903836211Z 2026-12-20 11:25:57,903 INFO connection closed
+sut-1  | 2026-12-20T11:26:07.960999175Z 2026-12-20 11:26:07,960 INFO connection closed
+sut-1  | 2026-12-20T11:26:18.029862013Z 2026-12-20 11:26:18,029 INFO connection closed
+sut-1  | 2026-12-20T11:26:28.066701420Z 2026-12-20 11:26:28,066 INFO connection closed
+sut-1  | 2026-12-20T11:26:38.127369008Z 2026-12-20 11:26:38,127 INFO connection closed
+sut-1  | 2026-12-20T11:26:48.209549304Z 2026-12-20 11:26:48,209 INFO connection closed
+sut-1  | 2026-12-20T11:26:58.282947837Z 2026-12-20 11:26:58,282 INFO connection closed
+sut-1  | 2026-12-20T11:27:08.353795841Z 2026-12-20 11:27:08,353 INFO connection closed
+sut-1  | 2026-12-20T11:27:18.406615971Z 2026-12-20 11:27:18,406 INFO connection closed
+sut-1  | 2026-12-20T11:27:28.467091795Z 2026-12-20 11:27:28,466 INFO connection closed
+sut-1  | 2026-12-20T11:27:38.522190258Z 2026-12-20 11:27:38,522 INFO connection closed
+sut-1  | 2026-12-20T11:27:48.570773471Z 2026-12-20 11:27:48,570 INFO connection closed
+sut-1  | 2026-12-20T11:27:58.622660878Z 2026-12-20 11:27:58,622 INFO connection closed
+sut-1  | 2026-12-20T11:28:08.685942675Z 2026-12-20 11:28:08,685 INFO connection closed
+sut-1  | 2026-12-20T11:28:18.752351805Z 2026-12-20 11:28:18,752 INFO connection closed
+sut-1  | 2026-12-20T11:28:28.819309962Z 2026-12-20 11:28:28,819 INFO connection closed
+sut-1  | 2026-12-20T11:28:38.858252342Z 2026-12-20 11:28:38,858 INFO connection closed
+sut-1  | 2026-12-20T11:28:48.932349013Z 2026-12-20 11:28:48,932 INFO connection closed
+sut-1  | 2026-12-20T11:28:58.969532170Z 2026-12-20 11:28:58,969 INFO connection closed
+sut-1  | 2026-12-20T11:29:09.039611383Z 2026-12-20 11:29:09,039 INFO connection closed
+sut-1  | 2026-12-20T11:29:19.111535555Z 2026-12-20 11:29:19,111 INFO connection closed
+sut-1  | 2026-12-20T11:29:29.187934670Z 2026-12-20 11:29:29,187 INFO connection closed
+sut-1  | 2026-12-20T11:29:39.255497342Z 2026-12-20 11:29:39,255 INFO connection closed
+sut-1  | 2026-12-20T11:29:49.314846222Z 2026-12-20 11:29:49,314 INFO connection closed
+sut-1  | 2026-12-20T11:29:59.356989962Z 2026-12-20 11:29:59,356 INFO connection closed
+sut-1  | 2026-12-20T11:30:09.428189717Z 2026-12-20 11:30:09,428 INFO connection closed
+sut-1  | 2026-12-20T11:30:19.499223263Z 2026-12-20 11:30:19,499 INFO connection closed
+sut-1  | 2026-12-20T11:30:29.578158546Z 2026-12-20 11:30:29,577 INFO connection closed
+sut-1  | 2026-12-20T11:30:39.643546092Z 2026-12-20 11:30:39,643 INFO connection closed
+sut-1  | 2026-12-20T11:30:49.694547930Z 2026-12-20 11:30:49,694 INFO connection closed
+sut-1  | 2026-12-20T11:30:59.766615671Z 2026-12-20 11:30:59,766 INFO connection closed
+sut-1  | 2026-12-20T11:31:09.834713134Z 2026-12-20 11:31:09,834 INFO connection closed
+sut-1  | 2026-12-20T11:31:19.904653555Z 2026-12-20 11:31:19,904 INFO connection closed
+sut-1  | 2026-12-20T11:31:29.970332921Z 2026-12-20 11:31:29,970 INFO connection closed
+sut-1  | 2026-12-20T11:31:40.038572676Z 2026-12-20 11:31:40,038 INFO connection closed
+sut-1  | 2026-12-20T11:31:50.105980722Z 2026-12-20 11:31:50,105 INFO connection closed
+sut-1  | 2026-12-20T11:32:00.174635171Z 2026-12-20 11:32:00,174 INFO connection closed
+sut-1  | 2026-12-20T11:32:10.226223884Z 2026-12-20 11:32:10,226 INFO connection closed
+sut-1  | 2026-12-20T11:32:20.292553805Z 2026-12-20 11:32:20,292 INFO connection closed
+sut-1  | 2026-12-20T11:32:30.358911296Z 2026-12-20 11:32:30,358 INFO connection closed
+sut-1  | 2026-12-20T11:32:40.434895676Z 2026-12-20 11:32:40,434 INFO connection closed
+sut-1  | 2026-12-20T11:32:50.508146708Z 2026-12-20 11:32:50,508 INFO connection closed
+sut-1  | 2026-12-20T11:33:00.581093838Z 2026-12-20 11:33:00,580 INFO connection closed
+sut-1  | 2026-12-20T11:33:10.647579259Z 2026-12-20 11:33:10,647 INFO connection closed
+sut-1  | 2026-12-20T11:33:20.710993875Z 2026-12-20 11:33:20,710 INFO connection closed
+sut-1  | 2026-12-20T11:33:30.768515838Z 2026-12-20 11:33:30,768 INFO connection closed
+sut-1  | 2026-12-20T11:33:40.833291551Z 2026-12-20 11:33:40,833 INFO connection closed
+sut-1  | 2026-12-20T11:33:50.894140791Z 2026-12-20 11:33:50,894 INFO connection closed
+sut-1  | 2026-12-20T11:34:00.954354838Z 2026-12-20 11:34:00,954 INFO connection closed
+sut-1  | 2026-12-20T11:34:11.036102468Z 2026-12-20 11:34:11,035 INFO connection closed
+sut-1  | 2026-12-20T11:34:21.097655750Z 2026-12-20 11:34:21,097 INFO connection closed
+sut-1  | 2026-12-20T11:34:31.163864171Z 2026-12-20 11:34:31,163 INFO connection closed
+sut-1  | 2026-12-20T11:34:41.225977051Z 2026-12-20 11:34:41,225 INFO connection closed
+sut-1  | 2026-12-20T11:34:51.268518333Z 2026-12-20 11:34:51,268 INFO connection closed
+sut-1  | 2026-12-20T11:35:01.337754005Z 2026-12-20 11:35:01,337 INFO connection closed
+sut-1  | 2026-12-20T11:35:11.412039509Z 2026-12-20 11:35:11,411 INFO connection closed
+sut-1  | 2026-12-20T11:35:21.466586458Z 2026-12-20 11:35:21,466 INFO connection closed
+sut-1  | 2026-12-20T11:35:31.534505713Z 2026-12-20 11:35:31,534 INFO connection closed
+sut-1  | 2026-12-20T11:35:41.592989718Z 2026-12-20 11:35:41,592 INFO connection closed
+sut-1  | 2026-12-20T11:35:51.651747042Z 2026-12-20 11:35:51,651 INFO connection closed
+sut-1  | 2026-12-20T11:36:01.715617130Z 2026-12-20 11:36:01,715 INFO connection closed
+sut-1  | 2026-12-20T11:36:11.763876593Z 2026-12-20 11:36:11,763 INFO connection closed
+sut-1  | 2026-12-20T11:36:21.826867000Z 2026-12-20 11:36:21,826 INFO connection closed
+sut-1  | 2026-12-20T11:36:31.902337380Z 2026-12-20 11:36:31,902 INFO connection closed
+sut-1  | 2026-12-20T11:36:41.961129801Z 2026-12-20 11:36:41,961 INFO connection closed
+sut-1  | 2026-12-20T11:36:52.017690750Z 2026-12-20 11:36:52,017 INFO connection closed
+sut-1  | 2026-12-20T11:37:02.066265880Z 2026-12-20 11:37:02,066 INFO connection closed
+sut-1  | 2026-12-20T11:37:12.138477968Z 2026-12-20 11:37:12,138 INFO connection closed
+sut-1  | 2026-12-20T11:37:22.195234417Z 2026-12-20 11:37:22,195 INFO connection closed
+sut-1  | 2026-12-20T11:37:32.255628463Z 2026-12-20 11:37:32,255 INFO connection closed
+sut-1  | 2026-12-20T11:37:42.307338343Z 2026-12-20 11:37:42,307 INFO connection closed
+sut-1  | 2026-12-20T11:37:52.356427000Z 2026-12-20 11:37:52,356 INFO connection closed
+sut-1  | 2026-12-20T11:38:02.419298339Z 2026-12-20 11:38:02,419 INFO connection closed
+sut-1  | 2026-12-20T11:38:12.487450302Z 2026-12-20 11:38:12,487 INFO connection closed
+sut-1  | 2026-12-20T11:38:22.543235000Z 2026-12-20 11:38:22,543 INFO connection closed
+sut-1  | 2026-12-20T11:38:32.603109172Z 2026-12-20 11:38:32,602 INFO connection closed
+sut-1  | 2026-12-20T11:38:42.654783510Z 2026-12-20 11:38:42,654 INFO connection closed
+sut-1  | 2026-12-20T11:38:52.726843917Z 2026-12-20 11:38:52,726 INFO connection closed
+sut-1  | 2026-12-20T11:39:02.775552630Z 2026-12-20 11:39:02,775 INFO connection closed
+sut-1  | 2026-12-20T11:39:12.824732885Z 2026-12-20 11:39:12,824 INFO connection closed
+sut-1  | 2026-12-20T11:39:22.880980834Z 2026-12-20 11:39:22,880 INFO connection closed
+sut-1  | 2026-12-20T11:39:32.953392839Z 2026-12-20 11:39:32,953 INFO connection closed
+sut-1  | 2026-12-20T11:39:43.029886844Z 2026-12-20 11:39:43,029 INFO connection closed
+sut-1  | 2026-12-20T11:39:53.096171751Z 2026-12-20 11:39:53,096 INFO connection closed
+sut-1  | 2026-12-20T11:40:03.149925797Z 2026-12-20 11:40:03,149 INFO connection closed
+sut-1  | 2026-12-20T11:40:13.211769177Z 2026-12-20 11:40:13,211 INFO connection closed
+sut-1  | 2026-12-20T11:40:23.260477626Z 2026-12-20 11:40:23,260 INFO connection closed
+sut-1  | 2026-12-20T11:40:33.291997089Z 2026-12-20 11:40:33,291 INFO connection closed
+sut-1  | 2026-12-20T11:40:43.354692302Z 2026-12-20 11:40:43,354 INFO connection closed
+sut-1  | 2026-12-20T11:40:53.417121001Z 2026-12-20 11:40:53,416 INFO connection closed
+sut-1  | 2026-12-20T11:41:03.494487672Z 2026-12-20 11:41:03,494 INFO connection closed
+sut-1  | 2026-12-20T11:41:13.569494677Z 2026-12-20 11:41:13,569 INFO connection closed
+sut-1  | 2026-12-20T11:41:23.613161626Z 2026-12-20 11:41:23,613 INFO connection closed
+sut-1  | 2026-12-20T11:41:33.681239964Z 2026-12-20 11:41:33,681 INFO connection closed
+sut-1  | 2026-12-20T11:41:43.754782302Z 2026-12-20 11:41:43,754 INFO connection closed
+sut-1  | 2026-12-20T11:41:53.815555043Z 2026-12-20 11:41:53,815 INFO connection closed
+sut-1  | 2026-12-20T11:42:03.882656548Z 2026-12-20 11:42:03,882 INFO connection closed
+sut-1  | 2026-12-20T11:42:13.954657177Z 2026-12-20 11:42:13,954 INFO connection closed
+sut-1  | 2026-12-20T11:42:24.031091251Z 2026-12-20 11:42:24,030 INFO connection closed
+sut-1  | 2026-12-20T11:42:34.105220381Z 2026-12-20 11:42:34,105 INFO connection closed
+sut-1  | 2026-12-20T11:42:44.144061261Z 2026-12-20 11:42:44,143 INFO connection closed
+sut-1  | 2026-12-20T11:42:54.212087376Z 2026-12-20 11:42:54,211 INFO connection closed
+sut-1  | 2026-12-20T11:43:04.273987714Z 2026-12-20 11:43:04,273 INFO connection closed
+sut-1  | 2026-12-20T11:43:14.336933886Z 2026-12-20 11:43:14,336 INFO connection closed
+sut-1  | 2026-12-20T11:43:24.416633460Z 2026-12-20 11:43:24,416 INFO connection closed
+sut-1  | 2026-12-20T11:43:34.487341381Z 2026-12-20 11:43:34,487 INFO connection closed
+sut-1  | 2026-12-20T11:43:44.566688261Z 2026-12-20 11:43:44,566 INFO connection closed
+sut-1  | 2026-12-20T11:43:54.642366418Z 2026-12-20 11:43:54,642 INFO connection closed
+sut-1  | 2026-12-20T11:44:04.680560256Z 2026-12-20 11:44:04,680 INFO connection closed
+sut-1  | 2026-12-20T11:44:14.759400678Z 2026-12-20 11:44:14,759 INFO connection closed
+sut-1  | 2026-12-20T11:44:24.825785668Z 2026-12-20 11:44:24,825 INFO connection closed
+sut-1  | 2026-12-20T11:44:34.911252506Z 2026-12-20 11:44:34,911 INFO connection closed
+sut-1  | 2026-12-20T11:44:44.981338886Z 2026-12-20 11:44:44,981 INFO connection closed
+sut-1  | 2026-12-20T11:44:55.034236502Z 2026-12-20 11:44:55,034 INFO connection closed
+sut-1  | 2026-12-20T11:45:05.093546756Z 2026-12-20 11:45:05,093 INFO connection closed
+sut-1  | 2026-12-20T11:45:15.138618928Z 2026-12-20 11:45:15,138 INFO connection closed
+sut-1  | 2026-12-20T11:45:25.195798168Z 2026-12-20 11:45:25,195 INFO connection closed
+sut-1  | 2026-12-20T11:45:35.249169506Z 2026-12-20 11:45:35,249 INFO connection closed
+sut-1  | 2026-12-20T11:45:45.314629136Z 2026-12-20 11:45:45,314 INFO connection closed
+sut-1  | 2026-12-20T11:45:55.375951210Z 2026-12-20 11:45:55,375 INFO connection closed
+sut-1  | 2026-12-20T11:46:05.457008215Z 2026-12-20 11:46:05,456 INFO connection closed
+sut-1  | 2026-12-20T11:46:15.506874386Z 2026-12-20 11:46:15,506 INFO connection closed
+sut-1  | 2026-12-20T11:46:25.566242252Z 2026-12-20 11:46:25,566 INFO connection closed
+sut-1  | 2026-12-20T11:46:35.626739715Z 2026-12-20 11:46:35,626 INFO connection closed
+sut-1  | 2026-12-20T11:46:45.688933595Z 2026-12-20 11:46:45,688 INFO connection closed
+sut-1  | 2026-12-20T11:46:55.767772502Z 2026-12-20 11:46:55,767 INFO connection closed
+sut-1  | 2026-12-20T11:47:05.845507340Z 2026-12-20 11:47:05,845 INFO connection closed
+sut-1  | 2026-12-20T11:47:15.921966720Z 2026-12-20 11:47:15,921 INFO connection closed
+sut-1  | 2026-12-20T11:47:25.990844002Z 2026-12-20 11:47:25,990 INFO connection closed
+sut-1  | 2026-12-20T11:47:36.036956090Z 2026-12-20 11:47:36,036 INFO connection closed
+sut-1  | 2026-12-20T11:47:46.104321303Z 2026-12-20 11:47:46,104 INFO connection closed
+sut-1  | 2026-12-20T11:47:56.170190669Z 2026-12-20 11:47:56,170 INFO connection closed
+sut-1  | 2026-12-20T11:48:06.231032590Z 2026-12-20 11:48:06,230 INFO connection closed
+sut-1  | 2026-12-20T11:48:16.287422887Z 2026-12-20 11:48:16,287 INFO connection closed
+sut-1  | 2026-12-20T11:48:26.330736627Z 2026-12-20 11:48:26,330 INFO connection closed
+sut-1  | 2026-12-20T11:48:36.398224340Z 2026-12-20 11:48:36,398 INFO connection closed
+sut-1  | 2026-12-20T11:48:46.474596137Z 2026-12-20 11:48:46,474 INFO connection closed
+sut-1  | 2026-12-20T11:48:56.533586002Z 2026-12-20 11:48:56,533 INFO connection closed
+sut-1  | 2026-12-20T11:49:06.610802049Z 2026-12-20 11:49:06,610 INFO connection closed
+sut-1  | 2026-12-20T11:49:16.669799387Z 2026-12-20 11:49:16,669 INFO connection closed
+sut-1  | 2026-12-20T11:49:26.738079961Z 2026-12-20 11:49:26,737 INFO connection closed
+sut-1  | 2026-12-20T11:49:36.797056091Z 2026-12-20 11:49:36,796 INFO connection closed
+sut-1  | 2026-12-20T11:49:46.838283512Z 2026-12-20 11:49:46,838 INFO connection closed
+sut-1  | 2026-12-20T11:49:56.905020877Z 2026-12-20 11:49:56,904 INFO connection closed
+sut-1  | 2026-12-20T11:50:06.968835382Z 2026-12-20 11:50:06,968 INFO connection closed
+sut-1  | 2026-12-20T11:50:17.032679262Z 2026-12-20 11:50:17,032 INFO connection closed
+sut-1  | 2026-12-20T11:50:27.103733253Z 2026-12-20 11:50:27,103 INFO connection closed
+sut-1  | 2026-12-20T11:50:37.182755716Z 2026-12-20 11:50:37,182 INFO connection closed
+sut-1  | 2026-12-20T11:50:47.267084304Z 2026-12-20 11:50:47,266 INFO connection closed
+sut-1  | 2026-12-20T11:50:57.335511794Z 2026-12-20 11:50:57,335 INFO connection closed
+sut-1  | 2026-12-20T11:51:07.382541132Z 2026-12-20 11:51:07,382 INFO connection closed
+sut-1  | 2026-12-20T11:51:17.472391887Z 2026-12-20 11:51:17,472 INFO connection closed
+sut-1  | 2026-12-20T11:51:27.544273378Z 2026-12-20 11:51:27,544 INFO connection closed
+sut-1  | 2026-12-20T11:51:37.602902424Z 2026-12-20 11:51:37,602 INFO connection closed
+sut-1  | 2026-12-20T11:51:47.661854387Z 2026-12-20 11:51:47,661 INFO connection closed
+sut-1  | 2026-12-20T11:51:57.732319211Z 2026-12-20 11:51:57,732 INFO connection closed
+sut-1  | 2026-12-20T11:52:07.813877924Z 2026-12-20 11:52:07,813 INFO connection closed
+sut-1  | 2026-12-20T11:52:17.882170054Z 2026-12-20 11:52:17,882 INFO connection closed
+sut-1  | 2026-12-20T11:52:27.925280086Z 2026-12-20 11:52:27,925 INFO connection closed
+sut-1  | 2026-12-20T11:52:38.010523466Z 2026-12-20 11:52:38,010 INFO connection closed
+sut-1  | 2026-12-20T11:52:48.071622804Z 2026-12-20 11:52:48,071 INFO connection closed
+sut-1  | 2026-12-20T11:52:58.137627711Z 2026-12-20 11:52:58,137 INFO connection closed
+sut-1  | 2026-12-20T11:53:08.199637133Z 2026-12-20 11:53:08,199 INFO connection closed
+sut-1  | 2026-12-20T11:53:18.265851388Z 2026-12-20 11:53:18,265 INFO connection closed
+sut-1  | 2026-12-20T11:53:28.330809711Z 2026-12-20 11:53:28,330 INFO connection closed
+sut-1  | 2026-12-20T11:53:38.399006966Z 2026-12-20 11:53:38,398 INFO connection closed
+sut-1  | 2026-12-20T11:53:48.447046304Z 2026-12-20 11:53:48,446 INFO connection closed
+sut-1  | 2026-12-20T11:53:58.501306962Z 2026-12-20 11:53:58,501 INFO connection closed
+sut-1  | 2026-12-20T11:54:08.556389675Z 2026-12-20 11:54:08,556 INFO connection closed
+sut-1  | 2026-12-20T11:54:18.614411846Z 2026-12-20 11:54:18,614 INFO connection closed
+sut-1  | 2026-12-20T11:54:28.694339753Z 2026-12-20 11:54:28,694 INFO connection closed
+sut-1  | 2026-12-20T11:54:38.767672175Z 2026-12-20 11:54:38,767 INFO connection closed
+sut-1  | 2026-12-20T11:54:48.848793221Z 2026-12-20 11:54:48,848 INFO connection closed
+sut-1  | 2026-12-20T11:54:58.886859170Z 2026-12-20 11:54:58,886 INFO connection closed
+sut-1  | 2026-12-20T11:55:08.943313883Z 2026-12-20 11:55:08,943 INFO connection closed
+sut-1  | 2026-12-20T11:55:19.023221055Z 2026-12-20 11:55:19,023 INFO connection closed
+sut-1  | 2026-12-20T11:55:29.095204170Z 2026-12-20 11:55:29,095 INFO connection closed
+sut-1  | 2026-12-20T11:55:39.164542300Z 2026-12-20 11:55:39,164 INFO connection closed
+sut-1  | 2026-12-20T11:55:49.225042305Z 2026-12-20 11:55:49,224 INFO connection closed
+sut-1  | 2026-12-20T11:56:27.738682379Z 2026-12-20 11:56:27,738 INFO connection closed
+sut-1  | 2026-12-20T11:56:37.802819675Z 2026-12-20 11:56:37,802 INFO connection closed
+sut-1  | 2026-12-20T11:56:47.880774013Z 2026-12-20 11:56:47,880 INFO connection closed
+sut-1  | 2026-12-20T12:11:57.811420879Z 2026-12-20 12:11:57,811 INFO connection closed
+sut-1  | 2026-12-20T12:12:07.873813883Z 2026-12-20 12:12:07,873 INFO connection closed
+sut-1  | 2026-12-20T12:12:17.920926138Z 2026-12-20 12:12:17,920 INFO connection closed
+sut-1  | 2026-12-20T12:12:27.962943670Z 2026-12-20 12:12:27,962 INFO connection closed
+sut-1  | 2026-12-20T12:12:38.026560675Z 2026-12-20 12:12:38,026 INFO connection closed
+sut-1  | 2026-12-20T12:12:48.095537222Z 2026-12-20 12:12:48,095 INFO connection closed
+sut-1  | 2026-12-20T12:12:58.149630920Z 2026-12-20 12:12:58,149 INFO connection closed
+sut-1  | 2026-12-20T12:13:08.213774884Z 2026-12-20 12:13:08,213 INFO connection closed
+sut-1  | 2026-12-20T12:13:18.278794305Z 2026-12-20 12:13:18,278 INFO connection closed
+sut-1  | 2026-12-20T12:28:28.307489587Z 2026-12-20 12:28:28,307 INFO connection closed
+sut-1  | 2026-12-20T12:28:38.355333342Z 2026-12-20 12:28:38,355 INFO connection closed
+sut-1  | 2026-12-20T12:28:48.423885430Z 2026-12-20 12:28:48,423 INFO connection closed
+sut-1  | 2026-12-20T12:28:58.497131962Z 2026-12-20 12:28:58,497 INFO connection closed
+sut-1  | 2026-12-20T12:29:08.564559967Z 2026-12-20 12:29:08,564 INFO connection closed
+sut-1  | 2026-12-20T12:29:18.625454639Z 2026-12-20 12:29:18,625 INFO connection closed
+sut-1  | 2026-12-20T12:29:28.689936296Z 2026-12-20 12:29:28,689 INFO connection closed
+sut-1  | 2026-12-20T12:29:38.755201426Z 2026-12-20 12:29:38,755 INFO connection closed
+sut-1  | 2026-12-20T12:29:48.819823055Z 2026-12-20 12:29:48,819 INFO connection closed
+sut-1  | 2026-12-20T12:29:58.869375379Z 2026-12-20 12:29:58,869 INFO connection closed
+sut-1  | 2026-12-20T12:30:08.922519301Z 2026-12-20 12:30:08,922 INFO connection closed
+sut-1  | 2026-12-20T12:30:18.989446847Z 2026-12-20 12:30:18,989 INFO connection closed
+sut-1  | 2026-12-20T12:30:29.076099588Z 2026-12-20 12:30:29,075 INFO connection closed
+sut-1  | 2026-12-20T12:30:39.135405759Z 2026-12-20 12:30:39,135 INFO connection closed
+sut-1  | 2026-12-20T12:30:49.189447958Z 2026-12-20 12:30:49,189 INFO connection closed
+sut-1  | 2026-12-20T12:30:59.261267129Z 2026-12-20 12:30:59,261 INFO connection closed
+sut-1  | 2026-12-20T12:31:09.332002509Z 2026-12-20 12:31:09,331 INFO connection closed
+sut-1  | 2026-12-20T12:31:19.395341083Z 2026-12-20 12:31:19,395 INFO connection closed
+sut-1  | 2026-12-20T12:31:29.452809171Z 2026-12-20 12:31:29,452 INFO connection closed
+sut-1  | 2026-12-20T12:31:39.513913093Z 2026-12-20 12:31:39,513 INFO connection closed
+sut-1  | 2026-12-20T12:31:49.592487916Z 2026-12-20 12:31:49,592 INFO connection closed
+sut-1  | 2026-12-20T12:31:59.651769838Z 2026-12-20 12:31:59,651 INFO connection closed
+sut-1  | 2026-12-20T12:32:09.688312134Z 2026-12-20 12:32:09,688 INFO connection closed
+sut-1  | 2026-12-20T12:32:19.741684916Z 2026-12-20 12:32:19,741 INFO connection closed
+sut-1  | 2026-12-20T12:32:29.808885713Z 2026-12-20 12:32:29,808 INFO connection closed
+sut-1  | 2026-12-20T12:32:39.888152843Z 2026-12-20 12:32:39,888 INFO connection closed
+sut-1  | 2026-12-20T12:32:49.950034958Z 2026-12-20 12:32:49,949 INFO connection closed
+sut-1  | 2026-12-20T12:33:00.009772505Z 2026-12-20 12:33:00,009 INFO connection closed
+sut-1  | 2026-12-20T12:33:10.068571343Z 2026-12-20 12:33:10,068 INFO connection closed
+sut-1  | 2026-12-20T12:33:20.130793417Z 2026-12-20 12:33:20,130 INFO connection closed
+sut-1  | 2026-12-20T12:33:30.191253505Z 2026-12-20 12:33:30,191 INFO connection closed
+sut-1  | 2026-12-20T12:33:40.248038385Z 2026-12-20 12:33:40,247 INFO connection closed
+sut-1  | 2026-12-20T12:33:50.320983292Z 2026-12-20 12:33:50,320 INFO connection closed
+sut-1  | 2026-12-20T12:34:00.393391838Z 2026-12-20 12:34:00,393 INFO connection closed
+sut-1  | 2026-12-20T12:34:10.454621426Z 2026-12-20 12:34:10,454 INFO connection closed
+sut-1  | 2026-12-20T12:34:20.499249333Z 2026-12-20 12:34:20,499 INFO connection closed
+sut-1  | 2026-12-20T12:34:30.567522422Z 2026-12-20 12:34:30,567 INFO connection closed
+sut-1  | 2026-12-20T12:34:40.647503176Z 2026-12-20 12:34:40,647 INFO connection closed
+sut-1  | 2026-12-20T12:34:50.708549542Z 2026-12-20 12:34:50,708 INFO connection closed
+sut-1  | 2026-12-20T12:35:00.786721255Z 2026-12-20 12:35:00,786 INFO connection closed
+sut-1  | 2026-12-20T12:35:10.846071343Z 2026-12-20 12:35:10,845 INFO connection closed
+sut-1  | 2026-12-20T12:35:20.914073084Z 2026-12-20 12:35:20,913 INFO connection closed
+sut-1  | 2026-12-20T12:35:30.977328672Z 2026-12-20 12:35:30,977 INFO connection closed
+sut-1  | 2026-12-20T12:35:41.011324052Z 2026-12-20 12:35:41,011 INFO connection closed
+sut-1  | 2026-12-20T12:35:51.072557917Z 2026-12-20 12:35:51,072 INFO connection closed
+sut-1  | 2026-12-20T12:36:01.141330713Z 2026-12-20 12:36:01,141 INFO connection closed
+sut-1  | 2026-12-20T12:36:11.206820177Z 2026-12-20 12:36:11,206 INFO connection closed
+sut-1  | 2026-12-20T12:36:21.268747750Z 2026-12-20 12:36:21,268 INFO connection closed
+sut-1  | 2026-12-20T12:36:31.330856172Z 2026-12-20 12:36:31,330 INFO connection closed
+sut-1  | 2026-12-20T12:36:41.397961552Z 2026-12-20 12:36:41,397 INFO connection closed
+sut-1  | 2026-12-20T12:36:51.458651542Z 2026-12-20 12:36:51,458 INFO connection closed
+sut-1  | 2026-12-20T12:37:01.513910089Z 2026-12-20 12:37:01,513 INFO connection closed
+sut-1  | 2026-12-20T12:37:11.593107593Z 2026-12-20 12:37:11,592 INFO connection closed
+sut-1  | 2026-12-20T12:37:21.657201792Z 2026-12-20 12:37:21,656 INFO connection closed
+sut-1  | 2026-12-20T12:37:31.720998464Z 2026-12-20 12:37:31,720 INFO connection closed
+sut-1  | 2026-12-20T12:37:41.801420385Z 2026-12-20 12:37:41,801 INFO connection closed
+sut-1  | 2026-12-20T12:37:51.842275751Z 2026-12-20 12:37:51,842 INFO connection closed
+sut-1  | 2026-12-20T12:38:01.914820381Z 2026-12-20 12:38:01,914 INFO connection closed
+sut-1  | 2026-12-20T12:38:11.981451844Z 2026-12-20 12:38:11,981 INFO connection closed
+sut-1  | 2026-12-20T12:38:22.064206751Z 2026-12-20 12:38:22,064 INFO connection closed
+sut-1  | 2026-12-20T12:38:32.139217922Z 2026-12-20 12:38:32,139 INFO connection closed
+sut-1  | 2026-12-20T12:38:42.201544635Z 2026-12-20 12:38:42,201 INFO connection closed
+sut-1  | 2026-12-20T12:38:52.264034334Z 2026-12-20 12:38:52,263 INFO connection closed
+sut-1  | 2026-12-20T12:39:02.341622506Z 2026-12-20 12:39:02,341 INFO connection closed
+sut-1  | 2026-12-20T12:39:12.385221219Z 2026-12-20 12:39:12,385 INFO connection closed
+sut-1  | 2026-12-20T12:39:22.451225418Z 2026-12-20 12:39:22,451 INFO connection closed
+sut-1  | 2026-12-20T12:39:32.520222672Z 2026-12-20 12:39:32,520 INFO connection closed
+sut-1  | 2026-12-20T12:39:42.584113802Z 2026-12-20 12:39:42,583 INFO connection closed
+sut-1  | 2026-12-20T12:39:52.612966459Z 2026-12-20 12:39:52,612 INFO connection closed
+sut-1  | 2026-12-20T12:40:02.659390423Z 2026-12-20 12:40:02,659 INFO connection closed
+sut-1  | 2026-12-20T12:40:12.724935636Z 2026-12-20 12:40:12,724 INFO connection closed
+sut-1  | 2026-12-20T12:40:22.790250543Z 2026-12-20 12:40:22,790 INFO connection closed
+sut-1  | 2026-12-20T12:40:32.856432048Z 2026-12-20 12:40:32,856 INFO connection closed
+sut-1  | 2026-12-20T12:40:42.915014344Z 2026-12-20 12:40:42,914 INFO connection closed
+sut-1  | 2026-12-20T12:40:52.947234335Z 2026-12-20 12:40:52,947 INFO connection closed
+sut-1  | 2026-12-20T12:41:03.006772214Z 2026-12-20 12:41:03,006 INFO connection closed
+sut-1  | 2026-12-20T12:41:13.070331844Z 2026-12-20 12:41:13,070 INFO connection closed
+sut-1  | 2026-12-20T12:41:23.124440168Z 2026-12-20 12:41:23,124 INFO connection closed
+sut-1  | 2026-12-20T12:41:33.202662839Z 2026-12-20 12:41:33,202 INFO connection closed
+sut-1  | 2026-12-20T12:41:43.268268053Z 2026-12-20 12:41:43,268 INFO connection closed
+sut-1  | 2026-12-20T12:41:53.340606876Z 2026-12-20 12:41:53,340 INFO connection closed
+sut-1  | 2026-12-20T12:42:03.407844965Z 2026-12-20 12:42:03,407 INFO connection closed
+sut-1  | 2026-12-20T12:42:13.460429969Z 2026-12-20 12:42:13,460 INFO connection closed
+sut-1  | 2026-12-20T12:42:23.521150751Z 2026-12-20 12:42:23,521 INFO connection closed
+sut-1  | 2026-12-20T12:42:33.580993840Z 2026-12-20 12:42:33,580 INFO connection closed
+sut-1  | 2026-12-20T12:42:43.655818178Z 2026-12-20 12:42:43,655 INFO connection closed
+sut-1  | 2026-12-20T12:42:53.733981085Z 2026-12-20 12:42:53,733 INFO connection closed
+sut-1  | 2026-12-20T12:43:03.802751381Z 2026-12-20 12:43:03,802 INFO connection closed
+sut-1  | 2026-12-20T12:43:13.853973053Z 2026-12-20 12:43:13,853 INFO connection closed
+sut-1  | 2026-12-20T12:43:23.922304043Z 2026-12-20 12:43:23,922 INFO connection closed
+sut-1  | 2026-12-20T12:43:33.965594715Z 2026-12-20 12:43:33,965 INFO connection closed
+sut-1  | 2026-12-20T12:43:44.043241011Z 2026-12-20 12:43:44,043 INFO connection closed
+sut-1  | 2026-12-20T12:43:54.123288335Z 2026-12-20 12:43:54,123 INFO connection closed
+sut-1  | 2026-12-20T12:44:04.188453507Z 2026-12-20 12:44:04,188 INFO connection closed
+sut-1  | 2026-12-20T12:44:14.259854178Z 2026-12-20 12:44:14,259 INFO connection closed
+sut-1  | 2026-12-20T12:44:24.324747127Z 2026-12-20 12:44:24,324 INFO connection closed
+sut-1  | 2026-12-20T12:44:34.383635298Z 2026-12-20 12:44:34,383 INFO connection closed
+sut-1  | 2026-12-20T12:44:44.446450928Z 2026-12-20 12:44:44,446 INFO connection closed
+sut-1  | 2026-12-20T12:44:54.497075002Z 2026-12-20 12:44:54,496 INFO connection closed
+sut-1  | 2026-12-20T12:45:04.569117007Z 2026-12-20 12:45:04,568 INFO connection closed
+sut-1  | 2026-12-20T12:45:14.635826595Z 2026-12-20 12:45:14,635 INFO connection closed
+sut-1  | 2026-12-20T12:45:24.697478835Z 2026-12-20 12:45:24,697 INFO connection closed
+sut-1  | 2026-12-20T12:45:34.777302965Z 2026-12-20 12:45:34,777 INFO connection closed
+sut-1  | 2026-12-20T12:45:44.837031428Z 2026-12-20 12:45:44,836 INFO connection closed
+sut-1  | 2026-12-20T12:45:54.903045544Z 2026-12-20 12:45:54,902 INFO connection closed
+sut-1  | 2026-12-20T12:46:04.975430799Z 2026-12-20 12:46:04,975 INFO connection closed
+sut-1  | 2026-12-20T12:46:15.057790303Z 2026-12-20 12:46:15,057 INFO connection closed
+sut-1  | 2026-12-20T12:46:25.125461419Z 2026-12-20 12:46:25,125 INFO connection closed
+sut-1  | 2026-12-20T12:46:35.186315799Z 2026-12-20 12:46:35,186 INFO connection closed
+sut-1  | 2026-12-20T12:46:45.261014637Z 2026-12-20 12:46:45,260 INFO connection closed
+sut-1  | 2026-12-20T12:46:55.339104669Z 2026-12-20 12:46:55,338 INFO connection closed
+sut-1  | 2026-12-20T12:47:05.372005924Z 2026-12-20 12:47:05,371 INFO connection closed
+sut-1  | 2026-12-20T12:47:15.432064304Z 2026-12-20 12:47:15,431 INFO connection closed
+sut-1  | 2026-12-20T12:47:25.499788211Z 2026-12-20 12:47:25,499 INFO connection closed
+sut-1  | 2026-12-20T12:47:35.559059090Z 2026-12-20 12:47:35,558 INFO connection closed
+sut-1  | 2026-12-20T12:47:45.613607220Z 2026-12-20 12:47:45,613 INFO connection closed
+sut-1  | 2026-12-20T12:47:55.672964419Z 2026-12-20 12:47:55,672 INFO connection closed
+sut-1  | 2026-12-20T12:48:05.726423507Z 2026-12-20 12:48:05,726 INFO connection closed
+sut-1  | 2026-12-20T12:48:15.804503220Z 2026-12-20 12:48:15,804 INFO connection closed
+sut-1  | 2026-12-20T12:48:25.837294878Z 2026-12-20 12:48:25,837 INFO connection closed
+sut-1  | 2026-12-20T12:48:35.910181966Z 2026-12-20 12:48:35,910 INFO connection closed
+sut-1  | 2026-12-20T12:48:45.978951345Z 2026-12-20 12:48:45,978 INFO connection closed
+sut-1  | 2026-12-20T12:48:56.045209753Z 2026-12-20 12:48:56,045 INFO connection closed
+sut-1  | 2026-12-20T12:49:06.115283382Z 2026-12-20 12:49:06,115 INFO connection closed
+sut-1  | 2026-12-20T12:49:16.163236346Z 2026-12-20 12:49:16,163 INFO connection closed
+sut-1  | 2026-12-20T12:49:26.232567753Z 2026-12-20 12:49:26,232 INFO connection closed
+sut-1  | 2026-12-20T12:49:36.309095924Z 2026-12-20 12:49:36,308 INFO connection closed
+sut-1  | 2026-12-20T12:49:46.338168471Z 2026-12-20 12:49:46,338 INFO connection closed
+sut-1  | 2026-12-20T12:49:56.405665128Z 2026-12-20 12:49:56,405 INFO connection closed
+sut-1  | 2026-12-20T12:50:06.470406341Z 2026-12-20 12:50:06,470 INFO connection closed
+sut-1  | 2026-12-20T12:50:16.540744221Z 2026-12-20 12:50:16,540 INFO connection closed
+sut-1  | 2026-12-20T12:50:26.594401545Z 2026-12-20 12:50:26,594 INFO connection closed
+sut-1  | 2026-12-20T12:50:36.625401508Z 2026-12-20 12:50:36,625 INFO connection closed
+sut-1  | 2026-12-20T12:50:46.688753679Z 2026-12-20 12:50:46,688 INFO connection closed
+sut-1  | 2026-12-20T12:50:56.742754545Z 2026-12-20 12:50:56,742 INFO connection closed
+sut-1  | 2026-12-20T12:51:06.805094299Z 2026-12-20 12:51:06,804 INFO connection closed
+sut-1  | 2026-12-20T12:51:16.857159179Z 2026-12-20 12:51:16,857 INFO connection closed
+sut-1  | 2026-12-20T12:51:26.923313795Z 2026-12-20 12:51:26,923 INFO connection closed
+sut-1  | 2026-12-20T12:51:36.986715674Z 2026-12-20 12:51:36,986 INFO connection closed
+sut-1  | 2026-12-20T12:51:47.034435763Z 2026-12-20 12:51:47,034 INFO connection closed
+sut-1  | 2026-12-20T12:51:57.069951836Z 2026-12-20 12:51:57,069 INFO connection closed
+sut-1  | 2026-12-20T12:52:07.137139341Z 2026-12-20 12:52:07,137 INFO connection closed
+sut-1  | 2026-12-20T12:52:17.197992054Z 2026-12-20 12:52:17,197 INFO connection closed
+sut-1  | 2026-12-20T12:52:27.258579920Z 2026-12-20 12:52:27,258 INFO connection closed
+sut-1  | 2026-12-20T12:52:37.320736133Z 2026-12-20 12:52:37,320 INFO connection closed
+sut-1  | 2026-12-20T12:52:47.367780138Z 2026-12-20 12:52:47,367 INFO connection closed
+sut-1  | 2026-12-20T12:52:57.428806128Z 2026-12-20 12:52:57,428 INFO connection closed
+sut-1  | 2026-12-20T12:53:07.491897050Z 2026-12-20 12:53:07,491 INFO connection closed
+sut-1  | 2026-12-20T12:53:17.565220846Z 2026-12-20 12:53:17,565 INFO connection closed
+sut-1  | 2026-12-20T12:53:27.630408837Z 2026-12-20 12:53:27,630 INFO connection closed
+sut-1  | 2026-12-20T12:53:37.693431050Z 2026-12-20 12:53:37,693 INFO connection closed
+sut-1  | 2026-12-20T12:53:47.758504471Z 2026-12-20 12:53:47,758 INFO connection closed
+sut-1  | 2026-12-20T12:53:57.820056712Z 2026-12-20 12:53:57,819 INFO connection closed
+sut-1  | 2026-12-20T12:54:07.847698758Z 2026-12-20 12:54:07,847 INFO connection closed
+sut-1  | 2026-12-20T12:54:17.909674138Z 2026-12-20 12:54:17,909 INFO connection closed
+sut-1  | 2026-12-20T12:54:27.983457920Z 2026-12-20 12:54:27,983 INFO connection closed
+sut-1  | 2026-12-20T12:54:38.057175508Z 2026-12-20 12:54:38,057 INFO connection closed
+sut-1  | 2026-12-20T12:54:48.125326263Z 2026-12-20 12:54:48,125 INFO connection closed
+sut-1  | 2026-12-20T12:54:58.165179504Z 2026-12-20 12:54:58,165 INFO connection closed
+sut-1  | 2026-12-20T12:55:08.237180008Z 2026-12-20 12:55:08,237 INFO connection closed
+sut-1  | 2026-12-20T12:55:18.297462222Z 2026-12-20 12:55:18,297 INFO connection closed
+sut-1  | 2026-12-20T12:55:28.364511337Z 2026-12-20 12:55:28,364 INFO connection closed
+sut-1  | 2026-12-20T12:55:38.430045758Z 2026-12-20 12:55:38,429 INFO connection closed
+sut-1  | 2026-12-20T12:55:48.494472430Z 2026-12-20 12:55:48,494 INFO connection closed
+sut-1  | 2026-12-20T12:55:58.561637879Z 2026-12-20 12:55:58,561 INFO connection closed
+sut-1  | 2026-12-20T12:56:08.644725842Z 2026-12-20 12:56:08,644 INFO connection closed
+sut-1  | 2026-12-20T12:56:18.696276680Z 2026-12-20 12:56:18,696 INFO connection closed
+sut-1  | 2026-12-20T12:56:28.755393546Z 2026-12-20 12:56:28,755 INFO connection closed
+sut-1  | 2026-12-20T12:56:38.824633759Z 2026-12-20 12:56:38,824 INFO connection closed
+sut-1  | 2026-12-20T12:56:48.887774347Z 2026-12-20 12:56:48,887 INFO connection closed
+sut-1  | 2026-12-20T12:56:58.952872004Z 2026-12-20 12:56:58,952 INFO connection closed
+sut-1  | 2026-12-20T12:57:09.022196800Z 2026-12-20 12:57:09,022 INFO connection closed
+sut-1  | 2026-12-20T12:57:19.090623889Z 2026-12-20 12:57:19,090 INFO connection closed
+sut-1  | 2026-12-20T12:57:29.144565671Z 2026-12-20 12:57:29,144 INFO connection closed
+sut-1  | 2026-12-20T12:57:39.185548550Z 2026-12-20 12:57:39,185 INFO connection closed
+sut-1  | 2026-12-20T12:57:49.242263139Z 2026-12-20 12:57:49,242 INFO connection closed
+sut-1  | 2026-12-20T12:57:59.319170629Z 2026-12-20 12:57:59,319 INFO connection closed
+sut-1  | 2026-12-20T12:58:09.398638926Z 2026-12-20 12:58:09,398 INFO connection closed
+sut-1  | 2026-12-20T12:58:19.466383014Z 2026-12-20 12:58:19,466 INFO connection closed
+sut-1  | 2026-12-20T12:58:29.537631838Z 2026-12-20 12:58:29,537 INFO connection closed
+sut-1  | 2026-12-20T12:58:39.606507176Z 2026-12-20 12:58:39,606 INFO connection closed
+sut-1  | 2026-12-20T12:58:49.686871055Z 2026-12-20 12:58:49,686 INFO connection closed
+sut-1  | 2026-12-20T12:58:59.731364504Z 2026-12-20 12:58:59,731 INFO connection closed
+sut-1  | 2026-12-20T12:59:09.798543092Z 2026-12-20 12:59:09,798 INFO connection closed
+sut-1  | 2026-12-20T13:01:03.489401000Z 2026-12-20 13:01:03,489 INFO connection closed
+sut-1  | 2026-12-20T13:01:13.548121254Z 2026-12-20 13:01:13,547 INFO connection closed
+sut-1  | 2026-12-20T13:01:23.608930884Z 2026-12-20 13:01:23,608 INFO connection closed
+sut-1  | 2026-12-20T13:01:33.668833250Z 2026-12-20 13:01:33,668 INFO connection closed
+sut-1  | 2026-12-20T13:01:43.729059921Z 2026-12-20 13:01:43,728 INFO connection closed
+sut-1  | 2026-12-20T13:01:53.799279468Z 2026-12-20 13:01:53,799 INFO connection closed
+sut-1  | 2026-12-20T13:02:03.754987291Z 2026-12-20 13:02:03,754 INFO connection open
+sut-1  | 2026-12-20T13:02:03.842937541Z 2026-12-20 13:02:03,842 INFO connection closed
+sut-1  | 2026-12-20T13:02:13.933013088Z 2026-12-20 13:02:13,932 INFO connection closed
+sut-1  | 2026-12-20T13:02:24.023179343Z 2026-12-20 13:02:24,023 INFO connection closed
+sut-1  | 2026-12-20T13:02:24.669782301Z 2026-12-20 13:02:24,669 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T13:02:24.669803176Z 2026-12-20 13:02:24,669 INFO SUT said: Gut, ich werde versuchen, das Termin umzusetzen. Haben Sie eine alternative Zeit gewählt oder wollen Sie, dass ich einen freien Termin suche?
+sut-1  | 2026-12-20T13:02:33.903562958Z Ollama returned non-dialogue reply; using safe fallback.
+sut-1  | 2026-12-20T13:02:34.073059083Z 2026-12-20 13:02:34,072 INFO connection closed
+sut-1  | 2026-12-20T13:02:34.078582083Z 2026-12-20 13:02:34,078 INFO Client said (transcribed): Ich möchte den Termin um 15 Uhr haben.
+sut-1  | 2026-12-20T13:02:34.078598250Z 2026-12-20 13:02:34,078 INFO SUT said: Entschuldigung, bitte wiederholen Sie Ihre Anfrage.
+sut-1  | 2026-12-20T13:02:44.127841421Z 2026-12-20 13:02:44,127 INFO connection closed
+sut-1  | 2026-12-20T13:02:46.390830047Z 2026-12-20 13:02:46,390 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T13:02:46.390849422Z 2026-12-20 13:02:46,390 INFO SUT said: Der Termin wurde erfolgreich von 9:30 Uhr auf 15 Uhr am 15. Januar 2027 verschoben.
+sut-1  | 2026-12-20T13:02:50.579503924Z 2026-12-20 13:02:50,579 INFO connection closed
+sut-1  | 2026-12-20T13:02:54.181878343Z 2026-12-20 13:02:54,181 INFO connection closed
+sut-1  | 2026-12-20T13:03:00.015738679Z 2026-12-20 13:03:00,015 INFO connection open
+sut-1  | 2026-12-20T13:03:04.237231625Z 2026-12-20 13:03:04,237 INFO connection closed
+sut-1  | 2026-12-20T13:03:14.291005005Z 2026-12-20 13:03:14,290 INFO connection closed
+sut-1  | 2026-12-20T13:03:20.613553883Z 2026-12-20 13:03:20,613 INFO Client said (transcribed): Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben in den Termin an 22. Februar 2027 um 13 Uhr 30.
+sut-1  | 2026-12-20T13:03:20.613585049Z 2026-12-20 13:03:20,613 INFO SUT said: Der Termin bei Dr. Wagner von 10 Uhr am 22. Februar 2027 wird auf 13:30 Uhr am selben Tag verschoben.
+sut-1  | 2026-12-20T13:03:24.338746134Z 2026-12-20 13:03:24,338 INFO connection closed
+sut-1  | 2026-12-20T13:03:32.846574430Z 2026-12-20 13:03:32,846 INFO Client said (transcribed): Bitte bestätigen Sie den Termin bei dr. Wagner am 22. Februar 2027 um 13.30 Uhr verbindlich.
+sut-1  | 2026-12-20T13:03:32.846595389Z 2026-12-20 13:03:32,846 INFO SUT said: Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr wurde verbindlich verschoben.
+sut-1  | 2026-12-20T13:03:34.416473042Z 2026-12-20 13:03:34,415 INFO connection closed
+sut-1  | 2026-12-20T13:03:36.886572126Z 2026-12-20 13:03:36,886 INFO connection closed
+sut-1  | 2026-12-20T13:03:42.169804504Z 2026-12-20 13:03:42,169 INFO connection open
+sut-1  | 2026-12-20T13:03:44.466007921Z 2026-12-20 13:03:44,465 INFO connection closed
+sut-1  | 2026-12-20T13:03:54.545712635Z 2026-12-20 13:03:54,545 INFO connection closed
+sut-1  | 2026-12-20T13:03:54.791523760Z 2026-12-20 13:03:54,791 INFO Client said (transcribed): Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T13:03:54.791542801Z 2026-12-20 13:03:54,791 INFO SUT said: Ich bestätige, dass Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9:30 Uhr auf 15:00 Uhr verschoben wurde.
+sut-1  | 2026-12-20T13:04:04.602167500Z 2026-12-20 13:04:04,602 INFO connection closed
+sut-1  | 2026-12-20T13:04:05.473984709Z 2026-12-20 13:04:05,473 INFO Client said (transcribed): Bitte bestätigen Sie auch den Arztnamen, DR. Schneider.
+sut-1  | 2026-12-20T13:04:05.474004959Z 2026-12-20 13:04:05,473 INFO SUT said: Ich bestätige, dass Ihr Termin bei DR. Schneider am 15. Januar 2027 von 9:30 Uhr auf 15:00 Uhr verschoben wurde.
+sut-1  | 2026-12-20T13:04:09.238182711Z 2026-12-20 13:04:09,238 INFO connection closed
+sut-1  | 2026-12-20T13:04:14.664963422Z 2026-12-20 13:04:14,664 INFO connection closed
+sut-1  | 2026-12-20T13:04:15.164513922Z 2026-12-20 13:04:15,164 INFO connection open
+sut-1  | 2026-12-20T13:04:24.720243635Z 2026-12-20 13:04:24,720 INFO connection closed
+sut-1  | 2026-12-20T13:04:28.254013886Z 2026-12-20 13:04:28,253 INFO Client said (transcribed): Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben in den Termin am 22. Februar 2027 um 13.30 Uhr.
+sut-1  | 2026-12-20T13:04:28.254035761Z 2026-12-20 13:04:28,253 INFO SUT said: Der Termin bei DR. Wagner am 22. Februar 2027 um 10 Uhr wurde erfolgreich in den Termin um 13:30 Uhr verschieben.
+sut-1  | 2026-12-20T13:04:34.779202375Z 2026-12-20 13:04:34,779 INFO connection closed
+sut-1  | 2026-12-20T13:04:40.756092878Z 2026-12-20 13:04:40,755 INFO Client said (transcribed): Das ist korrekt, ich möchte den Termin bei DR. Wagner an 22. Februar 2027 und 13.30 Uhr.
+sut-1  | 2026-12-20T13:04:40.756113211Z 2026-12-20 13:04:40,756 INFO SUT said: Der Termin bei DR. Wagner am 22. Februar 2027 um 13:30 Uhr wurde bestätigt.
+sut-1  | 2026-12-20T13:04:44.849514047Z 2026-12-20 13:04:44,848 INFO connection closed
+sut-1  | 2026-12-20T13:04:45.648391797Z 2026-12-20 13:04:45,647 INFO connection closed
+sut-1  | 2026-12-20T13:04:51.788806883Z 2026-12-20 13:04:51,788 INFO connection open
+sut-1  | 2026-12-20T13:04:54.907356926Z 2026-12-20 13:04:54,907 INFO connection closed
+sut-1  | 2026-12-20T13:05:04.445778583Z 2026-12-20 13:05:04,445 INFO Client said (transcribed): Ich möchte mein Termin bei DR schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.
+sut-1  | 2026-12-20T13:05:04.445801958Z 2026-12-20 13:05:04,445 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 kann von 9.30 Uhr auf 15 Uhr verschoben werden.
+sut-1  | 2026-12-20T13:05:05.020708875Z 2026-12-20 13:05:05,020 INFO connection closed
+sut-1  | 2026-12-20T13:05:15.089874963Z 2026-12-20 13:05:15,089 INFO connection closed
+sut-1  | 2026-12-20T13:05:16.227352964Z 2026-12-20 13:05:16,227 INFO Client said (transcribed): Bitte bestätigen Sie den Termin bei der Schneider am 15. Januar 2027 um 15 Uhr verbindlich.
+sut-1  | 2026-12-20T13:05:16.227370756Z 2026-12-20 13:05:16,227 INFO SUT said: Der Termin bei DR Schneide am 15. Januar 2027 um 15 Uhr ist verbindlich bestätigt.
+sut-1  | 2026-12-20T13:05:19.966173591Z 2026-12-20 13:05:19,966 INFO connection closed
+sut-1  | 2026-12-20T13:05:25.149433760Z 2026-12-20 13:05:25,149 INFO connection closed
+sut-1  | 2026-12-20T13:05:25.335021427Z 2026-12-20 13:05:25,334 INFO connection open
+sut-1  | 2026-12-20T13:05:35.216858167Z 2026-12-20 13:05:35,216 INFO connection closed
+sut-1  | 2026-12-20T13:05:38.932748710Z 2026-12-20 13:05:38,932 INFO Client said (transcribed): Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben den Termin an 22. Februar 2027 um 13.30 Uhr.
+sut-1  | 2026-12-20T13:05:38.932770169Z 2026-12-20 13:05:38,932 INFO SUT said: Der Termin bei Dr. Wagner vom 22. Februar 2027 um 10 Uhr wurde erfolgreich auf 13:30 Uhr am selben Tag verschoben.
+sut-1  | 2026-12-20T13:05:41.653261295Z 2026-12-20 13:05:41,653 INFO connection closed
+sut-1  | 2026-12-20T13:05:45.264503213Z 2026-12-20 13:05:45,264 INFO connection closed
+sut-1  | 2026-12-20T13:05:55.319923677Z 2026-12-20 13:05:55,319 INFO connection closed
+sut-1  | 2026-12-20T13:06:05.396117084Z 2026-12-20 13:06:05,395 INFO connection closed
+sut-1  | 2026-12-20T13:06:12.443132462Z 2026-12-20 13:06:12,443 INFO connection open
+sut-1  | 2026-12-20T13:06:15.446674505Z 2026-12-20 13:06:15,446 INFO connection closed
+sut-1  | 2026-12-20T13:06:20.212725799Z 2026-12-20 13:06:20,212 INFO Client said (transcribed): Ich habe einen Termin bei Dr. Wagner am 22. Februar 2007 Uhr. Bitte verschieben Sie ihn auf 13.30 Uhr am selben Tag.
+sut-1  | 2026-12-20T13:06:20.212745049Z 2026-12-20 13:06:20,212 INFO SUT said: Der Termin bei Dr. Wagner am 22. Februar 2007 wurde von 10:00 Uhr auf 13:30 Uhr verschieben.
+sut-1  | 2026-12-20T13:06:25.498046802Z 2026-12-20 13:06:25,497 INFO connection closed
+sut-1  | 2026-12-20T13:06:26.901488511Z 2026-12-20 13:06:26,901 INFO Client said (transcribed): Das Jahr ist falsch. Gemeint ist der 22. Februar 2027 um 13.30 Uhr.
+sut-1  | 2026-12-20T13:06:26.901507136Z 2026-12-20 13:06:26,901 INFO SUT said: Der Termin bei Dr. Wagner am 22. Februar 2027 wurde von 10:00 Uhr auf 13:30 Uhr verschieben.
+sut-1  | 2026-12-20T13:06:33.334697347Z 2026-12-20 13:06:33,334 INFO Client said (transcribed): Bitte bestätigen Sie den Termin bei Dr. Wagner am 22. Februar 2027 um 13.30 Uhr.
+sut-1  | 2026-12-20T13:06:33.334719847Z 2026-12-20 13:06:33,334 INFO SUT said: Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr wurde bestätigt.
+sut-1  | 2026-12-20T13:06:33.393045555Z 2026-12-20 13:06:33,392 INFO connection closed
+sut-1  | 2026-12-20T13:06:35.591766834Z 2026-12-20 13:06:35,589 INFO connection closed
+sut-1  | 2026-12-20T13:06:45.624860172Z 2026-12-20 13:06:45,624 INFO connection closed
+sut-1  | 2026-12-20T13:06:55.679450843Z 2026-12-20 13:06:55,679 INFO connection closed
+sut-1  | 2026-12-20T13:07:05.753247667Z 2026-12-20 13:07:05,753 INFO connection closed

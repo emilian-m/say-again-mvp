@@ -1,0 +1,370 @@
+{
+  "schema_version": 2,
+  "run_id": "20261220T103857Z-4ed6f074c5",
+  "run_directory": "/output/batch-20261220T103542Z-e9011315/20261220T103857Z-4ed6f074c5",
+  "status": "completed",
+  "stage": "finished",
+  "termination_reason": "turn_limit",
+  "error": null,
+  "started_at": "2026-12-20T10:38:57.167790+00:00",
+  "ended_at": "2026-12-20T10:40:34.404397+00:00",
+  "caller_prompt_version": "3.0.0",
+  "judge_prompt_version": "3.1.0",
+  "scenario_name": "de_train_broken_german_reschedule",
+  "configuration": {
+    "scenario_path": "scenarios/de_train_broken_german.yaml",
+    "ollama_endpoint": "http://ollama:11434",
+    "model": "qwen2.5:7b",
+    "caller_voice": "/app/voices/de_DE-thorsten-medium.onnx",
+    "sut": {
+      "ollama_model": "qwen2.5:7b",
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "whisper_model": "small",
+      "compute_type": "float32",
+      "language": "de",
+      "piper_voice": "de_DE-kerstin-medium.onnx",
+      "sample_rate": 16000,
+      "source_revision": "809f32ac6bf28a98f75efc96f752a6627ab08345"
+    },
+    "call_timeout_seconds": 900.0,
+    "judge_timeout_seconds": 300.0,
+    "python": "3.11.18",
+    "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.41",
+    "evaluator_revision": "489a72db34f03f3f6e6f7f8d176308e6cd2832ad",
+    "packages": {
+      "piper-tts": "1.9.2",
+      "httpx": "0.29.0",
+      "websockets": "17.4",
+      "pydantic": "2.14.4"
+    },
+    "generation": {
+      "caller_tokens": 100,
+      "judge_tokens": 400,
+      "temperature": 0
+    },
+    "sut_endpoint": "ws://sut:8765"
+  },
+  "model_statistics": {
+    "requests": 15,
+    "first_attempt_failures": 0,
+    "repairs": 0,
+    "unrepaired_requests": 0
+  },
+  "metrics": {
+    "task_completion_status": "partial",
+    "llm_task_completion_status": "completed",
+    "task_completion_evidence": [
+      "Der Termin bei Dr. Wagner von 10 Uhr am 22. Februar 2027 wurde erfolgreich in 13 Uhr 30 umgestellt."
+    ],
+    "task_completion_turn_ids": [
+      "t002"
+    ],
+    "slot_check": {
+      "status": "unknown",
+      "turn_id": "t002",
+      "expected": {
+        "date": "2027-02-22",
+        "time": "13:30"
+      },
+      "actual": {
+        "date": "2027-02-22",
+        "time": null
+      },
+      "contradictions": [],
+      "reason": "Missing, unsupported or ambiguous date/time"
+    },
+    "iteration_count": 14,
+    "duration_ms": 88830.4703750182,
+    "judge_duration_ms": 8400.007213000208,
+    "total_duration_ms": 97238.57425304595,
+    "misunderstood_phrase_count": 1,
+    "misunderstood_responses": [
+      "Der Termin bei Dr. Wagner von 10 Uhr am 22. Februar 2027 wurde erfolgreich in 13 Uhr 30 umgestellt."
+    ]
+  },
+  "transcript": {
+    "turns": [
+      {
+        "id": "t001",
+        "speaker": "caller",
+        "text": "Ich möchte den Termin von 22. Februar 2027 um 10:00 Uhr bei Dr. Wagner verschieben in den Termin am 22. Februar 2027 um 13:30 Uhr.",
+        "timestamp_ms": 7427.7029619552195,
+        "state": "sent",
+        "audio_file": "turn00_caller.wav",
+        "tts_input_text": "Ich möchte den Termin von zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um zehn Uhr bei Dr. Wagner verschieben in den Termin am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig.",
+        "sut_transcription": "Ich möchte den Termin von 22. Februar 2027 um 10 Uhr bei DR. Wagner verschieben in den Termin am 22. Februar 2027 um 13 Uhr 30."
+      },
+      {
+        "id": "t002",
+        "speaker": "bot",
+        "text": "Der Termin bei Dr. Wagner von 10 Uhr am 22. Februar 2027 wurde erfolgreich in 13 Uhr 30 umgestellt.",
+        "timestamp_ms": 15836.934632970951,
+        "state": "received",
+        "audio_file": "turn00_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t003",
+        "speaker": "caller",
+        "text": "Perfekt, danke.",
+        "timestamp_ms": 19681.674342951737,
+        "state": "sent",
+        "audio_file": "turn01_caller.wav",
+        "tts_input_text": "Perfekt, danke.",
+        "sut_transcription": "Perfekt, danke."
+      },
+      {
+        "id": "t004",
+        "speaker": "bot",
+        "text": "Gerne geschehen.",
+        "timestamp_ms": 25078.363136970438,
+        "state": "received",
+        "audio_file": "turn01_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t005",
+        "speaker": "caller",
+        "text": "Vielen Dank.",
+        "timestamp_ms": 27684.22367994208,
+        "state": "sent",
+        "audio_file": "turn02_caller.wav",
+        "tts_input_text": "Vielen Dank.",
+        "sut_transcription": "Vielen Dank."
+      },
+      {
+        "id": "t006",
+        "speaker": "bot",
+        "text": "Gerne getan.",
+        "timestamp_ms": 32451.617724029347,
+        "state": "received",
+        "audio_file": "turn02_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t007",
+        "speaker": "caller",
+        "text": "Gut, danke.",
+        "timestamp_ms": 34245.71239098441,
+        "state": "sent",
+        "audio_file": "turn03_caller.wav",
+        "tts_input_text": "Gut, danke.",
+        "sut_transcription": "Gut, danke!"
+      },
+      {
+        "id": "t008",
+        "speaker": "bot",
+        "text": "Gerne getan!",
+        "timestamp_ms": 37717.38018502947,
+        "state": "received",
+        "audio_file": "turn03_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t009",
+        "speaker": "caller",
+        "text": "Perfekt, danke.",
+        "timestamp_ms": 39800.34214397892,
+        "state": "sent",
+        "audio_file": "turn04_caller.wav",
+        "tts_input_text": "Perfekt, danke.",
+        "sut_transcription": "Perfekt, danke."
+      },
+      {
+        "id": "t010",
+        "speaker": "bot",
+        "text": "Gerne geschehen.",
+        "timestamp_ms": 44437.9356460413,
+        "state": "received",
+        "audio_file": "turn04_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t011",
+        "speaker": "caller",
+        "text": "Vielen Dank.",
+        "timestamp_ms": 46002.33727192972,
+        "state": "sent",
+        "audio_file": "turn05_caller.wav",
+        "tts_input_text": "Vielen Dank.",
+        "sut_transcription": "Vielen Dank."
+      },
+      {
+        "id": "t012",
+        "speaker": "bot",
+        "text": "Gerne getan.",
+        "timestamp_ms": 49408.59373193234,
+        "state": "received",
+        "audio_file": "turn05_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t013",
+        "speaker": "caller",
+        "text": "Gut, danke.",
+        "timestamp_ms": 50758.74969095457,
+        "state": "sent",
+        "audio_file": "turn06_caller.wav",
+        "tts_input_text": "Gut, danke.",
+        "sut_transcription": "Gut, danke."
+      },
+      {
+        "id": "t014",
+        "speaker": "bot",
+        "text": "Gerne getan.",
+        "timestamp_ms": 54125.52127498202,
+        "state": "received",
+        "audio_file": "turn06_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t015",
+        "speaker": "caller",
+        "text": "Perfekt, danke.",
+        "timestamp_ms": 55620.80565094948,
+        "state": "sent",
+        "audio_file": "turn07_caller.wav",
+        "tts_input_text": "Perfekt, danke.",
+        "sut_transcription": "Perfekt, danke."
+      },
+      {
+        "id": "t016",
+        "speaker": "bot",
+        "text": "Gerne geschehen.",
+        "timestamp_ms": 59074.332027928904,
+        "state": "received",
+        "audio_file": "turn07_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t017",
+        "speaker": "caller",
+        "text": "Vielen Dank.",
+        "timestamp_ms": 60594.184653949924,
+        "state": "sent",
+        "audio_file": "turn08_caller.wav",
+        "tts_input_text": "Vielen Dank.",
+        "sut_transcription": "Vielen Dank!"
+      },
+      {
+        "id": "t018",
+        "speaker": "bot",
+        "text": "Gerne getan!",
+        "timestamp_ms": 63860.63819692936,
+        "state": "received",
+        "audio_file": "turn08_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t019",
+        "speaker": "caller",
+        "text": "Gut, danke.",
+        "timestamp_ms": 65500.95953093842,
+        "state": "sent",
+        "audio_file": "turn09_caller.wav",
+        "tts_input_text": "Gut, danke.",
+        "sut_transcription": "Gut, danke."
+      },
+      {
+        "id": "t020",
+        "speaker": "bot",
+        "text": "Gerne getan!",
+        "timestamp_ms": 68618.03965701256,
+        "state": "received",
+        "audio_file": "turn09_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t021",
+        "speaker": "caller",
+        "text": "Perfekt, danke.",
+        "timestamp_ms": 70220.57070001028,
+        "state": "sent",
+        "audio_file": "turn10_caller.wav",
+        "tts_input_text": "Perfekt, danke.",
+        "sut_transcription": "Perfekt, danke."
+      },
+      {
+        "id": "t022",
+        "speaker": "bot",
+        "text": "Gerne geschehen.",
+        "timestamp_ms": 73842.34140999615,
+        "state": "received",
+        "audio_file": "turn10_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t023",
+        "speaker": "caller",
+        "text": "Vielen Dank.",
+        "timestamp_ms": 75193.56595200952,
+        "state": "sent",
+        "audio_file": "turn11_caller.wav",
+        "tts_input_text": "Vielen Dank.",
+        "sut_transcription": "Vielen Dank."
+      },
+      {
+        "id": "t024",
+        "speaker": "bot",
+        "text": "Gerne getan!",
+        "timestamp_ms": 78754.00778697804,
+        "state": "received",
+        "audio_file": "turn11_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t025",
+        "speaker": "caller",
+        "text": "Gut, danke.",
+        "timestamp_ms": 80316.37978798244,
+        "state": "sent",
+        "audio_file": "turn12_caller.wav",
+        "tts_input_text": "Gut, danke.",
+        "sut_transcription": "Gut, danke."
+      },
+      {
+        "id": "t026",
+        "speaker": "bot",
+        "text": "Gerne getan!",
+        "timestamp_ms": 83593.28353893943,
+        "state": "received",
+        "audio_file": "turn12_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t027",
+        "speaker": "caller",
+        "text": "Perfekt, danke.",
+        "timestamp_ms": 85186.86991499271,
+        "state": "sent",
+        "audio_file": "turn13_caller.wav",
+        "tts_input_text": "Perfekt, danke.",
+        "sut_transcription": "Perfekt. Danke."
+      },
+      {
+        "id": "t028",
+        "speaker": "bot",
+        "text": "Gerne getan!",
+        "timestamp_ms": 88771.29141695332,
+        "state": "received",
+        "audio_file": "turn13_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      }
+    ]
+  },
+  "warnings": []
+}

@@ -1,0 +1,162 @@
+{
+  "verified_reports": 12,
+  "unchanged_baseline_files": 77,
+  "runs": [
+    {
+      "run_id": "20261220T103542Z-338de5536f",
+      "task": "completed",
+      "initial_sut_date_preserved": true,
+      "initial_sut_target_time_preserved": true,
+      "audio_files": 4,
+      "model_statistics": {
+        "requests": 4,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      }
+    },
+    {
+      "run_id": "20261220T103622Z-2697b91ef2",
+      "task": "completed",
+      "initial_sut_date_preserved": true,
+      "initial_sut_target_time_preserved": true,
+      "audio_files": 4,
+      "model_statistics": {
+        "requests": 4,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      }
+    },
+    {
+      "run_id": "20261220T103700Z-3946aa11d8",
+      "task": "completed",
+      "initial_sut_date_preserved": true,
+      "initial_sut_target_time_preserved": true,
+      "audio_files": 6,
+      "model_statistics": {
+        "requests": 5,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      }
+    },
+    {
+      "run_id": "20261220T103748Z-c18d7319a7",
+      "task": "completed",
+      "initial_sut_date_preserved": true,
+      "initial_sut_target_time_preserved": true,
+      "audio_files": 4,
+      "model_statistics": {
+        "requests": 4,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      }
+    },
+    {
+      "run_id": "20261220T103824Z-b28b9a1bf7",
+      "task": "completed",
+      "initial_sut_date_preserved": true,
+      "initial_sut_target_time_preserved": true,
+      "audio_files": 4,
+      "model_statistics": {
+        "requests": 4,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      }
+    },
+    {
+      "run_id": "20261220T103857Z-4ed6f074c5",
+      "task": "partial",
+      "initial_sut_date_preserved": true,
+      "initial_sut_target_time_preserved": true,
+      "audio_files": 28,
+      "model_statistics": {
+        "requests": 15,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      }
+    },
+    {
+      "run_id": "20261220T130203Z-f4f935d08f",
+      "task": "completed",
+      "initial_sut_date_preserved": true,
+      "initial_sut_target_time_preserved": true,
+      "audio_files": 6,
+      "model_statistics": {
+        "requests": 5,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      }
+    },
+    {
+      "run_id": "20261220T130300Z-69dbf1ba49",
+      "task": "completed",
+      "initial_sut_date_preserved": true,
+      "initial_sut_target_time_preserved": true,
+      "audio_files": 4,
+      "model_statistics": {
+        "requests": 4,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      }
+    },
+    {
+      "run_id": "20261220T130342Z-60a1c9f9f0",
+      "task": "completed",
+      "initial_sut_date_preserved": true,
+      "initial_sut_target_time_preserved": true,
+      "audio_files": 4,
+      "model_statistics": {
+        "requests": 4,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      }
+    },
+    {
+      "run_id": "20261220T130415Z-812fc21218",
+      "task": "completed",
+      "initial_sut_date_preserved": true,
+      "initial_sut_target_time_preserved": true,
+      "audio_files": 4,
+      "model_statistics": {
+        "requests": 4,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      }
+    },
+    {
+      "run_id": "20261220T130451Z-f9752a2904",
+      "task": "completed",
+      "initial_sut_date_preserved": true,
+      "initial_sut_target_time_preserved": true,
+      "audio_files": 4,
+      "model_statistics": {
+        "requests": 4,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      }
+    },
+    {
+      "run_id": "20261220T130525Z-c2c1e123e8",
+      "task": "completed",
+      "initial_sut_date_preserved": true,
+      "initial_sut_target_time_preserved": true,
+      "audio_files": 2,
+      "model_statistics": {
+        "requests": 3,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      }
+    }
+  ]
+}

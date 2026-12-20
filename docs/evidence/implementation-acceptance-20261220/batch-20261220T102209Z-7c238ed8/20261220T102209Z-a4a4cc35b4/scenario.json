@@ -1,0 +1,30 @@
+{
+  "name": "de_clear_formal_reschedule",
+  "description": "Reschedule a specific fictional appointment in clear, formal German.",
+  "appointment": {
+    "doctor": "Dr. Schneider",
+    "original_date": "2027-01-15",
+    "original_time": "09:30:00",
+    "requested_date": "2027-01-15",
+    "requested_time": "15:00:00"
+  },
+  "caller": {
+    "persona": {
+      "name": "Alex",
+      "role": "Patient",
+      "style": "Clear, direct, and formally polite; speaks standard high German."
+    },
+    "goal": "I have an appointment with Dr. Schneider on 15 January 2027 at 09:30 and want to move it to 15 January 2027 at 15:00.",
+    "input_profile": {
+      "language_profile": "hochdeutsch",
+      "noise_profile": "none"
+    },
+    "behaviors": {
+      "max_turns": 12
+    }
+  },
+  "sut": {
+    "transport": "websocket",
+    "endpoint": "ws://sut:8765"
+  }
+}

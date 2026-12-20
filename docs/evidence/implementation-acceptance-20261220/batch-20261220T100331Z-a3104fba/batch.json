@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "interrupted",
+  "planned_runs": 6,
+  "runs": [],
+  "valid_judgments": 0,
+  "execution_failures": 0,
+  "first_attempt_failures": 0,
+  "schema_repairs": 0,
+  "contradictions": 0,
+  "effective_completed": 0
+}

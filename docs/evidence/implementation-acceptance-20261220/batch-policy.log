@@ -1,0 +1,296 @@
+ Container sayagain-implementation-policy-acceptance Creating 
+ Container sayagain-implementation-policy-acceptance Created 
+Batch directory: /output/batch-20261220T103542Z-e9011315
+Run 1/6: scenarios/de_clear_formal.yaml
+Run directory: /output/batch-20261220T103542Z-e9011315/20261220T103542Z-338de5536f
+2026-12-20 10:35:52,974 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:35:53,920 INFO Client said: Ich möchte mein Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr auf 15:00 Uhr verschieben.
+2026-12-20 10:36:00,378 INFO SUT said: Gut, lass uns das Termindatum und -zeiten überprüfen. Hast du einen anderen Terminvorschlag?
+2026-12-20 10:36:05,748 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:36:06,412 INFO Client said: Ich möchte den Termin am 15. Januar 2027 von 09:30 Uhr auf 15:00 Uhr verschieben.
+2026-12-20 10:36:11,451 INFO SUT said: Der neue Termin ist also am 15. Januar 2027 um 15 Uhr festgelegt.
+2026-12-20 10:36:15,180 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:36:22,820 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+Run 2/6: scenarios/de_train_broken_german.yaml
+Run directory: /output/batch-20261220T103542Z-e9011315/20261220T103622Z-2697b91ef2
+2026-12-20 10:36:29,460 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:36:30,313 INFO Client said: Ich möchte den Termin von 22. Februar 2027 um 10:00 Uhr bei Dr. Wagner verschieben in den Termin am 22. Februar 2027 um 13:30 Uhr.
+2026-12-20 10:36:36,494 INFO SUT said: Der Termin bei DR. Wagner am 22. Februar 2027 um 10 Uhr wurde erfolgreich in den Termin um 13:30 Uhr verschieben.
+2026-12-20 10:36:41,689 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:36:42,366 INFO Client said: Das ist korrekt, ich möchte den Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr.
+2026-12-20 10:36:48,608 INFO SUT said: Der Termin bei DR. Wagner am 22. Februar 2027 um 13:30 Uhr wurde bestätigt.
+2026-12-20 10:36:52,766 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:37:00,061 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+Run 3/6: scenarios/de_clear_formal.yaml
+Run directory: /output/batch-20261220T103542Z-e9011315/20261220T103700Z-3946aa11d8
+2026-12-20 10:37:04,822 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:37:05,518 INFO Client said: Ich möchte mein Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr auf 15:00 Uhr verschieben.
+2026-12-20 10:37:12,688 INFO SUT said: Entschuldigung, bitte wiederholen Sie Ihre Anfrage.
+2026-12-20 10:37:17,241 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:37:17,920 INFO Client said: Ich möchte mein Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr auf 15:00 Uhr verschieben.
+2026-12-20 10:37:24,523 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 wird von 9:30 Uhr auf 15 Uhr verschoben.
+2026-12-20 10:37:30,621 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:37:31,355 INFO Client said: Bitte bestätigen Sie den Termin bei Dr. Schneider am 15. Januar 2027 um 15:00 Uhr verbindlich.
+2026-12-20 10:37:37,648 INFO SUT said: Ihr Termin bei DR. Schneide am 15. Januar 2027 um 15 Uhr ist verbindlich vereinbart.
+2026-12-20 10:37:42,128 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:37:48,548 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+Run 4/6: scenarios/de_train_broken_german.yaml
+Run directory: /output/batch-20261220T103542Z-e9011315/20261220T103748Z-c18d7319a7
+2026-12-20 10:37:54,494 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:37:55,456 INFO Client said: Ich möchte den Termin von 22. Februar 2027 um 10:00 Uhr bei Dr. Wagner verschieben in den Termin am 22. Februar 2027 um 13:30 Uhr.
+2026-12-20 10:38:02,618 INFO SUT said: Der Termin bei DR. Wagner vom 22. Februar 2027 um 10 Uhr wurde erfolgreich in den Termin um 13 Uhr 30 verschieben.
+2026-12-20 10:38:07,408 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:38:08,107 INFO Client said: Das ist korrekt, ich möchte den Termin bei Dr. Wagner vom 22. Februar 2027 um 13:30 Uhr.
+2026-12-20 10:38:14,776 INFO SUT said: Der Termin bei DR. Wagner vom 22. Februar 2027 um 13 Uhr 30 ist bestätigt.
+2026-12-20 10:38:18,457 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:38:24,515 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+Run 5/6: scenarios/de_clear_formal.yaml
+Run directory: /output/batch-20261220T103542Z-e9011315/20261220T103824Z-b28b9a1bf7
+2026-12-20 10:38:29,456 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:38:30,151 INFO Client said: Ich möchte mein Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr auf 15:00 Uhr verschieben.
+2026-12-20 10:38:35,813 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 von 9:30 Uhr wird auf 15:00 Uhr verschoben.
+2026-12-20 10:38:41,385 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:38:42,209 INFO Client said: Bitte bestätigen Sie den Termin bei Dr. Schneider am 15. Januar 2027 um 15:00 Uhr verbindlich.
+2026-12-20 10:38:48,042 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 um 15:00 Uhr ist verbindlich bestätigt.
+2026-12-20 10:38:51,775 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:38:57,161 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+Run 6/6: scenarios/de_train_broken_german.yaml
+Run directory: /output/batch-20261220T103542Z-e9011315/20261220T103857Z-4ed6f074c5
+2026-12-20 10:39:04,593 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:39:05,486 INFO Client said: Ich möchte den Termin von 22. Februar 2027 um 10:00 Uhr bei Dr. Wagner verschieben in den Termin am 22. Februar 2027 um 13:30 Uhr.
+2026-12-20 10:39:13,062 INFO SUT said: Der Termin bei Dr. Wagner von 10 Uhr am 22. Februar 2027 wurde erfolgreich in 13 Uhr 30 umgestellt.
+2026-12-20 10:39:16,847 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:39:17,266 INFO Client said: Perfekt, danke.
+2026-12-20 10:39:22,297 INFO SUT said: Gerne geschehen.
+2026-12-20 10:39:24,852 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:39:25,293 INFO Client said: Vielen Dank.
+2026-12-20 10:39:29,666 INFO SUT said: Gerne getan.
+2026-12-20 10:39:31,412 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:39:31,830 INFO Client said: Gut, danke.
+2026-12-20 10:39:34,934 INFO SUT said: Gerne getan!
+2026-12-20 10:39:36,968 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:39:37,368 INFO Client said: Perfekt, danke.
+2026-12-20 10:39:41,653 INFO SUT said: Gerne geschehen.
+2026-12-20 10:39:43,168 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:39:43,562 INFO Client said: Vielen Dank.
+2026-12-20 10:39:46,624 INFO SUT said: Gerne getan.
+2026-12-20 10:39:47,925 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:39:48,351 INFO Client said: Gut, danke.
+2026-12-20 10:39:51,342 INFO SUT said: Gerne getan.
+2026-12-20 10:39:52,789 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:39:53,183 INFO Client said: Perfekt, danke.
+2026-12-20 10:39:56,292 INFO SUT said: Gerne geschehen.
+2026-12-20 10:39:57,763 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:39:58,158 INFO Client said: Vielen Dank.
+2026-12-20 10:40:01,077 INFO SUT said: Gerne getan!
+2026-12-20 10:40:02,668 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:40:03,057 INFO Client said: Gut, danke.
+2026-12-20 10:40:05,835 INFO SUT said: Gerne getan!
+2026-12-20 10:40:07,389 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:40:07,796 INFO Client said: Perfekt, danke.
+2026-12-20 10:40:11,060 INFO SUT said: Gerne geschehen.
+2026-12-20 10:40:12,362 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:40:12,747 INFO Client said: Vielen Dank.
+2026-12-20 10:40:15,971 INFO SUT said: Gerne getan!
+2026-12-20 10:40:17,485 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:40:17,882 INFO Client said: Gut, danke.
+2026-12-20 10:40:20,808 INFO SUT said: Gerne getan!
+2026-12-20 10:40:22,352 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-20 10:40:22,765 INFO Client said: Perfekt, danke.
+2026-12-20 10:40:25,996 INFO SUT said: Gerne getan!
+2026-12-20 10:40:34,400 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+{
+  "schema_version": 1,
+  "status": "completed",
+  "planned_runs": 6,
+  "runs": [
+    {
+      "run_id": "20261220T103542Z-338de5536f",
+      "scenario": "de_clear_formal_reschedule",
+      "directory": "20261220T103542Z-338de5536f",
+      "status": "completed",
+      "task": "completed",
+      "llm_task": "completed",
+      "slot_check": {
+        "status": "matched",
+        "turn_id": "t004",
+        "expected": {
+          "date": "2027-01-15",
+          "time": "15:00"
+        },
+        "actual": {
+          "date": "2027-01-15",
+          "time": "15:00"
+        },
+        "contradictions": []
+      },
+      "iterations": 2,
+      "total_duration_ms": 40018.62389303278,
+      "model_statistics": {
+        "requests": 4,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      },
+      "error": null
+    },
+    {
+      "run_id": "20261220T103622Z-2697b91ef2",
+      "scenario": "de_train_broken_german_reschedule",
+      "directory": "20261220T103622Z-2697b91ef2",
+      "status": "completed",
+      "task": "completed",
+      "llm_task": "completed",
+      "slot_check": {
+        "status": "matched",
+        "turn_id": "t004",
+        "expected": {
+          "date": "2027-02-22",
+          "time": "13:30"
+        },
+        "actual": {
+          "date": "2027-02-22",
+          "time": "13:30"
+        },
+        "contradictions": []
+      },
+      "iterations": 2,
+      "total_duration_ms": 37241.37880804483,
+      "model_statistics": {
+        "requests": 4,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      },
+      "error": null
+    },
+    {
+      "run_id": "20261220T103700Z-3946aa11d8",
+      "scenario": "de_clear_formal_reschedule",
+      "directory": "20261220T103700Z-3946aa11d8",
+      "status": "completed",
+      "task": "completed",
+      "llm_task": "completed",
+      "slot_check": {
+        "status": "matched",
+        "turn_id": "t006",
+        "expected": {
+          "date": "2027-01-15",
+          "time": "15:00"
+        },
+        "actual": {
+          "date": "2027-01-15",
+          "time": "15:00"
+        },
+        "contradictions": []
+      },
+      "iterations": 3,
+      "total_duration_ms": 48420.055481023155,
+      "model_statistics": {
+        "requests": 5,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      },
+      "error": null
+    },
+    {
+      "run_id": "20261220T103748Z-c18d7319a7",
+      "scenario": "de_train_broken_german_reschedule",
+      "directory": "20261220T103748Z-c18d7319a7",
+      "status": "completed",
+      "task": "completed",
+      "llm_task": "completed",
+      "slot_check": {
+        "status": "matched",
+        "turn_id": "t004",
+        "expected": {
+          "date": "2027-02-22",
+          "time": "13:30"
+        },
+        "actual": {
+          "date": "2027-02-22",
+          "time": "13:30"
+        },
+        "contradictions": []
+      },
+      "iterations": 2,
+      "total_duration_ms": 35965.352099970914,
+      "model_statistics": {
+        "requests": 4,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      },
+      "error": null
+    },
+    {
+      "run_id": "20261220T103824Z-b28b9a1bf7",
+      "scenario": "de_clear_formal_reschedule",
+      "directory": "20261220T103824Z-b28b9a1bf7",
+      "status": "completed",
+      "task": "completed",
+      "llm_task": "completed",
+      "slot_check": {
+        "status": "matched",
+        "turn_id": "t004",
+        "expected": {
+          "date": "2027-01-15",
+          "time": "15:00"
+        },
+        "actual": {
+          "date": "2027-01-15",
+          "time": "15:00"
+        },
+        "contradictions": []
+      },
+      "iterations": 2,
+      "total_duration_ms": 32645.722473040223,
+      "model_statistics": {
+        "requests": 4,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      },
+      "error": null
+    },
+    {
+      "run_id": "20261220T103857Z-4ed6f074c5",
+      "scenario": "de_train_broken_german_reschedule",
+      "directory": "20261220T103857Z-4ed6f074c5",
+      "status": "completed",
+      "task": "partial",
+      "llm_task": "completed",
+      "slot_check": {
+        "status": "unknown",
+        "turn_id": "t002",
+        "expected": {
+          "date": "2027-02-22",
+          "time": "13:30"
+        },
+        "actual": {
+          "date": "2027-02-22",
+          "time": null
+        },
+        "contradictions": [],
+        "reason": "Missing, unsupported or ambiguous date/time"
+      },
+      "iterations": 14,
+      "total_duration_ms": 97238.57425304595,
+      "model_statistics": {
+        "requests": 15,
+        "first_attempt_failures": 0,
+        "repairs": 0,
+        "unrepaired_requests": 0
+      },
+      "error": null
+    }
+  ],
+  "valid_judgments": 6,
+  "execution_failures": 0,
+  "first_attempt_failures": 0,
+  "schema_repairs": 0,
+  "contradictions": 0,
+  "effective_completed": 5
+}
+Batch evidence: /output/batch-20261220T103542Z-e9011315/batch.json

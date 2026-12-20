@@ -1,0 +1,142 @@
+ Image sayagain-implementation-sut Building 
+ Image sayagain-implementation-evaluator Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.37kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 827B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim@sha256:d53230baf257e695b3d3096b8bfe47bb24ebde171eb74b9d3c5164cf017849cf
+#3 DONE 0.0s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.13
+#4 DONE 0.6s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 228B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 5.11kB done
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:0.12.13@sha256:b485bd65cc2cf1c9a93b3554012c9c3778cf7b1b5fd3d3096ce9e1226c97e1e6
+#7 resolve ghcr.io/astral-sh/uv:0.12.13@sha256:b485bd65cc2cf1c9a93b3554012c9c3778cf7b1b5fd3d3096ce9e1226c97e1e6 0.0s done
+#7 DONE 0.0s
+
+#8 [stage-0 1/9] FROM docker.io/library/python:3.11-slim@sha256:d53230baf257e695b3d3096b8bfe47bb24ebde171eb74b9d3c5164cf017849cf
+#8 resolve docker.io/library/python:3.11-slim@sha256:d53230baf257e695b3d3096b8bfe47bb24ebde171eb74b9d3c5164cf017849cf 0.0s done
+#8 DONE 0.0s
+
+#9 [stage-0 2/9] COPY --from=ghcr.io/astral-sh/uv:0.12.13 /uv /usr/local/bin/uv
+#9 CACHED
+
+#10 [stage-0 4/9] RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg     && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [stage-0 5/9] COPY pyproject.toml uv.lock README.md LICENSE THIRD_PARTY_NOTICES.md ./
+#11 CACHED
+
+#12 [stage-0 3/9] WORKDIR /app
+#12 CACHED
+
+#13 [stage-0 6/9] COPY LICENSES/ LICENSES/
+#13 CACHED
+
+#14 [stage-0 7/9] COPY sayagain/ sayagain/
+#14 DONE 0.0s
+
+#15 [stage-0 8/9] RUN uv lock --check && uv sync --frozen --no-dev --no-editable --extra audio     && /app/.venv/bin/python -m piper_tts.download_voices --download-dir /app/voices de_DE-thorsten-medium
+#15 0.243 Using CPython 3.11.18 interpreter at: /usr/local/bin/python3
+#15 0.259 Resolved 49 packages in 6ms
+#15 0.273 Using CPython 3.11.18 interpreter at: /usr/local/bin/python3
+#15 0.273 Creating virtual environment at: .venv
+#15 0.315    Building sayagain @ file:///app
+#15 0.481 Downloading pydantic-core (2.0MiB)
+#15 0.482 Downloading ctranslate2 (2.1MiB)
+#15 0.482 Downloading numpy (15.2MiB)
+#15 0.483 Downloading tokenizers (3.4MiB)
+#15 0.484 Downloading pygments (1.2MiB)
+#15 0.484 Downloading onnxruntime (22.1MiB)
+#15 0.484 Downloading piper-tts (33.2MiB)
+#15 0.485 Downloading hf-xet (4.0MiB)
+#15 0.485 Downloading av (33.3MiB)
+#15 0.486 Downloading faster-whisper (1.1MiB)
+#15 0.957  Downloaded faster-whisper
+#15 0.961  Downloaded pygments
+#15 1.140  Downloaded ctranslate2
+#15 1.154  Downloaded pydantic-core
+#15 1.369  Downloaded tokenizers
+#15 1.421       Built sayagain @ file:///app
+#15 1.462  Downloaded hf-xet
+#15 2.767  Downloaded numpy
+#15 3.383  Downloaded onnxruntime
+#15 3.977  Downloaded av
+#15 3.977  Downloaded piper-tts
+#15 3.977 Prepared 41 packages in 3.69s
+#15 4.003 Installed 41 packages in 25ms
+#15 4.003  + annotated-doc==0.0.7
+#15 4.003  + annotated-types==0.8.0
+#15 4.003  + anyio==4.16.0
+#15 4.003  + av==18.1.1
+#15 4.003  + certifi==2026.11.20
+#15 4.003  + click==8.5.1
+#15 4.003  + ctranslate2==4.9.4
+#15 4.003  + faster-whisper==1.2.1
+#15 4.003  + filelock==4.7.0
+#15 4.003  + flatbuffers==26.12.11
+#15 4.003  + fsspec==2026.9.0
+#15 4.003  + h11==0.16.0
+#15 4.003  + hf-xet==1.8.2
+#15 4.003  + httpcore==1.0.9
+#15 4.003  + httpcore2==2.18.1
+#15 4.003  + httpx==0.29.0
+#15 4.003  + httpx2==2.18.1
+#15 4.003  + huggingface-hub==2.8.0
+#15 4.003  + idna==3.22
+#15 4.003  + markdown-it-py==4.3.0
+#15 4.003  + mdurl==0.1.2
+#15 4.003  + numpy==2.4.6
+#15 4.003  + onnxruntime==1.32.0
+#15 4.003  + packaging==26.4
+#15 4.004  + pathvalidate==3.3.1
+#15 4.004  + piper-tts==1.9.2
+#15 4.004  + protobuf==7.37.0
+#15 4.004  + pydantic==2.14.4
+#15 4.004  + pydantic-core==2.50.5
+#15 4.004  + pygments==2.21.0
+#15 4.004  + pyyaml==6.0.4
+#15 4.004  + rich==15.0.0
+#15 4.004  + sayagain==0.2.0 (from file:///app)
+#15 4.004  + shellingham==1.5.4
+#15 4.004  + tokenizers==0.23.3
+#15 4.004  + tqdm==4.70.2
+#15 4.004  + truststore==0.10.5
+#15 4.004  + typer==0.29.3
+#15 4.004  + typing-extensions==4.16.0
+#15 4.004  + typing-inspection==0.4.5
+#15 4.004  + websockets==17.4
+#15 6.879 INFO:__main__:Downloaded: de_DE-thorsten-medium
+#15 DONE 7.0s
+
+#16 [stage-0 9/9] COPY scenarios/ scenarios/
+#16 DONE 0.0s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 6.4s done
+#17 exporting manifest sha256:f0fbbf99886e2ccaf6e783f047349d09867d1fb6640b59a0c786b95b5a70280b
+#17 exporting manifest sha256:f0fbbf99886e2ccaf6e783f047349d09867d1fb6640b59a0c786b95b5a70280b done
+#17 exporting config sha256:5546459ba2062af8f02dca93678fd60ad30aea2c6c2fa94b21f59a9f43610ca5 done
+#17 exporting attestation manifest sha256:94ff22350752203fc955658dee1ce07aff3473dbcb0747e1b153af4a54ae220f done
+#17 exporting manifest list sha256:e32de8a278f0db3127ffa2a7995d9aea9c620fc35f2679d8fd259438e9bc4847 done
+#17 naming to docker.io/library/sayagain-implementation-evaluator:latest done
+#17 unpacking to docker.io/library/sayagain-implementation-evaluator:latest
+#17 unpacking to docker.io/library/sayagain-implementation-evaluator:latest 1.5s done
+#17 DONE 7.9s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ Image sayagain-implementation-evaluator Built 

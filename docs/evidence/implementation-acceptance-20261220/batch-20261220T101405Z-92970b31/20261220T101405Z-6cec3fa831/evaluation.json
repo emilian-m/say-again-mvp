@@ -1,0 +1,213 @@
+{
+  "schema_version": 2,
+  "run_id": "20261220T101405Z-6cec3fa831",
+  "run_directory": "/output/batch-20261220T101405Z-92970b31/20261220T101405Z-6cec3fa831",
+  "status": "completed",
+  "stage": "finished",
+  "termination_reason": "caller_done",
+  "error": null,
+  "started_at": "2026-12-20T10:14:05.586875+00:00",
+  "ended_at": "2026-12-20T10:15:38.747409+00:00",
+  "caller_prompt_version": "2.3.0",
+  "judge_prompt_version": "3.1.0",
+  "scenario_name": "de_clear_formal_reschedule",
+  "configuration": {
+    "scenario_path": "scenarios/de_clear_formal.yaml",
+    "ollama_endpoint": "http://ollama:11434",
+    "model": "qwen2.5:7b",
+    "caller_voice": "/app/voices/de_DE-thorsten-medium.onnx",
+    "sut": {
+      "ollama_model": "qwen2.5:7b",
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "whisper_model": "small",
+      "compute_type": "float32",
+      "language": "de",
+      "piper_voice": "de_DE-kerstin-medium.onnx",
+      "sample_rate": 16000,
+      "source_revision": "809f32ac6bf28a98f75efc96f752a6627ab08345"
+    },
+    "call_timeout_seconds": 900.0,
+    "judge_timeout_seconds": 300.0,
+    "python": "3.11.18",
+    "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.41",
+    "evaluator_revision": "e25056c0f81b222bae94efd3fc9060f4dfe6ddb5",
+    "packages": {
+      "piper-tts": "1.9.2",
+      "httpx": "0.29.0",
+      "websockets": "17.4",
+      "pydantic": "2.14.4"
+    },
+    "generation": {
+      "caller_tokens": 100,
+      "judge_tokens": 400,
+      "temperature": 0
+    },
+    "sut_endpoint": "ws://sut:8765"
+  },
+  "model_statistics": {
+    "requests": 8,
+    "first_attempt_failures": 0,
+    "repairs": 0,
+    "unrepaired_requests": 0
+  },
+  "metrics": {
+    "task_completion_status": "failed",
+    "llm_task_completion_status": "failed",
+    "task_completion_evidence": [
+      "Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben."
+    ],
+    "task_completion_turn_ids": [
+      "t012"
+    ],
+    "slot_check": {
+      "status": "matched",
+      "turn_id": "t012",
+      "expected": {
+        "date": "2027-01-15",
+        "time": "15:00"
+      },
+      "actual": {
+        "date": "2027-01-15",
+        "time": "15:00"
+      },
+      "contradictions": []
+    },
+    "iteration_count": 6,
+    "duration_ms": 81407.67403703649,
+    "judge_duration_ms": 11743.173922994174,
+    "total_duration_ms": 93162.67583507579,
+    "misunderstood_phrase_count": 5,
+    "misunderstood_responses": [
+      "Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.",
+      "Ihr Termin bei DR. Schneide am 15. Januar 2027 wird von 9.30 Uhr auf 15 Uhr verschoben.",
+      "Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.",
+      "Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.",
+      "Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben."
+    ]
+  },
+  "transcript": {
+    "turns": [
+      {
+        "id": "t001",
+        "speaker": "caller",
+        "text": "Ich möchte mein Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr auf 15:00 Uhr verschieben.",
+        "timestamp_ms": 5187.438336084597,
+        "state": "sent",
+        "audio_file": "turn00_caller.wav",
+        "tts_input_text": "Ich möchte mein Termin bei Dr. Schneider am fünfzehnten Januar zweitausendsiebenundzwanzig von neun Uhr dreißig auf fünfzehn Uhr verschieben.",
+        "sut_transcription": "Ich möchte mein Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben."
+      },
+      {
+        "id": "t002",
+        "speaker": "bot",
+        "text": "Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben.",
+        "timestamp_ms": 12924.083507037722,
+        "state": "received",
+        "audio_file": "turn00_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t003",
+        "speaker": "caller",
+        "text": "Das ist nicht korrekt, ich möchte den Termin um 15:00 Uhr verschieben, nicht um 15 Uhr.",
+        "timestamp_ms": 16974.63467507623,
+        "state": "sent",
+        "audio_file": "turn01_caller.wav",
+        "tts_input_text": "Das ist nicht korrekt, ich möchte den Termin um fünfzehn Uhr verschieben, nicht um fünfzehn Uhr.",
+        "sut_transcription": "Das ist nicht korrekt, ich möchte den Termin um 15 Uhr verschieben, nicht um 15 Uhr."
+      },
+      {
+        "id": "t004",
+        "speaker": "bot",
+        "text": "Ihr Termin bei DR. Schneide am 15. Januar 2027 wird von 9.30 Uhr auf 15 Uhr verschoben.",
+        "timestamp_ms": 23374.882970005274,
+        "state": "received",
+        "audio_file": "turn01_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t005",
+        "speaker": "caller",
+        "text": "Das Datum und die Uhrzeit sind falsch. Ich möchte den Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr auf 15:00 Uhr verschieben.",
+        "timestamp_ms": 28438.119430094957,
+        "state": "sent",
+        "audio_file": "turn02_caller.wav",
+        "tts_input_text": "Das Datum und die Uhrzeit sind falsch. Ich möchte den Termin bei Dr. Schneider am fünfzehnten Januar zweitausendsiebenundzwanzig von neun Uhr dreißig auf fünfzehn Uhr verschieben.",
+        "sut_transcription": "Das Datum und die Uhrzeit sind falsch. Ich möchte den Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben."
+      },
+      {
+        "id": "t006",
+        "speaker": "bot",
+        "text": "Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.",
+        "timestamp_ms": 36092.587226070464,
+        "state": "received",
+        "audio_file": "turn02_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t007",
+        "speaker": "caller",
+        "text": "Das ist immer noch nicht korrekt. Ich möchte den Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr auf 15:00 Uhr verschieben.",
+        "timestamp_ms": 40853.839770075865,
+        "state": "sent",
+        "audio_file": "turn03_caller.wav",
+        "tts_input_text": "Das ist immer noch nicht korrekt. Ich möchte den Termin bei Dr. Schneider am fünfzehnten Januar zweitausendsiebenundzwanzig von neun Uhr dreißig auf fünfzehn Uhr verschieben.",
+        "sut_transcription": "Das ist immer noch nicht korrekt. Ich möchte den Termin bei DR. Schneide am 15. Januar 2027 von 9 Uhr 30 auf 15 Uhr verschieben."
+      },
+      {
+        "id": "t008",
+        "speaker": "bot",
+        "text": "Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.",
+        "timestamp_ms": 48299.995731096715,
+        "state": "received",
+        "audio_file": "turn03_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t009",
+        "speaker": "caller",
+        "text": "Das Datum und die Uhrzeit sind immer noch falsch. Ich möchte den Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr auf 15:00 Uhr verschieben.",
+        "timestamp_ms": 52905.21744103171,
+        "state": "sent",
+        "audio_file": "turn04_caller.wav",
+        "tts_input_text": "Das Datum und die Uhrzeit sind immer noch falsch. Ich möchte den Termin bei Dr. Schneider am fünfzehnten Januar zweitausendsiebenundzwanzig von neun Uhr dreißig auf fünfzehn Uhr verschieben.",
+        "sut_transcription": "Das Datum und die Uhrzeit sind immer noch falsch. Ich möchte den Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben."
+      },
+      {
+        "id": "t010",
+        "speaker": "bot",
+        "text": "Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.",
+        "timestamp_ms": 63222.017238033004,
+        "state": "received",
+        "audio_file": "turn04_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t011",
+        "speaker": "caller",
+        "text": "Das ist immer noch nicht korrekt. Ich möchte den Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr auf 15:00 Uhr verschieben.",
+        "timestamp_ms": 70160.16015806235,
+        "state": "sent",
+        "audio_file": "turn05_caller.wav",
+        "tts_input_text": "Das ist immer noch nicht korrekt. Ich möchte den Termin bei Dr. Schneider am fünfzehnten Januar zweitausendsiebenundzwanzig von neun Uhr dreißig auf fünfzehn Uhr verschieben.",
+        "sut_transcription": "Das ist immer noch nicht korrekt. Ich möchte den Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr auf 15 Uhr verschieben."
+      },
+      {
+        "id": "t012",
+        "speaker": "bot",
+        "text": "Ihr Termin bei DR. Schneide am 15. Januar 2027 von 9.30 Uhr wird auf 15 Uhr verschoben.",
+        "timestamp_ms": 79761.58203708474,
+        "state": "received",
+        "audio_file": "turn05_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      }
+    ]
+  },
+  "warnings": []
+}

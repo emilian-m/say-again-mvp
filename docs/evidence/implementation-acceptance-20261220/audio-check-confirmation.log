@@ -1,0 +1,27 @@
+ Container sayagain-implementation-evaluator-run-62817af2c489 Creating 
+ Container sayagain-implementation-evaluator-run-62817af2c489 Created 
+2026-12-20 13:09:21,963 INFO Processing audio with duration 00:07.581
+2026-12-20 13:09:23,975 INFO Processing audio with duration 00:08.127
+2026-12-20 13:09:26,265 INFO Processing audio with duration 00:02.368
+2026-12-20 13:09:27,837 INFO Processing audio with duration 00:03.262
+2026-12-20 13:09:29,519 INFO Processing audio with duration 00:07.465
+2026-12-20 13:09:31,554 INFO Processing audio with duration 00:07.581
+2026-12-20 13:09:33,550 INFO Processing audio with duration 00:11.227
+2026-12-20 13:09:35,885 INFO Processing audio with duration 00:09.416
+2026-12-20 13:09:38,024 INFO Processing audio with duration 00:07.779
+2026-12-20 13:09:40,172 INFO Processing audio with duration 00:09.033
+2026-12-20 13:09:42,213 INFO Processing audio with duration 00:07.628
+2026-12-20 13:09:44,205 INFO Processing audio with duration 00:09.683
+2026-12-20 13:09:46,436 INFO Processing audio with duration 00:03.727
+2026-12-20 13:09:48,172 INFO Processing audio with duration 00:09.729
+2026-12-20 13:09:50,572 INFO Processing audio with duration 00:11.308
+2026-12-20 13:09:52,874 INFO Processing audio with duration 00:10.484
+2026-12-20 13:09:55,051 INFO Processing audio with duration 00:07.407
+2026-12-20 13:09:57,132 INFO Processing audio with duration 00:08.220
+2026-12-20 13:09:59,086 INFO Processing audio with duration 00:07.488
+2026-12-20 13:10:01,108 INFO Processing audio with duration 00:07.964
+2026-12-20 13:10:03,234 INFO Processing audio with duration 00:06.769
+2026-12-20 13:10:05,208 INFO Processing audio with duration 00:07.407
+2026-12-20 13:10:07,220 INFO Processing audio with duration 00:11.285
+2026-12-20 13:10:09,505 INFO Processing audio with duration 00:10.681
+Checked 24 WAVs; /output/batch-20261220T130203Z-3bd811ad/audio-checks.json (no human listening)

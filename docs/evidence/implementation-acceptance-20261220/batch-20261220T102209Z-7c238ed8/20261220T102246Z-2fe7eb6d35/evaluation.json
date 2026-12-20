@@ -1,0 +1,381 @@
+{
+  "schema_version": 2,
+  "run_id": "20261220T102246Z-2fe7eb6d35",
+  "run_directory": "/output/batch-20261220T102209Z-7c238ed8/20261220T102246Z-2fe7eb6d35",
+  "status": "completed",
+  "stage": "finished",
+  "termination_reason": "turn_limit",
+  "error": null,
+  "started_at": "2026-12-20T10:22:46.361815+00:00",
+  "ended_at": "2026-12-20T10:25:44.857230+00:00",
+  "caller_prompt_version": "2.4.0",
+  "judge_prompt_version": "3.1.0",
+  "scenario_name": "de_train_broken_german_reschedule",
+  "configuration": {
+    "scenario_path": "scenarios/de_train_broken_german.yaml",
+    "ollama_endpoint": "http://ollama:11434",
+    "model": "qwen2.5:7b",
+    "caller_voice": "/app/voices/de_DE-thorsten-medium.onnx",
+    "sut": {
+      "ollama_model": "qwen2.5:7b",
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "whisper_model": "small",
+      "compute_type": "float32",
+      "language": "de",
+      "piper_voice": "de_DE-kerstin-medium.onnx",
+      "sample_rate": 16000,
+      "source_revision": "809f32ac6bf28a98f75efc96f752a6627ab08345"
+    },
+    "call_timeout_seconds": 900.0,
+    "judge_timeout_seconds": 300.0,
+    "python": "3.11.18",
+    "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.41",
+    "evaluator_revision": "29374fecbe35fc2c21856225b51b9f895fb76f11",
+    "packages": {
+      "piper-tts": "1.9.2",
+      "httpx": "0.29.0",
+      "websockets": "17.4",
+      "pydantic": "2.14.4"
+    },
+    "generation": {
+      "caller_tokens": 100,
+      "judge_tokens": 400,
+      "temperature": 0
+    },
+    "sut_endpoint": "ws://sut:8765"
+  },
+  "model_statistics": {
+    "requests": 19,
+    "first_attempt_failures": 4,
+    "repairs": 4,
+    "unrepaired_requests": 0
+  },
+  "metrics": {
+    "task_completion_status": "partial",
+    "llm_task_completion_status": "completed",
+    "task_completion_evidence": [
+      "Der Termin bei DR Wagner vom 22. Februar 2027 um 13:30 Uhr wurde erfolgreich von 10:00 Uhr versetzt."
+    ],
+    "task_completion_turn_ids": [
+      "t002"
+    ],
+    "slot_check": {
+      "status": "unknown",
+      "turn_id": "t006",
+      "expected": {
+        "date": "2027-02-22",
+        "time": "13:30"
+      },
+      "actual": {
+        "date": "2027-02-22",
+        "time": "13:30"
+      },
+      "contradictions": [],
+      "reason": "Latest explicit bot facts are not cited"
+    },
+    "iteration_count": 14,
+    "duration_ms": 157277.18769595958,
+    "judge_duration_ms": 21208.343425998464,
+    "total_duration_ms": 178495.56274700444,
+    "misunderstood_phrase_count": 12,
+    "misunderstood_responses": [
+      "Ja, der Termin bei DR. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt.",
+      "Ja, der Termin ist korrekt.",
+      "Ja, der Termin ist korrekt.",
+      "Ja, der Termin ist korrekt.",
+      "Ja, der Termin ist korrekt.",
+      "Ja, der Termin ist korrekt.",
+      "Ja, der Termin ist korrekt.",
+      "Ja, der Termin ist korrekt.",
+      "Ja, der Termin ist korrekt.",
+      "Ja, der Termin ist korrekt.",
+      "Ja, der Termin ist korrekt.",
+      "Ja, der Termin ist korrekt."
+    ]
+  },
+  "transcript": {
+    "turns": [
+      {
+        "id": "t001",
+        "speaker": "caller",
+        "text": "Ich möchte den Termin von 10.00 Uhr am 22. Februar 2027 bei Dr. Wagner um 13.30 Uhr verschieben.",
+        "timestamp_ms": 4601.695460034534,
+        "state": "sent",
+        "audio_file": "turn00_caller.wav",
+        "tts_input_text": "Ich möchte den Termin von zehn Uhr am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig bei Dr. Wagner um dreizehn Uhr dreißig verschieben.",
+        "sut_transcription": "Ich möchte den Termin von 10 Uhr am 22. Februar 2027 bei DR Wagner um 13.30 Uhr verschieben."
+      },
+      {
+        "id": "t002",
+        "speaker": "bot",
+        "text": "Der Termin bei DR Wagner vom 22. Februar 2027 um 13:30 Uhr wurde erfolgreich von 10:00 Uhr versetzt.",
+        "timestamp_ms": 11315.624212962575,
+        "state": "received",
+        "audio_file": "turn00_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t003",
+        "speaker": "caller",
+        "text": "Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr wurde erfolgreich von 10:00 Uhr versetzt. Ist das korrekt?",
+        "timestamp_ms": 18636.959174997173,
+        "state": "sent",
+        "audio_file": "turn01_caller.wav",
+        "tts_input_text": "Der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig wurde erfolgreich von zehn Uhr versetzt. Ist das korrekt?",
+        "sut_transcription": "Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr wurde erfolgreich von 10 Uhr versetzt. Ist das korrekt?"
+      },
+      {
+        "id": "t004",
+        "speaker": "bot",
+        "text": "Ja, das ist korrekt.",
+        "timestamp_ms": 24219.78805202525,
+        "state": "received",
+        "audio_file": "turn01_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t005",
+        "speaker": "caller",
+        "text": "Ist der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr wirklich korrekt?",
+        "timestamp_ms": 29656.894471962005,
+        "state": "sent",
+        "audio_file": "turn02_caller.wav",
+        "tts_input_text": "Ist der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig wirklich korrekt?",
+        "sut_transcription": "Ist der Termin bei DR. Wagner am 22. Februar 2027 um 13.30 Uhr wirklich korrekt?"
+      },
+      {
+        "id": "t006",
+        "speaker": "bot",
+        "text": "Ja, der Termin bei DR. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt.",
+        "timestamp_ms": 36212.40601595491,
+        "state": "received",
+        "audio_file": "turn02_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t007",
+        "speaker": "caller",
+        "text": "Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt, stimmt es?",
+        "timestamp_ms": 45880.18722902052,
+        "state": "sent",
+        "audio_file": "turn03_caller.wav",
+        "tts_input_text": "Der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig ist korrekt, stimmt es?",
+        "sut_transcription": "Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr ist korrekt, stimmt es?"
+      },
+      {
+        "id": "t008",
+        "speaker": "bot",
+        "text": "Ja, der Termin ist korrekt.",
+        "timestamp_ms": 50665.12877296191,
+        "state": "received",
+        "audio_file": "turn03_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t009",
+        "speaker": "caller",
+        "text": "Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt, kann ich bestätigen?",
+        "timestamp_ms": 54680.92952494044,
+        "state": "sent",
+        "audio_file": "turn04_caller.wav",
+        "tts_input_text": "Der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig ist korrekt, kann ich bestätigen?",
+        "sut_transcription": "Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?"
+      },
+      {
+        "id": "t010",
+        "speaker": "bot",
+        "text": "Ja, der Termin ist korrekt.",
+        "timestamp_ms": 61457.5730280485,
+        "state": "received",
+        "audio_file": "turn04_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t011",
+        "speaker": "caller",
+        "text": "Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt, kann ich bestätigen?",
+        "timestamp_ms": 65607.1403210517,
+        "state": "sent",
+        "audio_file": "turn05_caller.wav",
+        "tts_input_text": "Der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig ist korrekt, kann ich bestätigen?",
+        "sut_transcription": "Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?"
+      },
+      {
+        "id": "t012",
+        "speaker": "bot",
+        "text": "Ja, der Termin ist korrekt.",
+        "timestamp_ms": 71731.07699002139,
+        "state": "received",
+        "audio_file": "turn05_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t013",
+        "speaker": "caller",
+        "text": "Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt, kann ich bestätigen?",
+        "timestamp_ms": 75838.72515894473,
+        "state": "sent",
+        "audio_file": "turn06_caller.wav",
+        "tts_input_text": "Der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig ist korrekt, kann ich bestätigen?",
+        "sut_transcription": "Der Termin bei DR. Wagner am 22. Februar 2027 und 13 Uhr 30 ist korrekt, kann ich bestätigen?"
+      },
+      {
+        "id": "t014",
+        "speaker": "bot",
+        "text": "Ja, der Termin ist korrekt.",
+        "timestamp_ms": 82142.89274497423,
+        "state": "received",
+        "audio_file": "turn06_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t015",
+        "speaker": "caller",
+        "text": "Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt, kann ich bestätigen?",
+        "timestamp_ms": 88260.52412297577,
+        "state": "sent",
+        "audio_file": "turn07_caller.wav",
+        "tts_input_text": "Der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig ist korrekt, kann ich bestätigen?",
+        "sut_transcription": "Der Termin bei DR. Wagner am 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?"
+      },
+      {
+        "id": "t016",
+        "speaker": "bot",
+        "text": "Ja, der Termin ist korrekt.",
+        "timestamp_ms": 94717.06658403855,
+        "state": "received",
+        "audio_file": "turn07_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t017",
+        "speaker": "caller",
+        "text": "Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt, kann ich bestätigen?",
+        "timestamp_ms": 99028.4158779541,
+        "state": "sent",
+        "audio_file": "turn08_caller.wav",
+        "tts_input_text": "Der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig ist korrekt, kann ich bestätigen?",
+        "sut_transcription": "Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?"
+      },
+      {
+        "id": "t018",
+        "speaker": "bot",
+        "text": "Ja, der Termin ist korrekt.",
+        "timestamp_ms": 105039.85233895946,
+        "state": "received",
+        "audio_file": "turn08_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t019",
+        "speaker": "caller",
+        "text": "Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt, kann ich bestätigen?",
+        "timestamp_ms": 109691.42900803126,
+        "state": "sent",
+        "audio_file": "turn09_caller.wav",
+        "tts_input_text": "Der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig ist korrekt, kann ich bestätigen?",
+        "sut_transcription": "Der Termin bei DR. Wagner am 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?"
+      },
+      {
+        "id": "t020",
+        "speaker": "bot",
+        "text": "Ja, der Termin ist korrekt.",
+        "timestamp_ms": 115607.9460940091,
+        "state": "received",
+        "audio_file": "turn09_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t021",
+        "speaker": "caller",
+        "text": "Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt, kann ich bestätigen?",
+        "timestamp_ms": 120329.40551300999,
+        "state": "sent",
+        "audio_file": "turn10_caller.wav",
+        "tts_input_text": "Der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig ist korrekt, kann ich bestätigen?",
+        "sut_transcription": "Der Termin bei DR. Wagner am 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?"
+      },
+      {
+        "id": "t022",
+        "speaker": "bot",
+        "text": "Ja, der Termin ist korrekt.",
+        "timestamp_ms": 126508.58126499224,
+        "state": "received",
+        "audio_file": "turn10_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t023",
+        "speaker": "caller",
+        "text": "Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt, kann ich bestätigen?",
+        "timestamp_ms": 130800.97718397155,
+        "state": "sent",
+        "audio_file": "turn11_caller.wav",
+        "tts_input_text": "Der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig ist korrekt, kann ich bestätigen?",
+        "sut_transcription": "Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?"
+      },
+      {
+        "id": "t024",
+        "speaker": "bot",
+        "text": "Ja, der Termin ist korrekt.",
+        "timestamp_ms": 136682.7938540373,
+        "state": "received",
+        "audio_file": "turn11_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t025",
+        "speaker": "caller",
+        "text": "Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt, kann ich bestätigen?",
+        "timestamp_ms": 141394.68793896958,
+        "state": "sent",
+        "audio_file": "turn12_caller.wav",
+        "tts_input_text": "Der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig ist korrekt, kann ich bestätigen?",
+        "sut_transcription": "Der Termin bei DR. Wagner an 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?"
+      },
+      {
+        "id": "t026",
+        "speaker": "bot",
+        "text": "Ja, der Termin ist korrekt.",
+        "timestamp_ms": 147149.22119199764,
+        "state": "received",
+        "audio_file": "turn12_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      },
+      {
+        "id": "t027",
+        "speaker": "caller",
+        "text": "Der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt, kann ich bestätigen?",
+        "timestamp_ms": 151893.9334859606,
+        "state": "sent",
+        "audio_file": "turn13_caller.wav",
+        "tts_input_text": "Der Termin bei Dr. Wagner am zweiundzwanzigsten Februar zweitausendsiebenundzwanzig um dreizehn Uhr dreißig ist korrekt, kann ich bestätigen?",
+        "sut_transcription": "Der Termin bei DR. Wagner am 22. Februar 2027 um 13.30 Uhr ist korrekt, kann ich bestätigen?"
+      },
+      {
+        "id": "t028",
+        "speaker": "bot",
+        "text": "Ja, der Termin ist korrekt.",
+        "timestamp_ms": 157227.6237369515,
+        "state": "received",
+        "audio_file": "turn13_sut.wav",
+        "tts_input_text": null,
+        "sut_transcription": null
+      }
+    ]
+  },
+  "warnings": []
+}

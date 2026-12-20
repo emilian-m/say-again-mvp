@@ -1,0 +1,32 @@
+[
+  {
+    "case": "formal-equivalent-clock",
+    "utterance": null,
+    "done": true,
+    "expected_done": true
+  },
+  {
+    "case": "formal-result",
+    "utterance": "Die neue Zeit stimmt, aber ich möchte den Termin um 15:00 Uhr vereinbaren.",
+    "done": false,
+    "expected_done": true
+  },
+  {
+    "case": "rescheduling-um",
+    "utterance": null,
+    "done": true,
+    "expected_done": true
+  },
+  {
+    "case": "pending",
+    "utterance": "Das ist nicht korrekt, ich möchte den Termin um 13:30 Uhr verschieben.",
+    "done": false,
+    "expected_done": false
+  },
+  {
+    "case": "wrong-year",
+    "utterance": "Meinen Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr verschieben.",
+    "done": false,
+    "expected_done": false
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "human_listening": false,
+  "independent_model_family": false,
+  "recordings": 80,
+  "all_non_silent": true,
+  "minimum_rms": 0.08814332087769168,
+  "minimum_duration_seconds": 0.893968253968254,
+  "first_audio_expected_date_and_time_present": 12,
+  "confirmation_audio_expected_date_and_time_present": 10,
+  "caution": "Fact presence in ASR is diagnostic; it does not prove a unique destination, correct identity, audible intelligibility, or true appointment execution."
+}

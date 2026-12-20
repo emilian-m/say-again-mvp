@@ -98,9 +98,31 @@ Install Python 3.11+, FFmpeg with libopus, uv, the Piper voices and reachable Ol
 ```bash
 uv lock --check
 uv sync --locked --extra test
-uv run --locked --extra test pytest
+uv run --locked --extra test python -m pytest
 ```
 
 Run the same test commands in the SUT repository. Real model tests are explicit prepare/run/batch operations; routine unit tests use fakes and never download weights. The tests include real local WebSocket handlers, process termination, baseline wrong/corrected transcript fixtures and caller fact validation.
 
 The historical baseline ran on an M4 Pro with 48 GiB and about 7.75 GiB allocated to Docker. Treat it as a tested starting point, not capacity proof. Inspect resource use before adding larger models or parallelism.
+
+## Mac native editable-import troubleshooting
+
+During validation on this Mac, Python skipped editable-install `.pth` files carrying the macOS `hidden` flag. This produced `ModuleNotFoundError` in console entry points even though dependencies were installed. `python -m pytest` from the repository root passed the locked suite; Docker runs were unaffected. Inspect with `ls -lO .venv/lib/python3.11/site-packages/*.pth`. Clearing those flags allowed console tests to pass, but a subsequent `uv` sync could recreate hidden files in this environment.
+
+For a native fallback, run from the repository root:
+
+```bash
+uv run --locked python -m sayagain.cli --help
+# In the SUT repository:
+uv run --locked python -m sayagain_ws_sut.server --help
+```
+
+If fixing the local environment, synchronize the required extras first, then clear the flag on the generated files and use `uv run --no-sync` for that invocation:
+
+```bash
+uv sync --locked --extra test
+chflags nohidden .venv/lib/python3.11/site-packages/*.pth
+uv run --no-sync pytest
+```
+
+This is a diagnosed local filesystem/import issue, not a reason to change dependency versions or weaken application checks. Failed collection and sandbox socket-denial logs remain in the acceptance evidence alongside successful locked test runs.

@@ -1,0 +1,5 @@
+ Container sayagain-implementation-evaluator-run-424a9958f825 Creating 
+ Container sayagain-implementation-evaluator-run-424a9958f825 Created 
+2026-12-20 09:57:19,300 INFO HTTP Request: POST http://ollama:11434/api/generate "HTTP/1.1 200 OK"
+Preparation evidence: /output/preparation-22656050ba.json
+Prepared: caller speech, Opus codec, Ollama and SUT speech/model paths

@@ -1,0 +1,26 @@
+{
+  "judge": {
+    "task_completion_status": "completed",
+    "task_completion_turn_ids": [
+      "t006"
+    ],
+    "misunderstood_turn_ids": [
+      "t002",
+      "t004"
+    ]
+  },
+  "slot_check": {
+    "status": "matched",
+    "turn_id": "t006",
+    "expected": {
+      "date": "2027-02-22",
+      "time": "13:30"
+    },
+    "actual": {
+      "date": "2027-02-22",
+      "time": "13:30"
+    },
+    "contradictions": []
+  },
+  "note": "Scripted component test, not one of the six natural calls"
+}
