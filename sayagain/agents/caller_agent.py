@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Protocol
 from pydantic import BaseModel, ConfigDict, model_validator
 from sayagain.models import CallTranscript, Scenario
-from sayagain.appointments import caller_fidelity
+from sayagain.appointments import caller_fidelity, slot_check
 from sayagain.ollama_client import StructuredClient
 from sayagain.prompts import CALLER_PROMPT_VERSION, CALLER_SYSTEM_PROMPT
 
@@ -44,6 +44,9 @@ class OllamaCallerAgent:
     async def next_utterance(self, scenario: Scenario, transcript: CallTranscript) -> str | None:
         data = {
             "caller": scenario.caller.model_dump(mode="json"),
+            "confirmation_check": slot_check(
+                scenario, transcript, [t.id for t in transcript.turns if t.speaker == "bot"]
+            ),
             "appointment": scenario.appointment.model_dump(mode="json")
             if scenario.appointment
             else None,

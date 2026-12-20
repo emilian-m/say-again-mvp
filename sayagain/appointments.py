@@ -142,7 +142,7 @@ def slot_check(scenario: Scenario, transcript: CallTranscript, evidence_ids: lis
     if re.search(r"\bwurde\s+(?:erfolgreich\s+)?verschieben\b", latest.text, re.I):
         affirmative = True
     negative = re.search(
-        r"\b(nicht|kein\w*|leider|prüfe|prüfen|storniert|abgesagt|wenn|falls|würde|könnte|geplant)\b",
+        r"\b(nicht|kein\w*|leider|prüfe|prüfen|storniert|abgesagt|wenn|falls|würde|könnte|kann|können|wird|geplant)\b",
         latest.text,
         re.I,
     )
@@ -178,6 +178,13 @@ def caller_fidelity(value, scenario: Scenario, transcript: CallTranscript):
     named = re.findall(r"\b(?:Dr\.?|Doktor)\s+([\wäöüß-]+)", value.utterance, re.I)
     if any(name.casefold() != surname.casefold() for name in named):
         raise ValueError(f"Preserve the appointment doctor's name: {a.doctor}")
+    check = slot_check(scenario, transcript, [t.id for t in transcript.turns if t.speaker == "bot"])
+    if check["status"] == "matched" and re.search(
+        r"\b(?:datum|uhrzeit|jahr)\b.*\bfalsch\b", value.utterance, re.I
+    ):
+        raise ValueError(
+            f"Do not invent a date/time correction: the bot already confirmed {check['actual']}"
+        )
     parsed = facts(value.utterance)
     if parsed.uncertain:
         raise ValueError("Use explicit unambiguous German dates and times")

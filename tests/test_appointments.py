@@ -230,3 +230,23 @@ def test_hypothetical_confirmation_is_unknown():
         "Falls der Termin am 22. Februar 2027 um 13:30 Uhr bestätigt ist, melden wir uns."
     )
     assert slot_check(scenario(), t, ["t001"])["status"] == "unknown"
+
+
+def test_possible_change_is_not_an_affirmative_confirmation():
+    t = transcript("Ihr Termin am 22. Februar 2027 um 13:30 Uhr kann verschoben werden.")
+    assert slot_check(scenario(), t, ["t001"])["status"] == "unknown"
+
+
+def test_caller_cannot_claim_verified_clock_or_year_is_wrong():
+    t = transcript("Ihr Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist bestätigt.")
+    with pytest.raises(ValueError, match="Do not invent"):
+        caller_fidelity(
+            CallerTurnResponse(utterance="Das Datum und die Uhrzeit sind falsch.", done=False),
+            scenario(),
+            t,
+        )
+
+
+def test_future_rescheduling_promise_is_not_completed_action():
+    t = transcript("Ihr Termin am 22. Februar 2027 wird um 13:30 Uhr verschoben.")
+    assert slot_check(scenario(), t, ["t001"])["status"] == "unknown"
