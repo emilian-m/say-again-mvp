@@ -80,19 +80,29 @@ def facts(text: str) -> Facts:
 
 def confirmation_facts(text: str) -> Facts:
     result = facts(text)
-    # Within one explicit rescheduling confirmation, "auf" identifies the destination.
+    # Explicit destination follows "auf" or an action's "um" phrase.
     suffix = re.split(r"\bauf\b", text, flags=re.I)
     if len(suffix) == 1:
         suffix = re.split(
             r"\b(?:wurde|wird|ist)\s+(?:(?:erfolgreich|jetzt|nun)\s+)?um\s+", text, flags=re.I
         )
     if len(suffix) > 1:
-        target = facts(suffix[-1])
+        target = facts(re.split(r"\bvon\b", suffix[-1], maxsplit=1, flags=re.I)[0])
         if target.dates:
             result.dates = target.dates
         if target.times:
             result.times = target.times
         result.uncertain = result.uncertain or target.uncertain
+    else:
+        # "Termin ... um 13:30 wurde erfolgreich von 10:00 versetzt": the
+        # old time follows the action's explicit "von", not the destination.
+        prefix = re.split(r"\bwurde\s+(?:erfolgreich\s+)?von\s+", text, flags=re.I)
+        if len(prefix) > 1:
+            target = facts(prefix[0])
+            if target.dates:
+                result.dates = target.dates
+            if target.times:
+                result.times = target.times
     return result
 
 
@@ -134,10 +144,12 @@ def slot_check(scenario: Scenario, transcript: CallTranscript, evidence_ids: lis
         result["status"] = "contradicted"
         return result
     affirmative = re.search(
-        r"\b(bestätigt|eingetragen|verschoben|umgestellt|vereinbart|festgelegt|umgesetzt|gebucht|verlegt)\b",
+        r"\b(bestätigt|eingetragen|verschoben|umgestellt|vereinbart|festgelegt|umgesetzt|gebucht|verlegt|versetzt|umgelegt)\b",
         latest.text,
         re.I,
     )
+    if re.search(r"\bist\s+(?:nun\s+)?korrekt\b", latest.text, re.I):
+        affirmative = True
     # Tolerate this observed broken-German past-tense form only with its auxiliary.
     if re.search(r"\bwurde\s+(?:erfolgreich\s+)?verschieben\b", latest.text, re.I):
         affirmative = True

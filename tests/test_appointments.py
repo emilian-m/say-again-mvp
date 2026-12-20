@@ -259,3 +259,29 @@ def test_pending_done_repair_requests_confirmation_not_invented_correction():
             scenario(),
             transcript("Alles klar. Ich prüfe die Verfügbarkeit."),
         )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Der Termin bei DR Wagner vom 22. Februar 2027 um 13:30 Uhr wurde erfolgreich von 10:00 Uhr versetzt.",
+        "Ja, der Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist korrekt.",
+        "Der Termin am 22. Februar 2027 wurde um 13:30 Uhr von 10:00 Uhr versetzt.",
+    ],
+)
+def test_observed_destination_before_original_and_explicit_correctness(text):
+    assert slot_check(scenario(), transcript(text), ["t001"])["status"] == "matched"
+
+
+def test_caller_asserting_correctness_is_not_bot_evidence():
+    t = CallTranscript(
+        turns=[
+            TurnEvent(
+                speaker="caller",
+                text="Der Termin am 22. Februar 2027 um 13:30 Uhr ist korrekt.",
+                timestamp_ms=0,
+            ),
+            TurnEvent(speaker="bot", text="Ja.", timestamp_ms=1),
+        ]
+    )
+    assert slot_check(scenario(), t, ["t002"])["status"] == "unknown"
