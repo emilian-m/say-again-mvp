@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Callable, TypeVar
 import httpx
 from pydantic import BaseModel
-from sayagain.artifacts import atomic_json
+from sayagain.artifacts import atomic_json, redact_urls
 from sayagain.runtime import remaining
 
 T = TypeVar("T", bound=BaseModel)
@@ -80,7 +80,7 @@ class StructuredClient:
                 record["finish_reason"] = result.get("done_reason")
                 save()
             except BaseException as error:
-                record["transport_error"] = str(error) or type(error).__name__
+                record["transport_error"] = redact_urls(str(error)) or type(error).__name__
                 save()
                 raise
             content = result.get("message", {}).get("content", "")

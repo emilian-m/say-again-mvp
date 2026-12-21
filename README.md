@@ -12,6 +12,14 @@ The project began with a failed attempt to make a doctor's appointment. It bench
 
 ## Start here
 
+Clone both repositories into the same parent directory, then enter the evaluator checkout.
+
+```bash
+git clone https://github.com/emilian-m/say-again-mvp.git
+git clone https://github.com/emilian-m/say-again-sut-mvp.git
+cd say-again-mvp
+```
+
 Follow the [local runbook](docs/local-runbook.md) for build, real-model preparation, one evaluation, a six-case serial batch, audio inspection and shutdown. It documents the explicit CLI commands and schema-2 output migration.
 
 ```bash

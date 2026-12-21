@@ -177,3 +177,45 @@ def test_caller_continues_actual_roles_without_protocol_metadata(monkeypatch):
         )
         is None
     )
+
+
+def test_endpoint_credentials_stay_out_of_run_files(monkeypatch, tmp_path):
+    import logging
+
+    ollama = "https://alice:privatepass@[::1]:11434/base?key=privatekey#privatefrag"
+    sut = "wss://bob:otherpass@example.invalid/ws?token=privatetoken#otherfrag"
+    seen = []
+
+    async def failed_call(scenario, caller, *args):
+        seen.append((caller.client.endpoint, scenario.sut.endpoint))
+        logging.warning("Connection to %s failed", ollama)
+        raise RuntimeError(f"Failed connecting to {sut}")
+
+    monkeypatch.setattr("sayagain.runner.run_call", failed_call)
+    with pytest.raises(RunFailure) as failure:
+        asyncio.run(run_scenario("scenarios/de_clear_formal.yaml", ollama, sut, output_dir=tmp_path))
+    assert seen == [(ollama, sut)]
+    root = Path(failure.value.report.run_directory)
+    config = json.loads((root / "evaluation.json").read_text())["configuration"]
+    assert config["ollama_endpoint"] == "https://[::1]:11434/base"
+    assert config["sut_endpoint"] == "wss://example.invalid/ws"
+    snapshot = json.loads((root / "scenario.json").read_text())
+    assert snapshot["sut"]["endpoint"] == config["sut_endpoint"]
+    secrets = (
+        "alice", "privatepass", "privatekey", "privatefrag",
+        "bob", "otherpass", "privatetoken", "otherfrag",
+    )
+    for path in root.rglob("*"):
+        if path.is_file():
+            content = path.read_text()
+            for value in secrets:
+                assert value not in content
+
+
+def test_malformed_endpoint_is_redacted_before_scenario_load(tmp_path):
+    with pytest.raises(RunFailure) as failure:
+        asyncio.run(
+            run_scenario("missing.yaml", "https://user:secret@[invalid", output_dir=tmp_path)
+        )
+    report = Path(failure.value.report.run_directory) / "evaluation.json"
+    assert "secret" not in report.read_text()

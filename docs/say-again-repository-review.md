@@ -4,7 +4,7 @@ Reviewed: 20 December 2026.
 
 ## Overall assessment
 
-**The repositories implement most of a local, turn-based voice evaluation prototype. They do not yet implement the complete Twilio-based system Emil described, and Foundry support is absent.** The current evaluation is useful for experimenting with conversational behavior, but it does not yet establish that a real telephone assistant can hear, speak, and actually complete an appointment operation reliably.
+**The repositories implement most of a local, turn-based voice evaluation prototype. They do not yet implement the complete Twilio-based system in the original proposal, and Foundry support is absent.** The current evaluation is useful for experimenting with conversational behavior, but it does not yet establish that a real telephone assistant can hear, speak, and actually complete an appointment operation reliably.
 
 The implementation is more than scaffolding: caller generation, TTS, an audio WebSocket loop, a separate SUT audio pipeline, a final LLM judge, basic KPIs, and disk artifacts are connected in code. All **33 existing tests passed** in this review. However, the tests mock the model and speech operations; a complete call using real model weights, real audio conversion, and both deployed services was **not verified**.
 
@@ -12,12 +12,12 @@ Inspected revisions:
 
 | Repository | Role | Commit |
 | --- | --- | --- |
-| `/Users/stefanrossmeier/repos/emil/say-again-mvp` | Evaluation CLI, scenarios, caller, judge, orchestration, Compose | `bf50a937fd295c623137af78baf5190a11cd984c` |
-| `/Users/stefanrossmeier/repos/emil/say-again-sut-mvp` | Local voice assistant used as the system under test | `81b9ecef8ed480a90b57aa5e0e37e0a68a1ed3ed` |
+| `$HOME/repos/say-again-mvp` | Evaluation CLI, scenarios, caller, judge, orchestration, Compose | `bf50a937fd295c623137af78baf5190a11cd984c` |
+| `$HOME/repos/say-again-sut-mvp` | Local voice assistant used as the system under test | `81b9ecef8ed480a90b57aa5e0e37e0a68a1ed3ed` |
 
 Both working trees were clean before and after the review. No implementation files were changed.
 
-## Comparison with Emil's description
+## Comparison with the original project description
 
 | Requested capability | Current state | Assessment |
 | --- | --- | --- |
@@ -127,7 +127,7 @@ Evidence: [SUT prompt](https://github.com/emilian-m/say-again-sut-mvp/blob/81b9e
 
 ### 4. There is no active numeric score or configurable evaluation rubric
 
-**Priority: required if Emil expects a score alongside KPIs.**
+**Priority: required if the evaluation must provide a score alongside KPIs.**
 
 The active judge returns:
 

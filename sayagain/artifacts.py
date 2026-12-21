@@ -3,12 +3,36 @@
 import json
 import logging
 import platform
+import re
 import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 from sayagain.models import EvalReport
 from sayagain.prompts import CALLER_PROMPT_VERSION, JUDGE_PROMPT_VERSION
+
+
+def sanitize_endpoint(endpoint: str) -> str:
+    """Keep the service location for diagnostics, never URL credentials."""
+    try:
+        url = urlsplit(endpoint)
+        if url.scheme in {"http", "https", "ws", "wss"} and url.hostname:
+            authority = url.netloc.rsplit("@", 1)[-1]
+            return url._replace(netloc=authority, query="", fragment="").geturl()
+    except ValueError:
+        pass
+    return "[redacted endpoint]"
+
+
+def redact_urls(text: str) -> str:
+    # Transport exceptions and HTTP request logs can repeat credential-bearing URLs.
+    return re.sub(r"(?i)\b(?:https?|wss?)://\S+", "[redacted URL]", text)
+
+
+class RunLogFormatter(logging.Formatter):
+    def format(self, record):
+        return redact_urls(super().format(record))
 
 
 def utc():
@@ -28,6 +52,10 @@ class RunArtifacts:
         self.directory = Path(root).resolve() / run_id
         self.directory.mkdir(parents=True, exist_ok=False)
         (self.directory / "models").mkdir()
+        configuration = configuration.copy()
+        for key in ("ollama_endpoint", "sut_endpoint"):
+            if key in configuration:
+                configuration[key] = sanitize_endpoint(configuration[key])
         self.report = EvalReport(
             run_id=run_id,
             run_directory=str(self.directory),
@@ -41,7 +69,7 @@ class RunArtifacts:
             },
         )
         self.handler = logging.FileHandler(self.directory / "run.log", encoding="utf-8")
-        self.handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+        self.handler.setFormatter(RunLogFormatter("%(asctime)s %(levelname)s %(message)s"))
         logging.getLogger().addHandler(self.handler)
         self.checkpoint()
         print(f"Run directory: {self.directory}", flush=True)
@@ -74,6 +102,6 @@ class RunArtifacts:
 
     def finish(self, status: str, error: str | None = None):
         self.report.status = status
-        self.report.error = error
+        self.report.error = redact_urls(error) if error else error
         self.report.ended_at = utc()
         self.checkpoint()

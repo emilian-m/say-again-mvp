@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import httpx
 from websockets.asyncio.client import connect
-from sayagain.artifacts import atomic_json
+from sayagain.artifacts import atomic_json, redact_urls
 from sayagain.audio_codec import wav_to_opus, opus_to_wav
 from sayagain.models import CallerScript, EvalReport
 from sayagain.runner import run_scenario, RunFailure
@@ -63,7 +63,7 @@ async def prepare(scenario_path, endpoint, model, voice, sut_endpoint, output_di
         report.update(status="ready", stage="finished")
         return report
     except BaseException as error:
-        report.update(status="error", error=str(error) or type(error).__name__)
+        report.update(status="error", error=redact_urls(str(error)) or type(error).__name__)
         raise
     finally:
         report["ended_at"] = datetime.now(timezone.utc).isoformat()

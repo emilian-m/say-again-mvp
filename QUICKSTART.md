@@ -1,5 +1,13 @@
 # Quick start
 
+Clone both repositories into the same parent directory, then enter the evaluator checkout.
+
+```bash
+git clone https://github.com/emilian-m/say-again-mvp.git
+git clone https://github.com/emilian-m/say-again-sut-mvp.git
+cd say-again-mvp
+```
+
 See the [local runbook](docs/local-runbook.md). The current CLI uses explicit `run`, `prepare`, `batch` and `audio-check` commands; schema-2 output is isolated per attempt.
 
 The direct WebSocket request remains:

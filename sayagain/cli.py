@@ -5,10 +5,13 @@ import json
 import logging
 from pathlib import Path
 import typer
+from sayagain.artifacts import RunLogFormatter, redact_urls
 from sayagain.runner import run_scenario
 from sayagain.tooling import prepare as prepare_stack, batch as batch_runs, audio_check
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+console_handler = logging.StreamHandler()
+console_handler.setFormatter(RunLogFormatter("%(asctime)s %(levelname)s %(message)s"))
+logging.basicConfig(level=logging.INFO, handlers=[console_handler])
 app = typer.Typer(help=__doc__)
 
 
@@ -16,7 +19,7 @@ def execute(coroutine):
     try:
         return asyncio.run(coroutine)
     except Exception as error:
-        typer.echo(f"Error: {error}", err=True)
+        typer.echo(f"Error: {redact_urls(str(error))}", err=True)
         raise typer.Exit(1)
 
 

@@ -170,16 +170,16 @@ The [implementation plan](say-again-implementation-plan.md) remains the starting
 
 Each numbered run directory contains its invocation, evaluator/SUT logs, independently collected execution result, observed turns reconstructed from logs, WAVs, and an application `evaluation.json` where one was produced. The batch root includes scenario snapshots, model/runtime identities, exact dependencies, images, measurements, and SHA-256 checksums. Historical collection scripts are preserved under `tooling`; they use this session's paths and are evidence of the procedure, not a general launcher.
 
-The archived evidence is a copy of the original results under `/Users/stefanrossmeier/repos/emil/results/20261220-101402-full-cycle`. Paths recorded inside historical invocations refer to that original location.
+The archived evidence is a copy of the original results under `$HOME/repos/results/20261220-101402-full-cycle`. Paths recorded inside historical invocations refer to that original location.
 
 To run another individual case with the retained images/caches:
 
 ```bash
-cd /Users/stefanrossmeier/repos/emil/say-again-mvp
+cd "$HOME/repos/say-again-mvp"
 
 docker compose up -d --wait --wait-timeout 120 sut
 
-OUTPUT_DIR="/Users/stefanrossmeier/repos/emil/results/$(date +%Y%m%d-%H%M%S)-manual" \
+OUTPUT_DIR="$HOME/repos/results/$(date +%Y%m%d-%H%M%S)-manual" \
 CALL_TIMEOUT_SECONDS=900 JUDGE_TIMEOUT_SECONDS=300 \
   docker compose --profile evaluator run --rm --no-deps evaluator \
   scenarios/de_clear_formal.yaml \

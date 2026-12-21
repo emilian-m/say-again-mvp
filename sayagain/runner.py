@@ -9,7 +9,7 @@ import os
 from importlib.metadata import version
 from pathlib import Path
 from sayagain.agents import OllamaCallerAgent, OllamaJudgeAgent
-from sayagain.artifacts import RunArtifacts, atomic_json
+from sayagain.artifacts import RunArtifacts, atomic_json, sanitize_endpoint
 from sayagain.appointments import slot_check
 from sayagain.audio_codec import opus_to_wav, wav_to_opus
 from sayagain.models import CallResult, CallTranscript, CallerScript, TurnEvent
@@ -211,8 +211,10 @@ async def run_scenario(
         if sut_endpoint:
             scenario.sut.endpoint = sut_endpoint
         report.scenario_name = scenario.name
-        report.configuration["sut_endpoint"] = scenario.sut.endpoint
-        atomic_json(artifacts.directory / "scenario.json", scenario.model_dump(mode="json"))
+        snapshot = scenario.model_dump(mode="json")
+        snapshot["sut"]["endpoint"] = sanitize_endpoint(scenario.sut.endpoint)
+        report.configuration["sut_endpoint"] = snapshot["sut"]["endpoint"]
+        atomic_json(artifacts.directory / "scenario.json", snapshot)
         report.warnings = screen_scenario(scenario)
         caller = OllamaCallerAgent(ollama_endpoint, model, artifacts.directory / "models")
         judge = OllamaJudgeAgent(ollama_endpoint, model, artifacts.directory / "models")
