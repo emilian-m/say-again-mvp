@@ -137,8 +137,6 @@ The active judge returns:
 
 The remaining KPIs are calculated locally. There is no overall numeric score, per-dimension score, weighting, pass threshold, or scenario-specific assertion schema.
 
-An older `judge-v1.0.0.txt` mentions 0–100 dimension scores, but the application loads **judge v2.0.0** and the current response/report models do not expose those scores. The old prompt is not a working scoring feature.
-
 Evidence: [active prompt versions](https://github.com/emilian-m/say-again-mvp/blob/bf50a937fd295c623137af78baf5190a11cd984c/sayagain/prompts.py#L5), [judge output model](https://github.com/emilian-m/say-again-mvp/blob/bf50a937fd295c623137af78baf5190a11cd984c/sayagain/agents/judge_agent.py#L18), [report metrics](https://github.com/emilian-m/say-again-mvp/blob/bf50a937fd295c623137af78baf5190a11cd984c/sayagain/models.py#L98).
 
 ### 5. Conversation termination can stop before the task is complete
@@ -240,7 +238,7 @@ Caller output is prompted to be German; Whisper is explicitly set to German and 
 
 The protocol exchanges complete utterance files sequentially. There is no continuous streaming, real-time playback pacing, voice activity detection, barge-in, overlapping speech, or interruption handling. Sending audio over a WebSocket alone does not test telephone turn-taking.
 
-Evidence: [caller synthesis ignores scenario](https://github.com/emilian-m/say-again-mvp/blob/bf50a937fd295c623137af78baf5190a11cd984c/sayagain/speech.py#L30), [German transcription](https://github.com/emilian-m/say-again-sut-mvp/blob/81b9ecef8ed480a90b57aa5e0e37e0a68a1ed3ed/sayagain_ws_sut/audio_pipeline.py#L120), [caller prompt](https://github.com/emilian-m/say-again-mvp/blob/bf50a937fd295c623137af78baf5190a11cd984c/sayagain/prompts/caller-v1.0.0.txt#L1).
+Evidence: [caller synthesis ignores scenario](https://github.com/emilian-m/say-again-mvp/blob/bf50a937fd295c623137af78baf5190a11cd984c/sayagain/speech.py#L30), [German transcription](https://github.com/emilian-m/say-again-sut-mvp/blob/81b9ecef8ed480a90b57aa5e0e37e0a68a1ed3ed/sayagain_ws_sut/audio_pipeline.py#L120).
 
 ### 12. Scenario coverage and experiment management are small
 

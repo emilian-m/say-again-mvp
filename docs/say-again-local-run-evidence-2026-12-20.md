@@ -37,7 +37,6 @@ The `completed` label above is the judge's task assessment. The report's top-lev
 | Caller TTS | Piper 1.9.2, `de_DE-thorsten-medium` |
 | SUT STT | faster-whisper 1.2.1, Whisper `base`, CPU; runtime fell back to float32 |
 | SUT TTS | Piper 1.9.2, `de_DE-kerstin-medium` |
-| Caller / judge prompt versions | 1.0.0 / 2.0.0 |
 | Audio transport | Existing base64 Ogg Opus WebSocket protocol |
 | Call / judge timeout | 900 / 300 seconds |
 | Independent outer watchdog | 1,500 seconds per attempt; never triggered |
