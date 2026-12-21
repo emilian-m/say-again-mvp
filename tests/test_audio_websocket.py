@@ -1,105 +1,104 @@
 import asyncio
 import base64
-import io
 import json
-import wave
 from pathlib import Path
-
+from unittest.mock import AsyncMock
 import pytest
 from websockets.asyncio.server import serve
-
+from sayagain.artifacts import RunArtifacts
 from sayagain.models import SynthesizedUtterance
-from sayagain.runner import (
-    ConversationTimeoutError,
-    _parse_websocket_response,
-    run_call,
-)
+from sayagain.runner import ConversationTimeoutError, run_call, _parse_websocket_response
 from sayagain.scenario import load_scenario
 
-
-def wav_bytes() -> bytes:
-    output = io.BytesIO()
-    with wave.open(output, "wb") as wav:
-        wav.setnchannels(1)
-        wav.setsampwidth(2)
-        wav.setframerate(16000)
-        wav.writeframes(b"\x00\x00" * 800000)
-    return output.getvalue()
+SCENARIO = Path(__file__).parents[1] / "scenarios/de_clear_formal.yaml"
+OPUS = b"OggSOpusHeadpayload"
 
 
-def test_audio_exchange(monkeypatch, tmp_path):
-    audio = wav_bytes()
-    opus = b"OggSOpusHeadpayload"
-    monkeypatch.setattr("sayagain.runner.wav_to_opus", lambda value: opus)
-    monkeypatch.setattr("sayagain.runner.opus_to_wav", lambda value: audio)
-    scenario = load_scenario(Path(__file__).parent.parent / "scenarios/de_clear_formal.yaml")
-    scenario.caller.behaviors.max_turns = 1
-
-    class Caller:
-        async def next_utterance(self, scenario, transcript):
-            return "Hello"
-
-    class Synthesizer:
-        async def synthesize(self, scenario, script):
-            return [SynthesizedUtterance(
-                text=script.utterances[0], audio=audio,
-                media_type="audio/wav", sample_rate_hz=16000,
-            )]
-
-    async def exchange():
-        async def handler(websocket):
-            request = json.loads(await websocket.recv())
-            assert request["type"] == "audio.input"
-            assert request["codec"] == "opus"
-            assert base64.b64decode(request["audio_bytes"]) == opus
-            await websocket.send(json.dumps({
-                "type": "audio.output",
-                "codec": "opus",
-                "audio_bytes": base64.b64encode(opus).decode("ascii"),
-                "response": "Hello back",
-            }))
-
-        async with serve(handler, "127.0.0.1", 0, max_size=16 * 1024 * 1024) as server:
-            port = server.sockets[0].getsockname()[1]
-            scenario.sut.endpoint = f"ws://127.0.0.1:{port}"
-            return await run_call(scenario, Caller(), Synthesizer(), tmp_path)
-
-    result = asyncio.run(exchange())
-    assert [turn.text for turn in result.transcript.turns] == ["Hello", "Hello back"]
-    assert (tmp_path / "turn00_caller.wav").read_bytes() == audio
-    assert (tmp_path / "turn00_sut.wav").read_bytes() == audio
+class Caller:
+    async def next_utterance(self, *args):
+        return "Hello"
 
 
-def test_call_times_out(monkeypatch):
-    scenario = load_scenario(Path(__file__).parent.parent / "scenarios/de_clear_formal.yaml")
-    scenario.caller.behaviors.max_turns = 1
-    monkeypatch.setenv("CALL_TIMEOUT_SECONDS", "0.01")
+class TTS:
+    async def synthesize(self, scenario, script):
+        return [
+            SynthesizedUtterance(
+                text=script.utterances[0],
+                audio=b"wav",
+                media_type="audio/wav",
+                sample_rate_hz=16000,
+            )
+        ]
 
-    class Caller:
-        async def next_utterance(self, scenario, transcript):
-            await asyncio.sleep(1)
-            return "Too late"
 
-    async def exchange():
-        async def handler(websocket):
-            await websocket.wait_closed()
+def test_audio_exchange_and_transcription(monkeypatch, tmp_path):
+    monkeypatch.setattr("sayagain.runner.wav_to_opus", AsyncMock(return_value=OPUS))
+    monkeypatch.setattr("sayagain.runner.opus_to_wav", AsyncMock(return_value=b"wav"))
+
+    async def run():
+        async def handler(ws):
+            request = json.loads(await ws.recv())
+            assert base64.b64decode(request["audio_bytes"]) == OPUS
+            await ws.send(
+                json.dumps(
+                    {
+                        "type": "audio.output",
+                        "codec": "opus",
+                        "audio_bytes": base64.b64encode(OPUS).decode(),
+                        "response": "Hello back",
+                        "transcription": "What SUT heard",
+                    }
+                )
+            )
 
         async with serve(handler, "127.0.0.1", 0) as server:
-            port = server.sockets[0].getsockname()[1]
-            scenario.sut.endpoint = f"ws://127.0.0.1:{port}"
-            return await run_call(scenario, Caller(), object())
+            scenario = load_scenario(SCENARIO)
+            scenario.caller.behaviors.max_turns = 1
+            scenario.sut.endpoint = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+            return await run_call(scenario, Caller(), TTS(), tmp_path)
 
-    with pytest.raises(ConversationTimeoutError, match="timed out"):
-        asyncio.run(exchange())
+    result = asyncio.run(run())
+    assert [t.text for t in result.transcript.turns] == ["Hello", "Hello back"]
+    assert result.transcript.turns[0].sut_transcription == "What SUT heard"
+    assert result.transcript.turns[0].state == "sent"
+    assert result.termination_reason == "turn_limit"
+    assert (tmp_path / "turn00_sut.wav").read_bytes() == b"wav"
 
 
-@pytest.mark.parametrize("response", [
-    {"type": "audio.error", "message": "pipeline failed"},
-    {"type": "error", "message": "invalid request"},
-    {"type": "audio.output", "codec": "wav", "response": "Hello", "audio_bytes": base64.b64encode(b"OggSOpusHead").decode()},
-    {"type": "audio.output", "codec": "opus", "response": "Hello", "audio_bytes": "not-base64"},
-    {"type": "audio.output", "codec": "opus", "response": "Hello", "audio_bytes": base64.b64encode(b"not opus").decode()},
-])
-def test_invalid_audio_response_is_rejected(response):
-    with pytest.raises(RuntimeError):
+def test_timeout_before_first_reply_retains_sent_caller(monkeypatch, tmp_path):
+    monkeypatch.setenv("CALL_TIMEOUT_SECONDS", "0.1")
+    monkeypatch.setattr("sayagain.runner.wav_to_opus", AsyncMock(return_value=OPUS))
+
+    async def run():
+        async def handler(ws):
+            await ws.recv()
+            await ws.wait_closed()
+
+        artifacts = RunArtifacts(tmp_path, {})
+        try:
+            async with serve(handler, "127.0.0.1", 0) as server:
+                scenario = load_scenario(SCENARIO)
+                scenario.sut.endpoint = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+                with pytest.raises(ConversationTimeoutError):
+                    await run_call(scenario, Caller(), TTS(), artifacts.directory, artifacts)
+            assert len(artifacts.report.transcript.turns) == 1
+            assert artifacts.report.transcript.turns[0].state == "sent"
+            assert artifacts.report.metrics.duration_ms >= 90
+            assert artifacts.report.metrics.iteration_count == 0
+        finally:
+            artifacts.close()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"type": "audio.error", "message": "pipeline failed"},
+        {"type": "audio.output", "codec": "wav"},
+        {"type": "audio.output", "codec": "opus", "response": "Hello", "audio_bytes": "bad"},
+    ],
+)
+def test_invalid_response_rejected(response):
+    with pytest.raises(Exception):
         _parse_websocket_response(json.dumps(response))

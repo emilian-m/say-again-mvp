@@ -1,236 +1,244 @@
 import asyncio
 import json
-import wave
-import io
 from pathlib import Path
-
 import pytest
-
-from sayagain.agents import OllamaCallerAgent, OllamaJudgeAgent
-from sayagain.models import CallResult, CallTranscript, CallerScript, TurnEvent
-from sayagain.speech import PiperSpeechSynthesizer
-from sayagain.runner import ConversationTimeoutError, run_scenario
-from sayagain.scenario import load_scenario
+from sayagain.agents.caller_agent import CallerTurnResponse
+from sayagain.ollama_client import StructuredClient
+from sayagain.runner import RunFailure, run_scenario
+from sayagain.models import TurnEvent
 
 
-SCENARIO = Path(__file__).parent.parent / "scenarios/de_clear_formal.yaml"
-PROMPTS = Path(__file__).parent.parent / "sayagain/prompts"
+@pytest.mark.parametrize(
+    "content",
+    [
+        {},
+        {"utterance": None, "done": False},
+        {"utterance": " ", "done": False},
+        {"utterance": "Danke", "done": True},
+        {"utterance": None, "done": "true"},
+    ],
+)
+def test_invalid_caller_states_are_not_done(content):
+    with pytest.raises(ValueError):
+        CallerTurnResponse.model_validate(content)
 
 
-def test_ollama_caller_sends_structured_request(monkeypatch):
-    requests = []
+def test_explicit_caller_states():
+    assert CallerTurnResponse(utterance=None, done=True).done
+    assert CallerTurnResponse(utterance="Hallo", done=False).utterance == "Hallo"
 
-    def chat(endpoint, model, system, messages, schema, max_tokens):
-        requests.append((endpoint, model, system, messages, schema, max_tokens))
-        return '{"utterance":"Guten Tag","done":false}'
 
-    monkeypatch.setattr("sayagain.agents.caller_agent.chat", chat)
-    caller = OllamaCallerAgent("http://localhost:11434/", "test-model")
-    phrase = asyncio.run(caller.next_utterance(load_scenario(SCENARIO), CallTranscript()))
-    endpoint, model, system, messages, schema, max_tokens = requests[0]
-    assert endpoint == "http://localhost:11434/"
-    assert model == "test-model"
-    assert max_tokens == 100
-    assert "utterance" in schema.model_json_schema()["properties"]
-    assert system == (
-        " ".join(
-            PROMPTS.joinpath("caller-v1.0.0.txt")
-            .read_text(encoding="utf-8")
-            .split()
+class FakeHTTP:
+    def __init__(self, replies):
+        self.replies = iter(replies)
+        self.requests = []
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        pass
+
+    async def post(self, url, json):
+        self.requests.append(json)
+        content = next(self.replies)
+        import httpx
+
+        return httpx.Response(
+            200,
+            json={"message": {"content": content}, "done_reason": "stop"},
+            request=httpx.Request("POST", url),
         )
-    )
-    assert "<scenario_data>" in messages[0]["content"]
-    assert "do not add thank-you messages" in system
-    assert phrase == "Guten Tag"
 
 
-def test_ollama_caller_ignores_utterance_when_done(monkeypatch):
-    def chat(*args, **kwargs):
-        return '{"utterance":"Vielen Dank","done":true}'
-
-    monkeypatch.setattr("sayagain.agents.caller_agent.chat", chat)
-    caller = OllamaCallerAgent("http://localhost:11434/", "test-model")
-    phrase = asyncio.run(caller.next_utterance(load_scenario(SCENARIO), CallTranscript()))
-    assert phrase is None
-
-
-def test_piper_returns_wav(monkeypatch):
-    class Voice:
-        def synthesize_wav(self, text, wav):
-            wav.setnchannels(1)
-            wav.setsampwidth(2)
-            wav.setframerate(22050)
-            wav.writeframes(b"\x00\x00")
-
-    monkeypatch.setattr("sayagain.speech.PiperVoice.load", lambda path: Voice())
-    synthesizer = PiperSpeechSynthesizer("voice.onnx")
-    result = asyncio.run(synthesizer.synthesize(
-        load_scenario(SCENARIO), CallerScript(utterances=["Hallo"])
-    ))
-    with wave.open(io.BytesIO(result[0].audio), "rb") as wav:
-        assert wav.getnframes() == 1
-        assert wav.getframerate() == result[0].sample_rate_hz == 22050
-    assert result[0].text == "Hallo"
-    assert result[0].media_type == "audio/wav"
+def test_raw_output_saved_before_validation_and_one_repair(monkeypatch, tmp_path):
+    fake = FakeHTTP(['{"utterance":null,"done":false}', '{"utterance":"Hallo","done":false}'])
+    monkeypatch.setattr("sayagain.ollama_client.httpx.AsyncClient", lambda **kw: fake)
+    client = StructuredClient("http://local", "model", "caller", "2.0.0", tmp_path)
+    result = asyncio.run(client.generate("prompt", [], CallerTurnResponse, 100))
+    assert result.utterance == "Hallo"
+    records = [json.loads(p.read_text()) for p in sorted(tmp_path.glob("*.json"))]
+    assert len(records) == 2
+    assert records[0]["validation_error"] and records[0]["raw_response"]
+    assert records[0]["repair_instruction"]
+    assert records[1]["validated"]
+    assert records[0]["request"]["options"]["num_predict"] == 100
 
 
-def test_scenario_returns_mvp_report(monkeypatch, tmp_path):
-    transcript = CallTranscript(turns=[
-        TurnEvent(speaker="caller", text="Hallo", timestamp_ms=0),
-        TurnEvent(speaker="bot", text="Guten Tag", timestamp_ms=1),
-    ])
-    def chat(endpoint, model, system, messages, schema, max_tokens):
-        assert endpoint == "http://ollama:11434"
-        assert model == "test-model"
-        assert "<evaluation_data>" in messages[0]["content"]
-        assert max_tokens == 400
-        return json.dumps({
-            "task_completion_status": "completed",
-            "task_completion_evidence": ["caller: Hallo"],
-            "misunderstood_responses": ["Guten Tag"],
-        })
-
-    async def call(scenario, caller, synthesizer, output_dir):
-        assert isinstance(caller, OllamaCallerAgent)
-        assert isinstance(synthesizer, PiperSpeechSynthesizer)
-        assert scenario.sut.endpoint == "ws://sut:8765"
-        assert output_dir == tmp_path
-        return CallResult(transcript=transcript)
-
-    monkeypatch.setattr("sayagain.agents.judge_agent.chat", chat)
-    monkeypatch.setattr("sayagain.runner.run_call", call)
-    report = asyncio.run(run_scenario(
-        str(SCENARIO),
-        "http://ollama:11434",
-        "ws://sut:8765",
-        "test-model",
-        "voice.onnx",
-        tmp_path,
-    ))
-    assert report.metrics.task_completion_status == "completed"
-    assert report.metrics.iteration_count == 1
-    assert report.metrics.duration_ms == 1
-    assert report.metrics.misunderstood_phrase_count == 1
-    assert report.transcript == transcript
-    output = json.loads((tmp_path / "evaluation.json").read_text())
-    assert output["schema_version"] == 1
-    assert output["status"] == "completed"
-    assert output["caller_prompt_version"] == "1.0.0"
-    assert output["judge_prompt_version"] == "2.0.0"
-    assert output["metrics"]["task_completion_status"] == "completed"
-    assert output["metrics"]["iteration_count"] == 1
-    assert output["transcript"]["turns"][0]["text"] == "Hallo"
+def test_second_invalid_response_is_final(monkeypatch, tmp_path):
+    fake = FakeHTTP(["{}", "{}"])
+    monkeypatch.setattr("sayagain.ollama_client.httpx.AsyncClient", lambda **kw: fake)
+    with pytest.raises(ValueError, match="after one repair"):
+        asyncio.run(
+            StructuredClient("http://local", "model", "caller", "2", tmp_path).generate(
+                "prompt", [], CallerTurnResponse, 100
+            )
+        )
+    assert len(fake.requests) == 2
 
 
-def test_scenario_writes_partial_report_on_timeout(monkeypatch, tmp_path):
-    transcript = CallTranscript(
+def test_invalid_scenario_still_has_report(tmp_path):
+    invalid = tmp_path / "bad.yaml"
+    invalid.write_text("- not a mapping")
+    with pytest.raises(RunFailure) as error:
+        asyncio.run(run_scenario(str(invalid), "http://unused", output_dir=tmp_path / "runs"))
+    report = error.value.report
+    assert report.status == "execution_error" and report.stage == "startup"
+    assert report.metrics.task_completion_status is None
+    assert (Path(report.run_directory) / "evaluation.json").is_file()
+
+
+def test_caller_failure_retains_completed_turns_and_audio(monkeypatch, tmp_path):
+    async def failed_call(scenario, caller, synthesizer, output_dir, artifacts):
+        for n in range(2):
+            for speaker in ("caller", "bot"):
+                filename = f"turn{n:02d}_{'sut' if speaker == 'bot' else speaker}.wav"
+                (output_dir / filename).write_bytes(b"existing audio")
+                artifacts.report.transcript.turns.append(
+                    TurnEvent(
+                        id=f"t{len(artifacts.report.transcript.turns) + 1:03d}",
+                        speaker=speaker,
+                        text="Already exchanged",
+                        timestamp_ms=n,
+                        audio_file=filename,
+                    )
+                )
+        artifacts.report.stage = "caller"
+        raise ValueError("caller output invalid after one repair")
+
+    monkeypatch.setattr("sayagain.runner.run_call", failed_call)
+    for _ in range(2):
+        with pytest.raises(RunFailure) as error:
+            asyncio.run(
+                run_scenario(
+                    str(Path(__file__).parents[1] / "scenarios/de_clear_formal.yaml"),
+                    "http://unused",
+                    output_dir=tmp_path,
+                )
+            )
+        report = error.value.report
+        assert report.metrics.iteration_count == 2
+        assert len(report.transcript.turns) == 4
+        assert report.metrics.task_completion_status is None
+        assert len(list(Path(report.run_directory).glob("*.wav"))) == 4
+    assert len(list(tmp_path.glob("*/evaluation.json"))) == 2
+
+
+def test_caller_generation_schema_excludes_null_continuation(monkeypatch):
+    from sayagain.agents.caller_agent import OllamaCallerAgent
+    from sayagain.models import CallTranscript
+    from sayagain.scenario import load_scenario
+
+    caller = OllamaCallerAgent("http://unused", "model")
+
+    async def generate(*args, **kwargs):
+        variants = kwargs["schema_override"]["anyOf"]
+        assert variants[1]["properties"]["done"] == {"const": False}
+        assert variants[1]["properties"]["utterance"]["type"] == "string"
+        assert variants[0]["properties"]["done"] == {"const": True}
+        assert variants[0]["properties"]["utterance"]["type"] == "null"
+        return CallerTurnResponse(utterance="Hello", done=False)
+
+    monkeypatch.setattr(caller.client, "generate", generate)
+    scenario = load_scenario(Path(__file__).parents[1] / "scenarios/de_clear_formal.yaml")
+    scenario.appointment = None
+    assert asyncio.run(caller.next_utterance(scenario, CallTranscript())) == "Hello"
+
+
+def test_caller_continues_actual_roles_without_protocol_metadata(monkeypatch):
+    from sayagain.agents.caller_agent import OllamaCallerAgent
+    from sayagain.models import CallTranscript, TurnEvent
+    from sayagain.scenario import load_scenario
+
+    agent = OllamaCallerAgent("http://unused", "model")
+
+    async def generate(system, messages, *args, **kwargs):
+        assert [m["role"] for m in messages] == ["user", "assistant", "user"]
+        assert json.loads(messages[1]["content"])["utterance"] == "Request"
+        assert json.loads(messages[2]["content"]) == {
+            "bot_turn_id": "t002",
+            "bot_response": "Confirmed",
+        }
+        assert "sut_transcription" not in str(messages)
+        return CallerTurnResponse(utterance=None, done=True)
+
+    monkeypatch.setattr(agent.client, "generate", generate)
+    t = CallTranscript(
         turns=[
-            TurnEvent(speaker="caller", text="Hallo", timestamp_ms=0),
-            TurnEvent(speaker="bot", text="Wie bitte?", timestamp_ms=5000),
+            TurnEvent(speaker="caller", text="Request", timestamp_ms=0),
+            TurnEvent(speaker="bot", text="Confirmed", timestamp_ms=1),
         ]
     )
-
-    async def call(*args):
-        raise ConversationTimeoutError(300, transcript)
-
-    monkeypatch.setattr("sayagain.runner.run_call", call)
-
-    with pytest.raises(ConversationTimeoutError, match="300.0"):
+    assert (
         asyncio.run(
-            run_scenario(
-                str(SCENARIO),
-                "http://ollama:11434",
-                "ws://sut:8765",
-                "test-model",
-                "voice.onnx",
-                tmp_path,
+            agent.next_utterance(
+                load_scenario(Path(__file__).parents[1] / "scenarios/de_clear_formal.yaml"), t
             )
         )
-
-    output = json.loads((tmp_path / "evaluation.json").read_text())
-    assert output["schema_version"] == 1
-    assert output["status"] == "timeout"
-    assert output["caller_prompt_version"] == "1.0.0"
-    assert output["judge_prompt_version"] == "2.0.0"
-    assert output["metrics"]["task_completion_status"] == "partial"
-    assert output["metrics"]["iteration_count"] == 1
-    assert output["metrics"]["duration_ms"] == 5000
-    assert output["metrics"]["misunderstood_phrase_count"] is None
-    assert output["transcript"]["turns"][0]["text"] == "Hallo"
-    assert "300.0 seconds" in output["error"]
-
-
-def test_scenario_writes_partial_report_on_judge_error(monkeypatch, tmp_path):
-    transcript = CallTranscript(
-        turns=[TurnEvent(speaker="caller", text="Hallo", timestamp_ms=0)]
+        is None
     )
 
-    async def call(*args):
-        return CallResult(transcript=transcript)
 
-    class Judge:
-        async def evaluate(self, scenario, transcript):
-            raise ValueError("invalid JSON")
+def test_endpoint_credentials_stay_out_of_run_files(monkeypatch, tmp_path):
+    import logging
 
-    monkeypatch.setattr("sayagain.runner.run_call", call)
-    monkeypatch.setattr("sayagain.runner.OllamaJudgeAgent", lambda *args: Judge())
+    ollama = "https://alice:privatepass@[::1]:11434/base?key=privatekey#privatefrag"
+    sut = "wss://bob:otherpass@example.invalid/ws?token=privatetoken#otherfrag"
+    seen = []
 
-    with pytest.raises(ValueError, match="invalid JSON"):
-        asyncio.run(
-            run_scenario(
-                str(SCENARIO),
-                "http://ollama:11434",
-                "ws://sut:8765",
-                "test-model",
-                "voice.onnx",
-                tmp_path,
-            )
-        )
+    async def failed_call(scenario, caller, *args):
+        seen.append((caller.client.endpoint, scenario.sut.endpoint))
+        logging.warning("Connection to %s failed", ollama)
+        raise RuntimeError(f"Failed connecting to {sut}")
 
-    output = json.loads((tmp_path / "evaluation.json").read_text())
-    assert output["status"] == "evaluation_error"
-    assert output["caller_prompt_version"] == "1.0.0"
-    assert output["judge_prompt_version"] == "2.0.0"
-    assert output["transcript"]["turns"][0]["text"] == "Hallo"
-    assert "invalid JSON" in output["error"]
-
-
-def test_judge_rejects_invented_evidence(monkeypatch):
-    transcript = CallTranscript(turns=[TurnEvent(speaker="bot", text="Hallo", timestamp_ms=0)])
-
-    def chat(endpoint, model, system, messages, schema, max_tokens):
-        assert system == " ".join(
-            PROMPTS.joinpath("judge-v2.0.0.txt")
-            .read_text(encoding="utf-8")
-            .split()
-        )
-        return json.dumps({
-            "task_completion_status": "completed",
-            "task_completion_evidence": ["not in transcript"],
-            "misunderstood_responses": [],
-        })
-
-    monkeypatch.setattr("sayagain.agents.judge_agent.chat", chat)
-    with pytest.raises(ValueError, match="must quote the transcript"):
-        asyncio.run(OllamaJudgeAgent("http://localhost", "test").evaluate(
-            load_scenario(SCENARIO), transcript
-        ))
-
-
-def test_judge_rejects_non_sut_misunderstanding(monkeypatch):
-    transcript = CallTranscript(
-        turns=[TurnEvent(speaker="bot", text="Bitte bestätigen Sie.", timestamp_ms=0)]
+    monkeypatch.setattr("sayagain.runner.run_call", failed_call)
+    with pytest.raises(RunFailure) as failure:
+        asyncio.run(run_scenario("scenarios/de_clear_formal.yaml", ollama, sut, output_dir=tmp_path))
+    assert seen == [(ollama, sut)]
+    root = Path(failure.value.report.run_directory)
+    config = json.loads((root / "evaluation.json").read_text())["configuration"]
+    assert config["ollama_endpoint"] == "https://[::1]:11434/base"
+    assert config["sut_endpoint"] == "wss://example.invalid/ws"
+    snapshot = json.loads((root / "scenario.json").read_text())
+    assert snapshot["sut"]["endpoint"] == config["sut_endpoint"]
+    secrets = (
+        "alice", "privatepass", "privatekey", "privatefrag",
+        "bob", "otherpass", "privatetoken", "otherfrag",
     )
+    for path in root.rglob("*"):
+        if path.is_file():
+            content = path.read_text()
+            for value in secrets:
+                assert value not in content
 
-    monkeypatch.setattr("sayagain.agents.judge_agent.chat", lambda *args, **kwargs: json.dumps({
-        "task_completion_status": "partial",
-        "task_completion_evidence": ["bot: Bitte bestätigen Sie."],
-        "misunderstood_responses": ["invented"],
-    }))
 
-    with pytest.raises(ValueError, match="exactly match SUT transcript turns"):
+def test_malformed_endpoint_is_redacted_before_scenario_load(tmp_path):
+    with pytest.raises(RunFailure) as failure:
         asyncio.run(
-            OllamaJudgeAgent("http://localhost", "test").evaluate(
-                load_scenario(SCENARIO), transcript
-            )
+            run_scenario("missing.yaml", "https://user:secret@[invalid", output_dir=tmp_path)
         )
+    report = Path(failure.value.report.run_directory) / "evaluation.json"
+    assert "secret" not in report.read_text()
+
+
+def test_caller_read_timeout_is_reported(monkeypatch, tmp_path):
+    import httpx
+    from unittest.mock import AsyncMock, MagicMock
+
+    monkeypatch.setenv("OLLAMA_TIMEOUT_SECONDS", "150")
+    monkeypatch.setenv("CALL_TIMEOUT_SECONDS", "300")
+    monkeypatch.setattr("sayagain.runner.connect", MagicMock())
+    client = FakeHTTP([])
+    client.post = AsyncMock(side_effect=httpx.ReadTimeout(""))
+    factory = MagicMock(return_value=client)
+    monkeypatch.setattr("sayagain.ollama_client.httpx.AsyncClient", factory)
+    with pytest.raises(RunFailure) as failure:
+        asyncio.run(run_scenario("scenarios/de_clear_formal.yaml", "http://local", output_dir=tmp_path))
+    report = failure.value.report
+    assert report.status == report.termination_reason == "timeout"
+    assert report.stage == "caller"
+    assert "Ollama caller ReadTimeout" in report.error
+    assert "150.0s" in report.error
+    factory.assert_called_once_with(timeout=150, trust_env=False)
+    trace = Path(report.run_directory) / "models/caller-001-1.json"
+    assert json.loads(trace.read_text())["transport_error"] == "ReadTimeout"

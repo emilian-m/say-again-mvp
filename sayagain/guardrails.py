@@ -76,6 +76,8 @@ class ScenarioInputGuardrail:
             ("caller.persona.style", scenario.caller.persona.style),
             ("caller.goal", scenario.caller.goal),
         ]
+        if scenario.appointment:
+            fields.append(("appointment.doctor", scenario.appointment.doctor))
         return [
             ScenarioGuardrailFinding(field, reason)
             for field, value in fields

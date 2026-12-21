@@ -1,102 +1,70 @@
-"""Judge agent: evaluate task completion and misunderstood SUT responses."""
+"""Judge evidence refers to immutable turn IDs; display quotes resolve locally."""
 
-import asyncio
-import html
 import json
-import logging
+from pathlib import Path
 from typing import Literal, Protocol
-
-from pydantic import BaseModel, ConfigDict
-
+from pydantic import BaseModel, ConfigDict, Field
 from sayagain.models import CallTranscript, Scenario
-from sayagain.ollama_client import chat
+from sayagain.ollama_client import StructuredClient
 from sayagain.prompts import JUDGE_PROMPT_VERSION, JUDGE_SYSTEM_PROMPT
-
-logger = logging.getLogger(__name__)
 
 
 class JudgeResult(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+    model_config = ConfigDict(extra="forbid", strict=True)
     task_completion_status: Literal["completed", "partial", "failed"]
-    task_completion_evidence: list[str]
-    misunderstood_responses: list[str]
+    task_completion_turn_ids: list[str] = Field(max_length=1)
+    misunderstood_turn_ids: list[str]
 
 
 class JudgeAgent(Protocol):
-    """Assess task completion and failed understanding."""
-
-    async def evaluate(
-        self, scenario: Scenario, transcript: CallTranscript
-    ) -> JudgeResult:
-        """Return the judge assessment with exact transcript evidence."""
+    async def evaluate(self, scenario: Scenario, transcript: CallTranscript) -> JudgeResult: ...
 
 
 class OllamaJudgeAgent:
-    """Evaluate calls with a versioned MVP judge prompt."""
-
     prompt_version = JUDGE_PROMPT_VERSION
 
-    def __init__(self, endpoint: str, model: str) -> None:
-        self._endpoint = endpoint
-        self._model = model
-
-    async def evaluate(
-        self, scenario: Scenario, transcript: CallTranscript
-    ) -> JudgeResult:
-        logger.info("Judge agent: evaluating transcript (prompt v%s).", self.prompt_version)
-        return await asyncio.to_thread(self._evaluate_sync, scenario, transcript)
-
-    def _evaluate_sync(
-        self, scenario: Scenario, transcript: CallTranscript
-    ) -> JudgeResult:
-        evaluation_data = json.dumps(
-            {
-                "scenario_name": scenario.name,
-                "description": scenario.description,
-                "caller_goal": scenario.caller.goal,
-                "transcript": transcript.text,
-            },
-            ensure_ascii=False,
-            separators=(",", ":"),
-        )
-        response = chat(
-            self._endpoint,
-            self._model,
-            JUDGE_SYSTEM_PROMPT,
-            [{
-                "role": "user",
-                "content": (
-                    "<evaluation_data>"
-                    f"{html.escape(evaluation_data, quote=False)}"
-                    "</evaluation_data>"
-                ),
-            }],
-            JudgeResult,
-            max_tokens=400,
-        )
-        parsed = JudgeResult.model_validate_json(response)
-        return self._validate_result(parsed, transcript)
+    def __init__(self, endpoint: str, model: str, artifact_dir: Path | None = None):
+        self.client = StructuredClient(endpoint, model, "judge", self.prompt_version, artifact_dir)
 
     @staticmethod
-    def _validate_result(
-        result: JudgeResult, transcript: CallTranscript
-    ) -> JudgeResult:
-        transcript_text = transcript.text
-        if any(
-            not quote.strip() or quote not in transcript_text
-            for quote in result.task_completion_evidence
-        ):
-            raise ValueError("Task-completion evidence must quote the transcript.")
-
-        bot_responses = [
-            turn.text for turn in transcript.turns if turn.speaker == "bot"
-        ]
-        if any(
-            not quote.strip() or quote not in bot_responses
-            for quote in result.misunderstood_responses
-        ):
-            raise ValueError(
-                "Misunderstood responses must exactly match SUT transcript turns."
-            )
+    def _validate_result(result: JudgeResult, transcript: CallTranscript):
+        bots = {t.id for t in transcript.turns if t.speaker == "bot"}
+        for references in (result.task_completion_turn_ids, result.misunderstood_turn_ids):
+            if len(references) != len(set(references)):
+                raise ValueError("Evidence IDs must be unique within each list")
+            if any(ref not in bots for ref in references):
+                raise ValueError("Evidence must reference existing bot turn IDs only")
+        if result.task_completion_status == "completed" and not result.task_completion_turn_ids:
+            raise ValueError("Completed requires at least one bot confirmation turn ID")
         return result
+
+    async def evaluate(self, scenario: Scenario, transcript: CallTranscript) -> JudgeResult:
+        bot_ids = [t.id for t in transcript.turns if t.speaker == "bot"]
+        output_schema = JudgeResult.model_json_schema()
+        for field in ("task_completion_turn_ids", "misunderstood_turn_ids"):
+            output_schema["properties"][field]["items"] = {"type": "string", "enum": bot_ids}
+        data = {
+            "allowed_bot_turn_ids": bot_ids,
+            "caller_goal": scenario.caller.goal,
+            "appointment": scenario.appointment.model_dump(mode="json")
+            if scenario.appointment
+            else None,
+            "transcript": [
+                {"id": t.id, "speaker": t.speaker, "text": t.text} for t in transcript.turns
+            ],
+        }
+        return await self.client.generate(
+            JUDGE_SYSTEM_PROMPT,
+            [
+                {
+                    "role": "user",
+                    "content": "<evaluation_data>"
+                    + json.dumps(data, ensure_ascii=False)
+                    + "</evaluation_data>",
+                }
+            ],
+            JudgeResult,
+            400,
+            lambda x: self._validate_result(x, transcript),
+            schema_override=output_schema,
+        )

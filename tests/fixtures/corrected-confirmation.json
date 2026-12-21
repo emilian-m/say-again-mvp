@@ -1,0 +1,41 @@
+{
+  "source": "2026-12-20 baseline 06-broken-german",
+  "turns": [
+    {
+      "id": "t001",
+      "speaker": "caller",
+      "text": "Moin, ich möchte meinen Termin bei Doktor Wagner vom 22. Februar 2027 von 10 Uhr verschieben auf 13:30 Uhr. Kann das machen?",
+      "timestamp_ms": 0
+    },
+    {
+      "id": "t002",
+      "speaker": "bot",
+      "text": "Ja, das können wir verschieben. Ihr Termin bei Dr. Wagner am 22. Februar 2007 um 13:30 Uhr ist eingetragen.",
+      "timestamp_ms": 1000
+    },
+    {
+      "id": "t003",
+      "speaker": "caller",
+      "text": "Ich meine 22. Februar 2027.",
+      "timestamp_ms": 2000
+    },
+    {
+      "id": "t004",
+      "speaker": "bot",
+      "text": "Ihr Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist eingetragen.",
+      "timestamp_ms": 3000
+    },
+    {
+      "id": "t005",
+      "speaker": "caller",
+      "text": "Okay, 22. Februar 2027 um 13:30 Uhr.",
+      "timestamp_ms": 4000
+    },
+    {
+      "id": "t006",
+      "speaker": "bot",
+      "text": "Ihr Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist eingetragen.",
+      "timestamp_ms": 5000
+    }
+  ]
+}

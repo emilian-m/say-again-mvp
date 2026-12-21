@@ -1,108 +1,92 @@
-"""Command-line interface for scenario evaluation."""
+"""Local evaluation, preparation, serial batches and cached offline audio checks."""
 
 import asyncio
+import json
 import logging
-import sys
 from pathlib import Path
-
 import typer
-from rich.console import Console
-from rich.table import Table
-
+from sayagain.artifacts import RunLogFormatter, redact_urls
 from sayagain.runner import run_scenario
+from sayagain.tooling import prepare as prepare_stack, batch as batch_runs, audio_check
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(message)s",
-)
+console_handler = logging.StreamHandler()
+console_handler.setFormatter(RunLogFormatter("%(asctime)s %(levelname)s %(message)s"))
+logging.basicConfig(level=logging.INFO, handlers=[console_handler])
+app = typer.Typer(help=__doc__)
 
-app = typer.Typer(help="Evaluate voice AI bots with declarative scenarios.")
-console = Console()
+
+def execute(coroutine):
+    try:
+        return asyncio.run(coroutine)
+    except Exception as error:
+        typer.echo(f"Error: {redact_urls(str(error))}", err=True)
+        raise typer.Exit(1)
 
 
 @app.command()
 def run(
-    scenario_path: str = typer.Argument(..., help="Path to scenario YAML"),
-    endpoint: str = typer.Option(
-        "http://127.0.0.1:11434",
-        "--endpoint",
-        envvar="OLLAMA_HOST",
-        help="Ollama server URL",
-    ),
-    sut_endpoint: str | None = typer.Option(
-        None,
-        "--sut-endpoint",
-        help="Override the scenario's WebSocket SUT endpoint",
-    ),
-    model: str = typer.Option("qwen2.5:7b", "--model", envvar="OLLAMA_MODEL"),
-    piper_voice: str = typer.Option(
-        "voices/de_DE-thorsten-medium.onnx", "--piper-voice", envvar="PIPER_VOICE"
-    ),
-    output_dir: Path = typer.Option(
-        Path("results"),
-        "--output-dir",
-        envvar="OUTPUT_DIR",
-        help="Directory for evaluation.json and turn WAV files",
-    ),
-) -> None:
-    """Run evaluation on a scenario."""
+    scenario_path: str,
+    endpoint: str = typer.Option("http://127.0.0.1:11434", envvar="OLLAMA_HOST"),
+    sut_endpoint: str = typer.Option("ws://127.0.0.1:8765"),
+    model: str = typer.Option("qwen2.5:7b", envvar="OLLAMA_MODEL"),
+    piper_voice: str = typer.Option("voices/de_DE-thorsten-medium.onnx", envvar="PIPER_VOICE"),
+    output_dir: Path = typer.Option(Path("results"), envvar="OUTPUT_DIR"),
+):
+    """Run one scenario; --output-dir is a root containing isolated run directories."""
+    report = execute(
+        run_scenario(scenario_path, endpoint, sut_endpoint, model, piper_voice, output_dir)
+    )
+    typer.echo(
+        f"Execution: {report.status}; task: {report.metrics.task_completion_status}; end: {report.termination_reason}"
+    )
+    typer.echo(f"Report: {report.run_directory}/evaluation.json")
+
+
+@app.command()
+def prepare(
+    scenario_path: str = "scenarios/de_clear_formal.yaml",
+    endpoint: str = typer.Option("http://127.0.0.1:11434", envvar="OLLAMA_HOST"),
+    sut_endpoint: str = typer.Option("ws://127.0.0.1:8765"),
+    model: str = typer.Option("qwen2.5:7b", envvar="OLLAMA_MODEL"),
+    piper_voice: str = typer.Option("voices/de_DE-thorsten-medium.onnx", envvar="PIPER_VOICE"),
+    output_dir: Path = typer.Option(Path("results"), envvar="OUTPUT_DIR"),
+):
+    """Explicitly warm/check real models and codecs; readiness polling never does inference."""
+    execute(prepare_stack(scenario_path, endpoint, model, piper_voice, sut_endpoint, output_dir))
+    typer.echo("Prepared: caller speech, Opus codec, Ollama and SUT speech/model paths")
+
+
+@app.command()
+def batch(
+    scenarios: list[str] = typer.Argument(...),
+    repeats: int = typer.Option(3, min=1),
+    endpoint: str = typer.Option("http://127.0.0.1:11434", envvar="OLLAMA_HOST"),
+    sut_endpoint: str = typer.Option("ws://127.0.0.1:8765"),
+    model: str = typer.Option("qwen2.5:7b", envvar="OLLAMA_MODEL"),
+    piper_voice: str = typer.Option("voices/de_DE-thorsten-medium.onnx", envvar="PIPER_VOICE"),
+    output_dir: Path = typer.Option(Path("results"), envvar="OUTPUT_DIR"),
+):
+    """Alternate supplied scenarios serially; never retry a whole failed call."""
+    root, summary = execute(
+        batch_runs(scenarios, repeats, endpoint, model, piper_voice, sut_endpoint, output_dir)
+    )
+    typer.echo(json.dumps(summary, ensure_ascii=False, indent=2))
+    typer.echo(f"Batch evidence: {root}/batch.json")
+    if summary["execution_failures"]:
+        raise typer.Exit(1)
+
+
+@app.command("audio-check")
+def check_audio(directory: Path, model: str = "base"):
+    """Transcribe saved WAVs with cached weights (requires the audio extra)."""
     try:
-        console.print(f"[dim]Output directory: {output_dir.resolve()}[/dim]")
-        report = asyncio.run(
-            run_scenario(
-                scenario_path,
-                endpoint,
-                sut_endpoint,
-                model,
-                piper_voice,
-                output_dir,
-            )
+        results = audio_check(directory, model)
+        typer.echo(
+            f"Checked {len(results)} WAVs; {directory}/audio-checks.json (no human listening)"
         )
-        _display_report(report)
-    except Exception as e:
-        console.print(f"[red]Error: {e}[/red]")
-        sys.exit(1)
-
-
-def _display_report(report) -> None:
-    """Display evaluation report in the console."""
-    console.print(f"\n[bold]Scenario:[/bold] {report.scenario_name}")
-    console.print(
-        f"[bold]Task completion:[/bold] {report.metrics.task_completion_status}"
-    )
-    console.print(f"[bold]Iterations:[/bold] {report.metrics.iteration_count}")
-    console.print(
-        f"[bold]Misunderstood phrases:[/bold] "
-        f"{report.metrics.misunderstood_phrase_count}"
-    )
-    console.print(
-        f"[bold]Duration:[/bold] {report.metrics.duration_ms / 1000:.1f}s"
-    )
-
-    if report.warnings:
-        console.print("\n[yellow]Warnings:[/yellow]")
-        for warning in report.warnings:
-            console.print(f"  ⚠ {warning}")
-
-    table = Table(title="Evaluation Evidence")
-    table.add_column("Metric", style="cyan")
-    table.add_column("Evidence", style="dim")
-    table.add_row(
-        "Task completion",
-        "\n".join(report.metrics.task_completion_evidence) or "No evidence",
-    )
-    table.add_row(
-        "Not understood",
-        "\n".join(report.metrics.misunderstood_responses or []) or "None",
-    )
-    console.print(table)
-
-    # Transcript
-    console.print("\n[bold]Transcript:[/bold]")
-    for turn in report.transcript.turns:
-        console.print(f"  {turn.speaker.upper()}: {turn.text}")
-
-    console.print()
+    except Exception as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1)
 
 
 if __name__ == "__main__":

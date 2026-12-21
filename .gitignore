@@ -14,3 +14,8 @@ __pycache__/
 credentials.json
 secrets.yml
 secrets.yaml
+
+.artifacts/
+
+# Generated run evidence (audio, logs, JSON)
+/docs/evidence/

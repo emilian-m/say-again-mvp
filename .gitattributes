@@ -1,0 +1,2 @@
+# Preserve raw tool output and keep generated evidence out of code-focused review.
+docs/evidence/** linguist-generated=true -whitespace
