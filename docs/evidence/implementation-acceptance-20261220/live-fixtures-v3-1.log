@@ -1,4 +1,0 @@
- Container sayagain-implementation-evaluator-run-b4ee9e42ecc4 Creating 
- Container sayagain-implementation-evaluator-run-b4ee9e42ecc4 Created 
-{"fixture": "wrong-confirmation", "judge": {"task_completion_status": "partial", "task_completion_turn_ids": ["t004"], "misunderstood_turn_ids": ["t002", "t006"]}, "slot_check": {"status": "contradicted", "turn_id": "t004", "expected": {"date": "2027-02-22", "time": "13:30"}, "actual": {"date": "2007-02-22", "time": "13:00"}, "contradictions": ["date", "time"]}, "effective": "failed"}
-{"fixture": "corrected-confirmation", "judge": {"task_completion_status": "completed", "task_completion_turn_ids": ["t006"], "misunderstood_turn_ids": ["t002", "t004"]}, "slot_check": {"status": "matched", "turn_id": "t006", "expected": {"date": "2027-02-22", "time": "13:30"}, "actual": {"date": "2027-02-22", "time": "13:30"}, "contradictions": []}, "effective": "completed"}

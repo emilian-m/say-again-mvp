@@ -1,4 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/stefanrossmeier/Documents/ChatGPT/development/emil-implementation/evaluator/.venv/bin/sayagain", line 4, in <module>
-    from sayagain.cli import app
-ModuleNotFoundError: No module named 'sayagain'

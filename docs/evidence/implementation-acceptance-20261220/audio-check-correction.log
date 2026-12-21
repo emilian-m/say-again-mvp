@@ -1,9 +1,0 @@
- Container sayagain-implementation-evaluator-run-0842f1f84c71 Creating 
- Container sayagain-implementation-evaluator-run-0842f1f84c71 Created 
-2026-12-20 13:10:12,929 INFO Processing audio with duration 00:08.742
-2026-12-20 13:10:15,131 INFO Processing audio with duration 00:08.858
-2026-12-20 13:10:17,316 INFO Processing audio with duration 00:06.362
-2026-12-20 13:10:19,190 INFO Processing audio with duration 00:09.497
-2026-12-20 13:10:21,386 INFO Processing audio with duration 00:07.001
-2026-12-20 13:10:23,352 INFO Processing audio with duration 00:08.243
-Checked 6 WAVs; /output/scripted-correction/audio-checks.json (no human listening)

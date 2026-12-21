@@ -1,8 +1,0 @@
-2026-12-20 13:04:56,667 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
-2026-12-20 13:04:57,314 INFO Client said: Ich möchte mein Termin bei Dr. Schneider am 15. Januar 2027 von 09:30 Uhr auf 15:00 Uhr verschieben.
-2026-12-20 13:05:04,499 INFO SUT said: Ihr Termin bei DR Schneide am 15. Januar 2027 kann von 9.30 Uhr auf 15 Uhr verschoben werden.
-2026-12-20 13:05:09,616 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
-2026-12-20 13:05:10,320 INFO Client said: Bitte bestätigen Sie den Termin bei Dr. Schneider am 15. Januar 2027 um 15:00 Uhr verbindlich.
-2026-12-20 13:05:16,279 INFO SUT said: Der Termin bei DR Schneide am 15. Januar 2027 um 15 Uhr ist verbindlich bestätigt.
-2026-12-20 13:05:19,960 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
-2026-12-20 13:05:25,324 INFO HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
