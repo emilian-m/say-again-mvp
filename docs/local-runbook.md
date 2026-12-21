@@ -64,6 +64,7 @@ An output-root write failure is reported on stderr. A hard process kill can leav
 | --- | --- | --- |
 | `OLLAMA_MODEL` | `qwen2.5:7b` | Caller, judge and SUT model |
 | `WHISPER_MODEL` | `small` | Tested recognizer for normalized date/time speech |
+| `OLLAMA_TIMEOUT_SECONDS` | 180 | HTTP timeout per evaluator Ollama operation, capped by the remaining call or judge deadline |
 | `CALL_TIMEOUT_SECONDS` | 300 | Complete measured conversation deadline |
 | `JUDGE_TIMEOUT_SECONDS` | 120 | Separate judgment deadline, including repair |
 | `RESPONSE_TIMEOUT_SECONDS` | 180 | Maximum wait for a SUT response, capped by remaining call time |

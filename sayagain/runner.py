@@ -165,6 +165,8 @@ async def run_call(scenario, caller, synthesizer, output_dir=None, artifacts=Non
             artifacts.report.termination_reason = "timeout"
         if call_deadline.expired():
             raise ConversationTimeoutError(limit, transcript) from error
+        if str(error):
+            raise
         stage = artifacts.report.stage if artifacts else "conversation operation"
         raise TimeoutError(f"{stage} deadline exceeded") from error
     finally:
@@ -270,7 +272,7 @@ async def run_scenario(
             status = "evaluation_timeout" if report.stage == "judge" else "timeout"
         if report.termination_reason is None:
             report.termination_reason = "error"
-        artifacts.finish(status, str(error))
+        artifacts.finish(status, str(error) or f"{report.stage} {type(error).__name__}")
         raise RunFailure(report) from error
     finally:
         artifacts.close()

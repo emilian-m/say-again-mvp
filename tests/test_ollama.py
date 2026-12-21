@@ -219,3 +219,26 @@ def test_malformed_endpoint_is_redacted_before_scenario_load(tmp_path):
         )
     report = Path(failure.value.report.run_directory) / "evaluation.json"
     assert "secret" not in report.read_text()
+
+
+def test_caller_read_timeout_is_reported(monkeypatch, tmp_path):
+    import httpx
+    from unittest.mock import AsyncMock, MagicMock
+
+    monkeypatch.setenv("OLLAMA_TIMEOUT_SECONDS", "150")
+    monkeypatch.setenv("CALL_TIMEOUT_SECONDS", "300")
+    monkeypatch.setattr("sayagain.runner.connect", MagicMock())
+    client = FakeHTTP([])
+    client.post = AsyncMock(side_effect=httpx.ReadTimeout(""))
+    factory = MagicMock(return_value=client)
+    monkeypatch.setattr("sayagain.ollama_client.httpx.AsyncClient", factory)
+    with pytest.raises(RunFailure) as failure:
+        asyncio.run(run_scenario("scenarios/de_clear_formal.yaml", "http://local", output_dir=tmp_path))
+    report = failure.value.report
+    assert report.status == report.termination_reason == "timeout"
+    assert report.stage == "caller"
+    assert "Ollama caller ReadTimeout" in report.error
+    assert "150.0s" in report.error
+    factory.assert_called_once_with(timeout=150, trust_env=False)
+    trace = Path(report.run_directory) / "models/caller-001-1.json"
+    assert json.loads(trace.read_text())["transport_error"] == "ReadTimeout"

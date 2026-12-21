@@ -5,7 +5,7 @@ from typing import Callable, TypeVar
 import httpx
 from pydantic import BaseModel
 from sayagain.artifacts import atomic_json, redact_urls
-from sayagain.runtime import remaining
+from sayagain.runtime import remaining, seconds
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -64,9 +64,11 @@ class StructuredClient:
                 if path:
                     atomic_json(path, record)
 
+            timeout = remaining(seconds("OLLAMA_TIMEOUT_SECONDS", 180))
+            record["timeout_seconds"] = timeout
             save()
             try:
-                async with httpx.AsyncClient(timeout=remaining(60), trust_env=False) as client:
+                async with httpx.AsyncClient(timeout=timeout, trust_env=False) as client:
                     response = await client.post(
                         f"{self.endpoint.rstrip('/')}/api/chat", json=payload
                     )
@@ -82,6 +84,11 @@ class StructuredClient:
             except BaseException as error:
                 record["transport_error"] = redact_urls(str(error)) or type(error).__name__
                 save()
+                if isinstance(error, httpx.TimeoutException):
+                    raise TimeoutError(
+                        f"Ollama {self.role} {type(error).__name__} "
+                        f"(HTTP timeout {timeout:.1f}s)"
+                    ) from error
                 raise
             content = result.get("message", {}).get("content", "")
             try:
