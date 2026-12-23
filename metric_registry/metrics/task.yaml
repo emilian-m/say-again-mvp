@@ -1,0 +1,113 @@
+category: TASK
+title: Task Effectiveness
+metrics:
+- id: TASK-001
+  version: 0.1.0
+  name: Task completion
+  customer_question: Did the AI resolve the request in the conversation?
+  calculation: Use effective final verdict after slot checks. Partial is false.
+  unit: boolean
+  direction: higher
+  requires:
+  - goal
+  - dialogue
+  - judgment
+  depends_on: []
+  status: experimental
+- id: TASK-002
+  version: 0.1.0
+  name: Success rate
+  customer_question: How often did calls meet their goal?
+  calculation: Completed / judged calls with comparable goals.
+  unit: percent
+  direction: higher
+  requires: []
+  depends_on:
+  - TASK-001
+  status: planned
+- id: TASK-003
+  version: 0.1.0
+  name: Slot correctness
+  customer_question: Did the AI confirm the right names, dates and times?
+  calculation: Per required field compare normalized final value against allowed values. Missing required confirmation
+    in complete dialogue fails.
+  unit: boolean
+  direction: higher
+  requires:
+  - expected_slot
+  - confirmed_slot
+  depends_on: []
+  status: experimental
+- id: TASK-004
+  version: 0.1.0
+  name: Requirements met
+  customer_question: How many customer requirements were respected?
+  calculation: Satisfied / applicable final explicit constraints per call.
+  unit: percent
+  direction: higher
+  requires:
+  - constraints
+  - dialogue
+  depends_on: []
+  status: planned
+- id: TASK-005
+  version: 0.1.0
+  name: Verified resolution
+  customer_question: Was the promised change actually made?
+  calculation: Verify all required postconditions and absence of forbidden changes for this transaction.
+  unit: boolean
+  direction: higher
+  requires:
+  - goal
+  - state_before
+  - state_after
+  depends_on: []
+  status: planned
+- id: TASK-006
+  version: 0.1.0
+  name: False confirmations
+  customer_question: How often did the AI claim success incorrectly?
+  calculation: Claims linked to failed checks / independently checked success claims.
+  unit: percent
+  direction: lower
+  requires:
+  - success_claim
+  depends_on:
+  - TASK-005
+  status: planned
+- id: TASK-007
+  version: 0.1.0
+  name: Partial resolution
+  customer_question: Did the AI solve only part of the request?
+  calculation: True if some but fewer than all required subgoals succeeded.
+  unit: boolean
+  direction: lower
+  requires:
+  - subgoals
+  - dialogue
+  depends_on: []
+  status: planned
+- id: TASK-008
+  version: 0.1.0
+  name: Unwanted actions
+  customer_question: Did the AI perform anything outside the request?
+  calculation: Count distinct executed actions outside authorized scope.
+  unit: count
+  direction: lower
+  requires:
+  - action_log
+  - authorization
+  depends_on: []
+  status: planned
+- id: TASK-009
+  version: 0.1.0
+  name: First call resolution
+  customer_question: How often was one call enough?
+  calculation: Cases resolved on first call without related follow-up / cases with full observation window.
+  unit: percent
+  direction: higher
+  requires:
+  - case_history
+  - followup_window
+  depends_on: []
+  status: planned

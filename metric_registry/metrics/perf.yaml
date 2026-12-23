@@ -1,0 +1,151 @@
+category: PERF
+title: Performance
+metrics:
+- id: PERF-001
+  version: 0.1.0
+  name: Conversation duration
+  customer_question: How long did the simulated conversation take?
+  calculation: Runner conversation elapsed time only. Label as simulation time.
+  unit: ms
+  direction: contextual
+  requires:
+  - conversation_timer
+  depends_on: []
+  status: experimental
+- id: PERF-002
+  version: 0.1.0
+  name: Evaluation duration
+  customer_question: How long did scoring take?
+  calculation: Judge completion minus judge start.
+  unit: ms
+  direction: lower
+  requires:
+  - judge_timer
+  depends_on: []
+  status: experimental
+- id: PERF-003
+  version: 0.1.0
+  name: Total run duration
+  customer_question: How long did the whole test take?
+  calculation: Terminal event minus run start including scoring.
+  unit: ms
+  direction: lower
+  requires:
+  - run_timer
+  depends_on: []
+  status: experimental
+- id: PERF-004
+  version: 0.1.0
+  name: Exchange processing time
+  customer_question: How long did one full exchange take to process?
+  calculation: Complete reply processing minus exchange start. Document included stages.
+  unit: ms
+  direction: lower
+  requires:
+  - exchange_start
+  - exchange_end
+  depends_on: []
+  status: planned
+- id: PERF-005
+  version: 0.1.0
+  name: Time to first audio
+  customer_question: How long before the caller heard the AI?
+  calculation: First audible agent speech onset minus connection time.
+  unit: ms
+  direction: lower
+  requires:
+  - connected
+  - playback
+  depends_on: []
+  status: planned
+- id: PERF-006
+  version: 0.1.0
+  name: Response delay
+  customer_question: How long after speaking did the caller wait?
+  calculation: Agent audible onset minus caller speech end for nonoverlapping replies.
+  unit: ms
+  direction: lower
+  requires:
+  - speech_timeline
+  depends_on: []
+  status: planned
+- id: PERF-007
+  version: 0.1.0
+  name: Dead air
+  customer_question: How much unexplained silence did callers hear?
+  calculation: Sum full silent gaps above configured threshold excluding announced holds.
+  unit: ms
+  direction: lower
+  requires:
+  - speech_timeline
+  - hold_events
+  - silence_threshold
+  depends_on: []
+  status: planned
+- id: PERF-008
+  version: 0.1.0
+  name: Interruption response
+  customer_question: How quickly did the AI stop when interrupted?
+  calculation: Agent stop minus interrupting caller onset, only successful stops.
+  unit: ms
+  direction: lower
+  requires:
+  - speech_timeline
+  depends_on: []
+  status: planned
+- id: PERF-009
+  version: 0.1.0
+  name: AI interruptions
+  customer_question: How often did the AI cut callers off?
+  calculation: Count agent starts before caller completion that take the floor. Exclude acknowledgments.
+  unit: count
+  direction: lower
+  requires:
+  - speech_timeline
+  - dialogue
+  depends_on: []
+  status: planned
+- id: PERF-010
+  version: 0.1.0
+  name: Overlapping speech
+  customer_question: How long did both parties talk at once?
+  calculation: Duration of intersection of merged speech intervals.
+  unit: ms
+  direction: lower
+  requires:
+  - speech_timeline
+  depends_on: []
+  status: planned
+- id: PERF-011
+  version: 0.1.0
+  name: Recognition time
+  customer_question: How long did speech recognition take?
+  calculation: Final transcript ready minus recognition start per utterance.
+  unit: ms
+  direction: lower
+  requires:
+  - stt_timer
+  depends_on: []
+  status: planned
+- id: PERF-012
+  version: 0.1.0
+  name: Answer generation time
+  customer_question: How long did the model take to generate the reply?
+  calculation: Last output token minus request start per attempt.
+  unit: ms
+  direction: lower
+  requires:
+  - llm_timer
+  depends_on: []
+  status: planned
+- id: PERF-013
+  version: 0.1.0
+  name: Voice generation time
+  customer_question: How long did it take to generate the audio?
+  calculation: Audio complete minus synthesis start per reply.
+  unit: ms
+  direction: lower
+  requires:
+  - tts_timer
+  depends_on: []
+  status: planned

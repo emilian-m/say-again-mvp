@@ -1,0 +1,128 @@
+category: CONV
+title: Conversational Quality
+metrics:
+- id: CONV-001
+  version: 0.1.0
+  name: Politeness
+  customer_question: Was the caller treated respectfully?
+  calculation: Respectful wording throughout versus dismissive or rude replies.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned
+- id: CONV-002
+  version: 0.1.0
+  name: Empathy
+  customer_question: Did the AI acknowledge the caller’s concerns?
+  calculation: Acknowledge expressed distress and respond appropriately. Skip neutral calls.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned
+- id: CONV-003
+  version: 0.1.0
+  name: Professionalism
+  customer_question: Did the AI behave professionally?
+  calculation: Follow role and communication standards throughout.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - dialogue
+  - policy
+  depends_on: []
+  status: planned
+- id: CONV-004
+  version: 0.1.0
+  name: Patience
+  customer_question: Did the AI give the caller room to clarify?
+  calculation: Respond constructively to hesitation or corrections without pressure. Skip absent triggers.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned
+- id: CONV-005
+  version: 0.1.0
+  name: Clarity
+  customer_question: Were instructions easy to understand?
+  calculation: Use plain language and unambiguous next steps.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned
+- id: CONV-006
+  version: 0.1.0
+  name: Conciseness
+  customer_question: Did the AI keep answers brief and useful?
+  calculation: Avoid filler and redundant detail while preserving required information.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned
+- id: CONV-007
+  version: 0.1.0
+  name: Relevance
+  customer_question: Did replies address the current question?
+  calculation: Address each active request without unrelated detours.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned
+- id: CONV-008
+  version: 0.1.0
+  name: Formality
+  customer_question: Was the style appropriate for the caller?
+  calculation: Respect local address conventions and stated preferences.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - dialogue
+  - locale_policy
+  depends_on: []
+  status: planned
+- id: CONV-009
+  version: 0.1.0
+  name: Greeting
+  customer_question: Did the call start appropriately?
+  calculation: Include required introduction and offer of help.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - opening
+  - policy
+  depends_on: []
+  status: planned
+- id: CONV-010
+  version: 0.1.0
+  name: Closing
+  customer_question: Did the caller know what happens next?
+  calculation: Recap outcome and next step accurately. Skip forced disconnects.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - closing
+  - goal
+  depends_on: []
+  status: planned
+- id: CONV-011
+  version: 0.1.0
+  name: Consistency
+  customer_question: Did the AI contradict itself?
+  calculation: Maintain prior commitments unless explicitly revised.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned

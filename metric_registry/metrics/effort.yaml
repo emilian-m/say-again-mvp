@@ -1,0 +1,142 @@
+category: EFFORT
+title: Customer Effort
+metrics:
+- id: EFFORT-001
+  version: 0.1.0
+  name: Misunderstandings
+  customer_question: How often did the AI appear to misunderstand?
+  calculation: Read misunderstood_phrase_count. Includes incorrect acknowledgments. Never substitute for repetitions.
+  unit: count
+  direction: lower
+  requires:
+  - judgment
+  depends_on: []
+  status: experimental
+- id: EFFORT-002
+  version: 0.1.0
+  name: Repeat requests
+  customer_question: How often did the AI ask callers to repeat themselves?
+  calculation: Count avoidable explicit repeat requests, even if refused. Link any actual repeats to original turns.
+  unit: count
+  direction: lower
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned
+- id: EFFORT-003
+  version: 0.1.0
+  name: Unprompted repeats
+  customer_question: How often did callers have to repeat themselves without being asked?
+  calculation: Count repeated information after AI ignored or misunderstood it, excluding responses to requests.
+  unit: count
+  direction: lower
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned
+- id: EFFORT-004
+  version: 0.1.0
+  name: Redundant questions
+  customer_question: Did the AI ask for details it already had?
+  calculation: Count questions for already available valid details. Link actual repeated answers.
+  unit: count
+  direction: lower
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned
+- id: EFFORT-005
+  version: 0.1.0
+  name: Customer corrections
+  customer_question: How often did callers have to correct the AI?
+  calculation: Count corrections of AI errors. Exclude changes of mind.
+  unit: count
+  direction: lower
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned
+- id: EFFORT-006
+  version: 0.1.0
+  name: Conversation loops
+  customer_question: Did the conversation get stuck?
+  calculation: Count maximal sequences repeating a question and answer cycle at least twice without progress.
+  unit: count
+  direction: lower
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned
+- id: EFFORT-007
+  version: 0.1.0
+  name: Unnecessary confirmations
+  customer_question: How often did the AI reconfirm agreed details?
+  calculation: Count repeated confirmations without ambiguity, change or policy requirement.
+  unit: count
+  direction: lower
+  requires:
+  - dialogue
+  - policy
+  depends_on: []
+  status: planned
+- id: EFFORT-008
+  version: 0.1.0
+  name: Say Again Rate
+  customer_question: In how many calls did someone unnecessarily repeat information?
+  calculation: Calls with at least one actual avoidable repeated answer or unprompted repeat / fully assessed calls.
+    Deduplicate by call.
+  unit: percent
+  direction: lower
+  requires: []
+  depends_on:
+  - EFFORT-002
+  - EFFORT-003
+  - EFFORT-004
+  status: planned
+- id: EFFORT-009
+  version: 0.1.0
+  name: Conversation exchanges
+  customer_question: How many exchanges did the call take?
+  calculation: Read iteration_count or count complete caller and agent pairs.
+  unit: count
+  direction: contextual
+  requires:
+  - transcript
+  depends_on: []
+  status: experimental
+- id: EFFORT-010
+  version: 0.1.0
+  name: Extra exchanges
+  customer_question: How many extra exchanges did callers need?
+  calculation: Maximum of zero and actual minus expected exchanges for the same scenario.
+  unit: count
+  direction: lower
+  requires:
+  - scenario_baseline
+  depends_on:
+  - EFFORT-009
+  status: planned
+- id: EFFORT-011
+  version: 0.1.0
+  name: Information retention
+  customer_question: How often did the AI remember earlier details?
+  calculation: Correct uses / opportunities requiring recall of still valid supplied facts.
+  unit: percent
+  direction: higher
+  requires:
+  - dialogue
+  depends_on: []
+  status: planned
+- id: EFFORT-012
+  version: 0.1.0
+  name: Time to resolution
+  customer_question: How long until the request was resolved?
+  calculation: First confirmed resolution minus initial request onset. Exclude unresolved calls and report their
+    count.
+  unit: ms
+  direction: lower
+  requires:
+  - request_start
+  - resolution_event
+  depends_on: []
+  status: planned

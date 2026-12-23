@@ -1,0 +1,86 @@
+category: REL
+title: Reliability
+metrics:
+- id: REL-001
+  version: 0.1.0
+  name: Execution success
+  customer_question: How often did the test finish without technical problems?
+  calculation: Technically completed runs / started attempts. Missing terminal records stay visible.
+  unit: percent
+  direction: higher
+  requires:
+  - attempt_manifest
+  - terminal_status
+  depends_on: []
+  status: planned
+- id: REL-002
+  version: 0.1.0
+  name: Evaluation failure
+  customer_question: How often did scoring fail?
+  calculation: Runs without valid judgment after retries / runs starting judgment.
+  unit: percent
+  direction: lower
+  requires:
+  - judge_attempts
+  - judge_status
+  depends_on: []
+  status: planned
+- id: REL-003
+  version: 0.1.0
+  name: Model retries
+  customer_question: How often did the model need another attempt?
+  calculation: Sum attempts beyond first per logical request.
+  unit: count
+  direction: lower
+  requires:
+  - model_attempts
+  depends_on: []
+  status: experimental
+- id: REL-004
+  version: 0.1.0
+  name: Outcome consistency
+  customer_question: How often did repeated tests agree?
+  calculation: Equal verdict pairs / all distinct pairs within identical test settings.
+  unit: percent
+  direction: higher
+  requires:
+  - matched_repeats
+  depends_on:
+  - TASK-001
+  status: planned
+- id: REL-005
+  version: 0.1.0
+  name: Regression rate
+  customer_question: How often did a previous success turn into failure?
+  calculation: New failures / previously successful matched scenarios with both verdicts.
+  unit: percent
+  direction: lower
+  requires:
+  - matched_versions
+  depends_on:
+  - TASK-001
+  status: planned
+- id: REL-006
+  version: 0.1.0
+  name: Evidence coverage
+  customer_question: How many calls had enough evidence to evaluate?
+  calculation: Runs meeting evidence requirements / applicable runs per metric.
+  unit: percent
+  direction: higher
+  requires:
+  - applicable_runs
+  - evidence_manifest
+  depends_on: []
+  status: planned
+- id: REL-007
+  version: 0.1.0
+  name: Verdict contradictions
+  customer_question: How often did appointment checks contradict the judge?
+  calculation: Incompatible verdicts / runs with both checks on the same appointment requirement.
+  unit: percent
+  direction: lower
+  requires:
+  - original_judgment
+  - slot_check
+  depends_on: []
+  status: planned

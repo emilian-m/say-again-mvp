@@ -1,0 +1,112 @@
+category: UNDER
+title: Language Understanding
+metrics:
+- id: UNDER-001
+  version: 0.1.0
+  name: Word error rate
+  customer_question: How many words did speech recognition get wrong?
+  calculation: Word edit distance / reference word count. May exceed 100%.
+  unit: percent
+  direction: lower
+  requires:
+  - reference
+  - sut_transcription
+  depends_on: []
+  status: planned
+- id: UNDER-002
+  version: 0.1.0
+  name: Character error rate
+  customer_question: How accurately was speech transcribed letter by letter?
+  calculation: Character edit distance / reference character count. May exceed 100%.
+  unit: percent
+  direction: lower
+  requires:
+  - reference
+  - sut_transcription
+  depends_on: []
+  status: planned
+- id: UNDER-003
+  version: 0.1.0
+  name: Intent accuracy
+  customer_question: Did the AI understand what callers wanted?
+  calculation: Correct intent decisions / labeled decisions.
+  unit: percent
+  direction: higher
+  requires:
+  - labeled_intent
+  - observed_intent
+  depends_on: []
+  status: planned
+- id: UNDER-004
+  version: 0.1.0
+  name: Detail accuracy
+  customer_question: Did the AI understand names and other details?
+  calculation: Exact normalized matches / expected fields. Count omissions as errors.
+  unit: percent
+  direction: higher
+  requires:
+  - reference_fields
+  - recognized_fields
+  depends_on: []
+  status: planned
+- id: UNDER-005
+  version: 0.1.0
+  name: Date and time accuracy
+  customer_question: Did it understand the requested date and time?
+  calculation: Matches / expected dates and times after resolving relative dates against call date.
+  unit: percent
+  direction: higher
+  requires:
+  - reference_dates
+  - recognized_dates
+  - timezone
+  depends_on: []
+  status: planned
+- id: UNDER-006
+  version: 0.1.0
+  name: Number accuracy
+  customer_question: Did it capture numbers correctly?
+  calculation: Exact digit sequence matches / expected numbers. Preserve leading zeros.
+  unit: percent
+  direction: higher
+  requires:
+  - reference_numbers
+  - recognized_numbers
+  depends_on: []
+  status: planned
+- id: UNDER-007
+  version: 0.1.0
+  name: Negation accuracy
+  customer_question: Did it understand exclusions such as any day except Friday?
+  calculation: Correctly interpreted exclusions / labeled exclusions.
+  unit: percent
+  direction: higher
+  requires:
+  - exclusions
+  - dialogue
+  depends_on: []
+  status: planned
+- id: UNDER-008
+  version: 0.1.0
+  name: Meaning preserved
+  customer_question: Did it understand the meaning even when wording changed?
+  calculation: Replies preserving all required meaning units / labeled requests.
+  unit: percent
+  direction: higher
+  requires:
+  - labeled_meaning
+  - dialogue
+  depends_on: []
+  status: planned
+- id: UNDER-009
+  version: 0.1.0
+  name: Language detection
+  customer_question: Did it identify the language spoken?
+  calculation: Matching language labels / labeled speech segments.
+  unit: percent
+  direction: higher
+  requires:
+  - reference_language
+  - detected_language
+  depends_on: []
+  status: planned
