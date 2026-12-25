@@ -1,3 +1,5 @@
+<img src="assets/branding/say-again-logo.png" alt="Say-again" width="360" />
+
 # Say-Again voice evaluator
 
 Evaluate a local voice assistant with a scenario-driven caller, real synthesized speech, a direct Opus WebSocket connection, and a final LLM judgment.
