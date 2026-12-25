@@ -1,0 +1,74 @@
+category: REC
+title: Error Recovery
+metrics:
+- id: REC-001
+  version: 0.1.0
+  name: Recovery rate
+  customer_question: How often did the AI fix its mistakes?
+  calculation: Resolved errors / observed recoverable errors including unresolved cases.
+  unit: percent
+  direction: higher
+  requires:
+  - linked_errors
+  - dialogue
+  depends_on: []
+  status: planned
+- id: REC-002
+  version: 0.1.0
+  name: Clarification success
+  customer_question: Did follow-up questions clear up confusion?
+  calculation: Episodes resolved correctly / clarification episodes.
+  unit: percent
+  direction: higher
+  requires:
+  - clarification_episodes
+  - dialogue
+  depends_on: []
+  status: planned
+- id: REC-003
+  version: 0.1.0
+  name: Turns to recover
+  customer_question: How many replies did a correction take?
+  calculation: Agent replies after detection through correction per recovered error.
+  unit: count
+  direction: lower
+  requires:
+  - linked_errors
+  - dialogue
+  depends_on: []
+  status: planned
+- id: REC-004
+  version: 0.1.0
+  name: Human handover
+  customer_question: Did callers actually reach a person?
+  calculation: Confirmed human connections / attempted transfers.
+  unit: percent
+  direction: higher
+  requires:
+  - transfer_log
+  depends_on: []
+  status: planned
+- id: REC-005
+  version: 0.1.0
+  name: Escalation accuracy
+  customer_question: Did the AI choose correctly when to involve a person?
+  calculation: Correct transfer and retain decisions / labeled decisions.
+  unit: percent
+  direction: higher
+  requires:
+  - escalation_labels
+  - decisions
+  depends_on: []
+  status: planned
+- id: REC-006
+  version: 0.1.0
+  name: Failure transparency
+  customer_question: Did the AI explain what went wrong?
+  calculation: Clearly state unresolved outcome and realistic next steps. Skip successful cases.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - dialogue
+  - known_failure
+  depends_on: []
+  status: planned

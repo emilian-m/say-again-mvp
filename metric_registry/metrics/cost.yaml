@@ -1,0 +1,49 @@
+category: COST
+title: Economics
+metrics:
+- id: COST-001
+  version: 0.1.0
+  name: Cost per call
+  customer_question: What did one call cost on average?
+  calculation: Total attributable spend / started calls including failures.
+  unit: currency
+  direction: lower
+  requires:
+  - cost_ledger
+  - attempt_manifest
+  depends_on: []
+  status: planned
+- id: COST-002
+  version: 0.1.0
+  name: Cost per success
+  customer_question: How much did each successful resolution cost?
+  calculation: All campaign spend including failures / conversational successes. Require complete outcomes.
+  unit: currency
+  direction: lower
+  requires:
+  - cost_ledger
+  depends_on:
+  - TASK-001
+  status: planned
+- id: COST-003
+  version: 0.1.0
+  name: Token usage
+  customer_question: How many tokens did the models use?
+  calculation: Sum input and output tokens including retries by model without double counting cached tokens.
+  unit: tokens
+  direction: contextual
+  requires:
+  - token_log
+  depends_on: []
+  status: planned
+- id: COST-004
+  version: 0.1.0
+  name: Phone charges
+  customer_question: How much did the phone connection cost?
+  calculation: Sum unique attributable carrier charges per call.
+  unit: currency
+  direction: lower
+  requires:
+  - provider_ledger
+  depends_on: []
+  status: planned

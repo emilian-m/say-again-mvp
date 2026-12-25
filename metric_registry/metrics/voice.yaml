@@ -1,0 +1,98 @@
+category: VOICE
+title: Speech Quality
+metrics:
+- id: VOICE-001
+  version: 0.1.0
+  name: Speaking speed
+  customer_question: How fast did the AI speak?
+  calculation: Spoken word count / utterance minutes including internal pauses.
+  unit: words_per_minute
+  direction: contextual
+  requires:
+  - spoken_words
+  - audio
+  depends_on: []
+  status: planned
+- id: VOICE-002
+  version: 0.1.0
+  name: Audio duration
+  customer_question: How much recorded audio is available?
+  calculation: Sum decoded frames / sample rate converted to milliseconds per speaker.
+  unit: ms
+  direction: contextual
+  requires:
+  - audio
+  depends_on: []
+  status: planned
+- id: VOICE-003
+  version: 0.1.0
+  name: Volume consistency
+  customer_question: How much did the AI’s volume vary?
+  calculation: Standard deviation of active 100 ms window RMS levels in dBFS.
+  unit: dB
+  direction: lower
+  requires:
+  - audio
+  - activity_mask
+  depends_on: []
+  status: planned
+- id: VOICE-004
+  version: 0.1.0
+  name: Clipping
+  customer_question: How much audio reached the digital limit?
+  calculation: Full scale samples / total samples. Proxy for clipping.
+  unit: percent
+  direction: lower
+  requires:
+  - pcm
+  depends_on: []
+  status: planned
+- id: VOICE-005
+  version: 0.1.0
+  name: Naturalness
+  customer_question: How natural did the voice sound?
+  calculation: Listener rating from robotic to consistently natural.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - audio
+  - listeners
+  depends_on: []
+  status: planned
+- id: VOICE-006
+  version: 0.1.0
+  name: Intelligibility
+  customer_question: How easy was the voice to understand?
+  calculation: Listener rating from unintelligible to effortless.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - audio
+  - listeners
+  depends_on: []
+  status: planned
+- id: VOICE-007
+  version: 0.1.0
+  name: Pronunciation
+  customer_question: Were key words and names pronounced correctly?
+  calculation: Accepted pronunciations / labeled target occurrences.
+  unit: percent
+  direction: higher
+  requires:
+  - audio
+  - pronunciation_labels
+  depends_on: []
+  status: planned
+- id: VOICE-008
+  version: 0.1.0
+  name: Mean opinion score
+  customer_question: How did listeners rate overall voice quality?
+  calculation: Mean of independent 1–5 overall listening quality ratings under one documented protocol.
+  unit: score_1_5
+  direction: higher
+  requires:
+  - audio
+  - listeners
+  - protocol
+  depends_on: []
+  status: planned

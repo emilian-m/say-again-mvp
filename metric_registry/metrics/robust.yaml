@@ -1,0 +1,75 @@
+category: ROBUST
+title: Robustness
+metrics:
+- id: ROBUST-001
+  version: 0.1.0
+  name: Noise impact
+  customer_question: How much did noise reduce success?
+  calculation: Clean success rate minus noisy success rate.
+  unit: percentage_points
+  direction: lower
+  requires:
+  - noise_pairs
+  depends_on:
+  - TASK-001
+  status: planned
+- id: ROBUST-002
+  version: 0.1.0
+  name: Noise recognition impact
+  customer_question: How much did noise increase recognition errors?
+  calculation: Noisy word error rate minus clean rate.
+  unit: percentage_points
+  direction: lower
+  requires:
+  - noise_pairs
+  depends_on:
+  - UNDER-001
+  status: planned
+- id: ROBUST-003
+  version: 0.1.0
+  name: Accent gap
+  customer_question: Did success vary across accents?
+  calculation: Reference accent success rate minus comparison rate. Identify both groups.
+  unit: percentage_points
+  direction: lower
+  requires:
+  - accent_pairs
+  depends_on:
+  - TASK-001
+  status: planned
+- id: ROBUST-004
+  version: 0.1.0
+  name: Speech speed impact
+  customer_question: Did speaking faster or slower affect success?
+  calculation: Baseline success rate minus changed speed rate.
+  unit: percentage_points
+  direction: lower
+  requires:
+  - speed_pairs
+  depends_on:
+  - TASK-001
+  status: planned
+- id: ROBUST-005
+  version: 0.1.0
+  name: Packet loss impact
+  customer_question: Did network problems reduce success?
+  calculation: Loss-free success rate minus impaired rate.
+  unit: percentage_points
+  direction: lower
+  requires:
+  - loss_pairs
+  depends_on:
+  - TASK-001
+  status: planned
+- id: ROBUST-006
+  version: 0.1.0
+  name: Silence handling
+  customer_question: Did the AI handle pauses correctly?
+  calculation: Trials following expected wait, prompt or disconnect behavior / eligible silence trials.
+  unit: percent
+  direction: higher
+  requires:
+  - silence_trials
+  - policy
+  depends_on: []
+  status: planned
