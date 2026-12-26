@@ -1,0 +1,93 @@
+# Issue #6 · Runner feasibility
+
+The **Runner feasibility** workflow runs one fictional German rescheduling call on
+`ubuntu-latest` using Docker Compose. Only manual dispatch is enabled. Run only
+reviewed, trusted revisions of both repositories. No hosted inference API is used.
+
+## Setup
+
+1. Make the workflow and both ci helpers available on the evaluator default branch
+   through the normal review process. Enable Actions, standard Linux hosted runners,
+   and the pinned checkout and upload-artifact actions. Confirm available minutes
+   and artifact storage for the private repository.
+2. Confirm read access to `emilian-m/say-again-sut-mvp` and availability of
+   `809f32ac6bf28a98f75efc96f752a6627ab08345`. The workflow pins this revision
+   from the [local acceptance record](implementation-acceptance-2026-12-20.md).
+   Review compatibility before changing the pin. The SUT needs its Dockerfile,
+   the Kerstin voice, the audio WebSocket protocol and session preparation.
+3. For a public SUT, leave `SUT_READ_TOKEN` unset. For a private SUT, create an
+   Actions secret named `SUT_READ_TOKEN` in the evaluator repository. Use a
+   fine-grained token limited to that SUT repository with read-only Contents
+   access and any required organization authorization. The evaluator's automatic
+   token normally lacks cross-repository private access. The secret is scoped to
+   the second checkout. Neither checkout persists Git credentials.
+4. Allow cold downloads of container images, OS and Python packages, Piper
+   voices, Ollama weights and Whisper weights. Local inference on a fresh VM
+   still needs these downloads. The workflow never uses a developer's model cache.
+5. Under **Actions → Runner feasibility → Run workflow**, choose a trusted
+   evaluator revision and the reference profile first. Download the artifact
+   after completion. Trigger lightweight separately if capacity is insufficient.
+
+| Profile | Shared caller, SUT and judge | CPU recognition |
+|---|---|---|
+| reference | qwen2.5:7b | Whisper small |
+| lightweight | qwen2.5:3b | Whisper base |
+
+Both use the existing Piper voices. The lighter profile changes evaluation
+behavior and needs separate validation. It does not reduce every image layer.
+Model tags can change. Treat the results as capacity observations for the
+recorded profile and revisions.
+
+## Reading the evidence
+
+The 20-minute job reserves up to one minute per checkout and limits the measured
+work to about 15 minutes total. The build, Ollama and SUT startup, real model
+preparation and one `scenarios/de_clear_formal.yaml` call share this budget.
+The summary records configured limits under `timeouts_seconds`. The job and
+measurement step allow 1,200 and 960 seconds. The sampler allows 900 seconds
+overall, including up to 480 for startup and 240 for preparation. By default
+the call allows 300 seconds and the judge 120. Response, Ollama and SUT operation
+limits default to 180 seconds each. Parent deadlines can cut these budgets short.
+The sampler checks time and disk before launching each stage and at completion.
+An unstarted stage has a null exit code and a stop reason. The sampler requests a stop
+below 512 MiB free on the root filesystem to leave room for evidence. Shutdown,
+export and upload run even after ordinary failures. Cancellation, a hard timeout,
+disk exhaustion or VM loss can prevent artifact recovery.
+
+The artifact name includes the profile, run ID and attempt. Retention is three days.
+
+- `summary.json` records selected models, revisions, logical CPUs, sampled peaks,
+  disk growth from the initial sample, minimum free space, elapsed time, stage
+  exit codes and stop reasons. Log signals are fixed keyword matches from Compose
+  output and can include false positives. Check the stage and exit code first.
+- `diagnostics.jsonl` contains approximately one sample per second from build
+  through evaluation. CPU measures busy ticks across the host as a percentage of
+  total capacity, excluding idle and I/O wait. RAM is MemTotal minus MemAvailable.
+  Disk values cover the root filesystem, assuming Docker uses that filesystem.
+  These host measurements include background work and may miss subsecond peaks.
+  Times exclude checkout, cleanup and artifact transfer. See Actions for total job time.
+- `preparation.json` records preparation stage and status when available.
+- `evaluation.json` and referenced WAV files are exported when a checkpoint exists.
+  The network-disabled exporter runs in the built evaluator image using Compose's
+  default project-service image name. It validates schema v2, removes configuration,
+  paths, raw errors, original warnings and extra slot metadata, filters common
+  credential and URL patterns in dialogue, and rebuilds mono PCM WAV headers.
+  It omits unreferenced files, model traces, raw service logs and response envelopes.
+  If filtering changes a turn's text, synthesis input or recognized speech,
+  the exporter withholds its WAV and records the omission in the report.
+  Invalid execution metadata or evidence references stop report export. Invalid
+  preparation records produce a separate diagnostic and do not block recovery.
+  The artifact retains synthetic dialogue and real synthesized speech. Text filtering
+  cannot anonymize audio. Never substitute production data.
+
+A successful measurement requires completed execution and exportable audio.
+A failed business task can still be a successful measurement. Missing clips
+remain unavailable. A running checkpoint after interruption is incomplete. If
+the build fails before an evaluator image exists, only host diagnostics may be
+available. No replay is generated by this workflow.
+
+## Offline checks
+
+Run `python -m unittest discover -s tests -p test_runner_feasibility.py` in the
+project environment. These checks use synthetic files and mocked Linux counters.
+They do not start Compose, fetch weights or validate remote Actions access.
