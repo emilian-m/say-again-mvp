@@ -26,7 +26,15 @@ Limits for local rendering are 500 turns, a 4 MiB report, 32 MiB of PCM, and
 
 Use the existing local Thorsten voice in voices/ for both roles at different speeds.
 The demo uses scripted German text and synthetic timestamps. It performs no evaluation.
-The report records scripted provenance so the player always shows Demo Data.
+The report records scripted provenance. **Scripted Demo** uses scripted times
+and indicates that no evaluation ran. **Measured Evaluation** shows recorded
+execution status, task outcome and evaluation timestamps, even for partial runs.
+
+The persistent **Synthetic Conversation** label identifies fictional dialogue
+in both scripted demos and measured feasibility artifacts. Ordinary local reports
+without synthetic provenance do not receive that label. Generated files named
+`replay.html` are ignored by Git at any depth. Choose an ignored directory such
+as `.artifacts/` for other filenames.
 The optional `--demo` flag remains available for other scripted fixtures.
 The generator refuses to overwrite an existing HTML file.
 

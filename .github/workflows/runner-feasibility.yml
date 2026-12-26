@@ -6,7 +6,7 @@ on:
         description: Local inference configuration
         type: choice
         required: true
-        default: reference
+        default: lightweight
         options:
           - reference
           - lightweight
@@ -101,6 +101,17 @@ jobs:
               --user "$(id -u):$(id -g)" --pull never --entrypoint /app/.venv/bin/python \
               -v "$PWD/ci/export.py:/export.py:ro" -v "$OUTPUT_DIR:/raw:ro" \
               -v "$RUNNER_TEMP/feasibility:/export" feasibility-evaluator -B /export.py
+          fi
+
+      - name: Generate offline replay from sanitized evidence
+        if: always() && runner.environment == 'github-hosted'
+        working-directory: evaluator
+        run: |
+          if [ -f "$RUNNER_TEMP/feasibility/evaluation.json" ]; then
+            docker run --rm --network none --read-only --cap-drop ALL \
+              --user "$(id -u):$(id -g)" --pull never --entrypoint /app/.venv/bin/python \
+              -v "$PWD/ci:/app/ci:ro" -v "$PWD/replay:/app/replay:ro" \
+              -v "$RUNNER_TEMP/feasibility:/export" feasibility-evaluator -B -m ci.generate_replay
           fi
 
       - name: Upload diagnostics and sanitized evidence

@@ -8,9 +8,11 @@
 :root{color-scheme:dark;--mint:#66edce;--muted:#b0bbcd;--line:#313c50}
 body{margin:auto;max-width:1080px;padding:0 4% 3rem;background:#0b101a;color:#f5f7fc;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
 header,.controls,.section,article,.identity{display:flex;align-items:center;gap:14px}
-header{height:78px;border-bottom:1px solid var(--line);font-size:21px;letter-spacing:-.7px}
+header{min-height:78px;flex-wrap:wrap;padding:10px 0;background:#0b101a;border-bottom:1px solid var(--line);font-size:21px;letter-spacing:-.7px}
 header svg{width:34px;color:var(--mint)}
-#demo{margin-left:auto;background:#173c39;color:var(--mint);padding:5px 12px;border-radius:20px;font:bold 13px system-ui;letter-spacing:0}
+header:has(#synthetic:not([hidden])){position:sticky;top:0;z-index:1}
+html{scroll-padding-top:130px}
+#synthetic{margin-left:auto;background:#173c39;color:var(--mint);padding:5px 12px;border-radius:20px;font:bold 13px system-ui;letter-spacing:0}
 small,p,time,.section span{color:var(--muted)}
 h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1px;margin:4px 0}
 .intro{margin:28px 0 22px}
@@ -48,9 +50,9 @@ h2{font-size:21px}
 @media(max-width:650px){.controls{gap:9px;padding:12px}input{order:-1;flex-basis:100%}output{flex:1;font-size:12px}button,select{padding:8px}#play{min-width:72px}.row{grid-template-columns:62px 1fr}.row span{grid-column:1/-1}.identity{flex-direction:column;gap:0}#caption{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M3 15v5m7-12v18M17 3v28M24 10v14m7-10v6"/></svg><b>Say-again</b><span id="demo" hidden>Demo Data</span></header>
+<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M3 15v5m7-12v18M17 3v28M24 10v14m7-10v6"/></svg><b>Say-again</b><span id="synthetic" hidden>Synthetic Conversation</span></header>
 <main>
-<div class="intro"><small>CONVERSATION REPLAY</small><h1></h1><p id="status"></p></div>
+<div class="intro"><small id="mode"></small><h1></h1><p id="status"></p></div>
 <div class="deck">
 <div class="stage">
 <article>
@@ -93,7 +95,7 @@ h2{font-size:21px}
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-const {turns, duration, title, status:execution, outcome, demo} = JSON.parse($('#data').textContent);
+const {turns, duration, title, status:execution, outcome, demo, synthetic} = JSON.parse($('#data').textContent);
 const clips = turns.filter(t => t.audio);
 const cards = [...document.querySelectorAll('article')];
 const play = $('#play'), seek = $('input'), speed = $('select'), list = $('#list');
@@ -104,7 +106,8 @@ const element = (tag, text) => {
   return node;
 };
 $('h1').textContent = title;
-$('#demo').hidden = !demo;
+$('#synthetic').hidden = !(synthetic || demo);
+$('#mode').textContent = demo ? 'Scripted Demo' : 'Measured Evaluation';
 if (demo) $('#timing').textContent = 'Scripted times follow the lengths of the synthetic speech clips.';
 $('#status').textContent = demo ? 'Synthetic German conversation · No evaluation performed' :
   'Execution: ' + execution + (execution==='completed' ? '' : ' (incomplete evaluation)') +
