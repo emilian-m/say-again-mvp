@@ -1,0 +1,76 @@
+name: Runner feasibility
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Local inference configuration
+        type: choice
+        required: true
+        default: reference
+        options:
+          - reference
+          - lightweight
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: feasibility
+      SUT_REVISION: 809f32ac6bf28a98f75efc96f752a6627ab08345
+      EVALUATOR_REVISION: ${{ github.sha }}
+      SUT_REPO_DIR: ${{ github.workspace }}/sut
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        timeout-minutes: 1
+        with:
+          path: evaluator
+          persist-credentials: false
+
+      - name: Check out reference SUT
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        timeout-minutes: 1
+        with:
+          repository: emilian-m/say-again-sut-mvp
+          ref: ${{ env.SUT_REVISION }}
+          path: sut
+          token: ${{ secrets.SUT_READ_TOKEN || github.token }}
+          persist-credentials: false
+
+      - name: Measure cold build, preparation and one call
+        working-directory: evaluator
+        timeout-minutes: 16
+        env:
+          PROFILE: ${{ inputs.profile }}
+          OUTPUT_DIR: ${{ runner.temp }}/raw
+        run: python3 ci/measure.py
+
+      - name: Stop services before exporting checkpoints
+        if: always()
+        working-directory: evaluator
+        run: timeout 20s docker compose --profile evaluator down --timeout 5 >/dev/null 2>&1
+
+      - name: Export synthetic evidence
+        if: always()
+        working-directory: evaluator
+        env:
+          OUTPUT_DIR: ${{ runner.temp }}/raw
+        run: |
+          if [ -d "$OUTPUT_DIR" ] && [ -d "$RUNNER_TEMP/feasibility" ]; then
+            docker run --rm --network none --read-only --cap-drop ALL \
+              --user "$(id -u):$(id -g)" --pull never --entrypoint /app/.venv/bin/python \
+              -v "$PWD/ci/export.py:/export.py:ro" -v "$OUTPUT_DIR:/raw:ro" \
+              -v "$RUNNER_TEMP/feasibility:/export" feasibility-evaluator -B /export.py
+          fi
+
+      - name: Upload diagnostics and sanitized evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: feasibility-${{ inputs.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/feasibility/
+          retention-days: 3
+          if-no-files-found: error

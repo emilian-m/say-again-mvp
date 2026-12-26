@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Say-again · Conversation replay</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#66edce;--muted:#b0bbcd;--line:#313c50}
+body{margin:auto;max-width:1080px;padding:0 4% 3rem;background:#0b101a;color:#f5f7fc;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header,.controls,.section,article,.identity{display:flex;align-items:center;gap:14px}
+header{height:78px;border-bottom:1px solid var(--line);font-size:21px;letter-spacing:-.7px}
+header svg{width:34px;color:var(--mint)}
+#demo{margin-left:auto;background:#173c39;color:var(--mint);padding:5px 12px;border-radius:20px;font:bold 13px system-ui;letter-spacing:0}
+small,p,time,.section span{color:var(--muted)}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1px;margin:4px 0}
+.intro{margin:28px 0 22px}
+.intro small{color:var(--mint);letter-spacing:2px;font-weight:650}
+p{margin:5px 0;font-size:14px}
+.deck{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#151e2d}
+.stage{display:grid;grid-template-columns:1fr 1fr}
+article{--ink:var(--mint);flex-direction:column;justify-content:center;padding:26px 8px 18px;gap:8px;background:radial-gradient(ellipse at 50% 25%,#21413f,transparent 74%)}
+article+article{--ink:#c2afff;border-left:1px solid var(--line);background:radial-gradient(ellipse at 50% 25%,#383052,transparent 74%)}
+.face{width:clamp(86px,14vw,126px);color:var(--ink);border-radius:50%;border:3px solid transparent;padding:5px}
+.talking .face{border-color:currentColor;box-shadow:0 0 26px #ffffff22;animation:nod 1.4s ease-in-out infinite alternate}
+.talking .mouth{transform-origin:center;transform-box:fill-box;animation:speak .21s infinite alternate}
+@keyframes nod{to{transform:translateY(-4px) rotate(3deg)}}
+@keyframes speak{to{transform:scaleY(3)}}
+article span{font-size:13px;color:var(--ink)}
+.wave{width:85%;height:46px;color:var(--ink)}
+#caption{display:grid;place-items:center;min-height:84px;text-align:center;padding:14px 6%;font-size:18px;background:#101826}
+.controls{padding:18px;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;background:#253246;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
+button:hover:enabled,select:hover{background:#374663}
+:focus-visible{outline:3px solid #ffd485;outline-offset:2px}
+button:disabled{opacity:.65;cursor:default}
+#play,#play:hover{background:var(--mint);color:#08231e;font-weight:700;min-width:94px}
+input{accent-color:var(--mint);flex:1;min-width:110px;cursor:pointer;height:30px}
+output,time{font:14px ui-monospace,monospace}
+.section{justify-content:space-between}
+h2{font-size:21px}
+#list{max-height:430px;overflow:auto;padding:5px}
+.row{display:grid;width:100%;grid-template-columns:68px 90px 1fr;text-align:left;background:transparent;border-radius:8px;gap:8px;padding:15px 10px}
+.row strong{color:var(--mint)}
+.row.bot strong{color:#c2afff}
+.row[aria-current]{background:#202d41;box-shadow:inset 3px 0 var(--mint)}
+.row small{display:block}
+#notice{color:#ffd485}
+@media(max-width:650px){.controls{gap:9px;padding:12px}input{order:-1;flex-basis:100%}output{flex:1;font-size:12px}button,select{padding:8px}#play{min-width:72px}.row{grid-template-columns:62px 1fr}.row span{grid-column:1/-1}.identity{flex-direction:column;gap:0}#caption{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M3 15v5m7-12v18M17 3v28M24 10v14m7-10v6"/></svg><b>Say-again</b><span id="demo" hidden>Demo Data</span></header>
+<main>
+<div class="intro"><small>CONVERSATION REPLAY</small><h1></h1><p id="status"></p></div>
+<div class="deck">
+<div class="stage">
+<article>
+<svg class="face" viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="50" r="50" fill="currentColor"/>
+<path fill="#164851" d="M12 83Q50 52 88 83Q50 117 12 83"/>
+<path stroke="#b86942" stroke-width="17" stroke-linecap="round" d="M50 57v15"/>
+<rect fill="#f1ac75" x="25" y="16" width="50" height="52" rx="24"/>
+<path fill="#292032" d="M25 47Q9 12 44 10Q79 3 76 43L63 26Q57 35 31 33Z"/>
+<g fill="#282131"><circle cx="40" cy="44" r="2.7"/><circle cx="60" cy="44" r="2.7"/><ellipse class="mouth" cx="50" cy="56" rx="6" ry="1.8"/></g>
+</svg>
+<div class="identity"><b>Caller</b><span>Ready</span></div><svg class="wave" viewBox="0 0 320 50" aria-hidden="true"></svg>
+</article>
+<article>
+<svg class="face" viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="50" r="50" fill="currentColor"/>
+<path stroke="#352859" stroke-width="5" d="M50 13v13"/><circle cx="50" cy="13" r="5" fill="#533794"/>
+<rect x="10" y="41" width="80" height="22" rx="9" fill="#513b8c"/>
+<rect x="17" y="24" width="66" height="55" rx="21" fill="white"/>
+<rect x="23" y="32" width="54" height="37" rx="15" fill="#231c42"/>
+<g fill="currentColor"><rect x="34" y="41" width="6" height="11" rx="3"/><rect x="60" y="41" width="6" height="11" rx="3"/><ellipse class="mouth" cx="50" cy="59" rx="6" ry="1.6"/></g>
+</svg>
+<div class="identity"><b>AI assistant</b><span>Ready</span></div><svg class="wave" viewBox="0 0 320 50" aria-hidden="true"></svg>
+</article>
+</div>
+<div id="caption" lang="de"></div>
+<div class="controls">
+<button id="restart" aria-label="Restart from beginning">↺</button>
+<button id="play">▶ Play</button>
+<input type="range" min="0" step="any" value="0" aria-label="Playback position in seconds">
+<output aria-live="off"></output>
+<select aria-label="Playback speed"><option value=".75">0.75×</option><option selected value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+</div></div>
+<p id="notice" role="status"></p>
+<p id="timing">Playback follows recorded clip lengths. Evaluation times show when the evaluator logged each turn.</p>
+<div class="section"><h2>Transcript</h2><span id="count"></span></div>
+<div id="list"></div>
+</main>
+<script type="application/json" id="data">__REPORT__</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const {turns, duration, title, status:execution, outcome, demo} = JSON.parse($('#data').textContent);
+const clips = turns.filter(t => t.audio);
+const cards = [...document.querySelectorAll('article')];
+const play = $('#play'), seek = $('input'), speed = $('select'), list = $('#list');
+const clock = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+const element = (tag, text) => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+};
+$('h1').textContent = title;
+$('#demo').hidden = !demo;
+if (demo) $('#timing').textContent = 'Scripted times follow the lengths of the synthetic speech clips.';
+$('#status').textContent = demo ? 'Synthetic German conversation · No evaluation performed' :
+  'Execution: ' + execution + (execution==='completed' ? '' : ' (incomplete evaluation)') +
+  '  ·  Task: ' + (outcome || 'unassessed');
+$('#count').textContent = clips.length + ' of ' + turns.length + ' turns with audio';
+if (!turns.length) list.textContent = 'No transcript recorded.';
+if (clips.length < turns.length) $('#notice').textContent = 'Unavailable audio is skipped. Transcript text is preserved.';
+const rows = turns.map(t => {
+  const row = element('button','');
+  row.className = 'row ' + t.speaker;
+  row.disabled = !t.audio;
+  const text = element('span', t.text);
+  text.lang = 'de';
+  const info = element('small', (demo ? 'Script +' : 'Evaluation +') + (t.timestamp_ms/1000).toFixed(3) + ' s · ' + t.state +
+    (t.audio ? '' : ' · Audio unavailable'));
+  info.lang = 'en';
+  text.append(info);
+  if (t.tts_input_text && t.tts_input_text !== t.text) text.append(element('small','TTS · ' + t.tts_input_text));
+  row.append(element('time', t.audio ? clock(t.start) : '—'),
+             element('strong', t.speaker === 'bot' ? 'Assistant' : 'Caller'), text);
+  row.onclick = () => load(t, 0, true);
+  list.append(row);
+  return row;
+});
+function waveform(card, t) {
+  const svg = card.querySelector('svg.wave');
+  svg.replaceChildren();
+  const peaks = t?.peaks || Array(80).fill(0);
+  const max = Math.max(1,...peaks);
+  peaks.forEach((value,i) => {
+    const bar = document.createElementNS(svg.namespaceURI,'rect');
+    const height = 3 + 43*value/max;
+    Object.entries({x:i*320/peaks.length,y:25-height/2,width:2.6,height,rx:1.3,fill:'currentColor',opacity:.34})
+      .forEach(([key,v]) => bar.setAttribute(key,v));
+    svg.append(bar);
+  });
+}
+let audio, current, frame, playing = false, bars = [];
+function tick() {
+  const position = current ? Math.min(current.duration,audio.currentTime) : 0;
+  const total = current ? current.start + position : 0;
+  seek.value = total;
+  const display = clock(total) + ' / ' + clock(duration);
+  if ($('output').textContent !== display) {
+    $('output').textContent = display;
+    seek.setAttribute('aria-valuetext', display);
+  }
+  bars.forEach((bar,i) => bar.setAttribute('opacity', i < bars.length*position/current.duration ? 1 : .34));
+  if (playing) frame = requestAnimationFrame(tick);
+}
+function show(on) {
+  playing = on;
+  play.textContent = on ? 'Ⅱ Pause' : '▶ Play';
+  cards.forEach((card,i) => {
+    const active = on && current.speaker === ['caller','bot'][i];
+    card.classList.toggle('talking',active);
+    card.querySelector('span').textContent = active ? 'Speaking' : on ? 'Listening' : 'Ready';
+  });
+  cancelAnimationFrame(frame);
+  tick();
+}
+function start() {
+  const source = audio;
+  source.play().catch(error => {
+    if (source !== audio || error.name === 'AbortError') return;
+    show(false);
+    $('#notice').textContent = 'Playback failed. Try another turn or browser.';
+  });
+}
+function load(t, offset, autoplay) {
+  audio?.pause();
+  current = t;
+  const source = audio = new Audio();
+  source.src = 'data:audio/wav;base64,' + t.audio;
+  source.playbackRate = Number(speed.value);
+  source.currentTime = offset;
+  source.onplaying = () => { if (audio === source && !source.paused) show(true); };
+  source.onpause = source.onwaiting = () => { if (audio === source) show(false); };
+  source.onended = () => {
+    if (source !== audio) return;
+    const next = clips[clips.indexOf(t)+1];
+    if (next) load(next,0,true);
+    else show(false);
+  };
+  $('#caption').textContent = t.tts_input_text || t.text;
+  rows.forEach(row => row.removeAttribute('aria-current'));
+  const row = rows[turns.indexOf(t)];
+  row.setAttribute('aria-current','true');
+  if (!list.contains(document.activeElement)) {
+    list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top - 12;
+  }
+  cards.forEach((card,i) => {
+    if (t.speaker === ['caller','bot'][i]) {
+      waveform(card,t);
+      bars = [...card.querySelectorAll('.wave rect')];
+    }
+  });
+  show(false);
+  if (autoplay) start();
+}
+cards.forEach((card,i) => waveform(card,clips.find(t => t.speaker === ['caller','bot'][i])));
+seek.max = duration;
+if (clips.length) {
+  load(clips[0],0,false);
+  play.onclick = () => {
+    if (audio.ended) load(clips[0],0,true);
+    else if (audio.paused) start();
+    else audio.pause();
+  };
+  $('#restart').onclick = () => load(clips[0],0,true);
+  speed.onchange = () => audio.playbackRate = Number(speed.value);
+  seek.oninput = () => {
+    const seconds = Number(seek.value);
+    const t = clips.find(c => seconds < c.start+c.duration) || clips.at(-1);
+    load(t,seconds-t.start,!audio.paused);
+  };
+} else {
+  for (const control of [seek,play,speed,$('#restart')]) control.disabled = true;
+  $('#caption').lang = 'en';
+  $('#caption').textContent = 'No playable audio available';
+  show(false);
+}
+</script></html>

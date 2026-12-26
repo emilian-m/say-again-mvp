@@ -1,0 +1,110 @@
+"""Offline schema-v2 conversation replay. Run with python -m replay."""
+import argparse
+import base64
+import io
+import json
+import math
+import re
+import struct
+import wave
+from pathlib import Path
+
+from sayagain.models import EvalReport
+
+MAX_AUDIO = 32 * 1024 * 1024
+
+
+def clip(directory, name, budget):
+    # Only direct run-local files, never URLs, absolute paths or symlinks.
+    if not name or not re.fullmatch(r"[a-zA-Z0-9_-]+\.wav", name):
+        return None
+    path = directory / name
+    try:
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > budget:
+            return None
+        with wave.open(str(path), "rb") as source:
+            frames, rate = source.getnframes(), source.getframerate()
+            if (source.getnchannels() != 1 or source.getsampwidth() != 2
+                    or not 8000 <= rate <= 48000 or not frames):
+                return None
+            # FFmpeg writing to pipe:1 uses 0xffffffff for unknown chunk sizes.
+            if frames == 0xffffffff // 2:
+                pcm = source.readframes(budget // 2)
+                frames = len(pcm) // 2
+            elif frames <= budget // 2:
+                pcm = source.readframes(frames)
+            else:
+                return None
+            if not frames or len(pcm) != frames * 2:
+                return None
+    except (OSError, EOFError, wave.Error, struct.error, ValueError, RuntimeError):
+        return None
+
+    # Rebuild the WAV so ancillary metadata never enters the replay.
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as target:
+        target.setparams((1, 2, rate, frames, "NONE", ""))
+        target.writeframes(pcm)
+    samples = memoryview(pcm).cast("h")
+    step = math.ceil(frames / 80)
+    peaks = [max(map(abs, samples[i:i+step])) for i in range(0, frames, step)]
+    return dict(duration=frames / rate, peaks=peaks,
+                audio=base64.b64encode(buffer.getvalue()).decode("ascii")), len(pcm)
+
+
+def timeline(directory, demo=False):
+    path = directory / "evaluation.json"
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 4 * 1024 * 1024:
+        raise ValueError("Invalid or oversized report")
+    raw = json.loads(path.read_bytes())
+    if not isinstance(raw, dict) or raw.get("schema_version") != 2:
+        raise ValueError("Expected schema v2")
+    report = EvalReport.model_validate(raw, strict=True)
+    # Older local fixtures predate the explicit provenance field.
+    demo = demo or report.configuration.get("scripted_demo") is True or (
+        report.run_id == "fictional-demo" and
+        report.caller_prompt_version == report.judge_prompt_version == "demo")
+    turns = []
+    elapsed, remaining = 0.0, MAX_AUDIO
+    for event in report.transcript.turns:
+        if not math.isfinite(event.timestamp_ms) or len(turns) >= 500:
+            raise ValueError("Invalid timestamp or too many turns")
+        turn = event.model_dump(include={"id", "speaker", "text", "timestamp_ms", "state",
+                                         "tts_input_text"})
+        turn.update(start=elapsed, duration=0)
+        result = clip(directory, event.audio_file, remaining)
+        if result:
+            data, size = result
+            remaining -= size
+            turn.update(data)
+            elapsed += data["duration"]
+        turns.append(turn)
+    return dict(title=report.scenario_name or "Conversation replay", demo=demo,
+                status=report.status, outcome=report.metrics.task_completion_status,
+                turns=turns, duration=elapsed)
+
+
+def render(data):
+    payload = json.dumps(data, allow_nan=False).replace("<", r"\u003c")
+    return Path(__file__).with_name("player.html").read_text(encoding="utf-8").replace(
+        "__REPORT__", payload)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path, help="Run directory containing evaluation.json")
+    parser.add_argument("--output", type=Path, default=Path("replay.html"))
+    parser.add_argument("--demo", action="store_true", help="Mark fictional demonstration data")
+    args = parser.parse_args()
+    if args.output.suffix.lower() != ".html":
+        parser.error("Choose an HTML output file")
+    try:
+        page = render(timeline(args.directory, args.demo))
+        with args.output.open("x", encoding="utf-8") as file:
+            file.write(page)
+    except (OSError, ValueError, RecursionError):
+        parser.error("Check the schema v2 report and choose a new writable output path")
+
+
+if __name__ == "__main__":
+    main()

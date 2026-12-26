@@ -1,0 +1,96 @@
+import base64
+import io
+import json
+import tempfile
+import unittest
+import wave
+from pathlib import Path
+
+from replay.__main__ import render, timeline
+
+
+class ReplayTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(dir=".")
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.run = self.root / "run"
+        self.run.mkdir()
+
+    def report(self, files, version=2):
+        turns = [dict(speaker="caller" if i % 2 == 0 else "bot",
+                      timestamp_ms=500+i, audio_file=name, text="Grüße </script><script>bad()")
+                 for i, name in enumerate(files)]
+        data = dict(schema_version=version, run_directory=".", run_id="run",
+                    started_at="now", status="timeout", caller_prompt_version="1",
+                    judge_prompt_version="1", transcript=dict(turns=turns),
+                    configuration={"unused": "private-trace"})
+        (self.run / "evaluation.json").write_text(json.dumps(data))
+        return timeline(self.run)
+
+    def wav(self, name, rate, frames):
+        path = self.run / name
+        with wave.open(str(path), "wb") as file:
+            file.setparams((1, 2, rate, frames, "NONE", ""))
+            file.writeframes(b"\x00\x40" * frames)
+        return path
+
+    def test_duration_and_piped_wav(self):
+        self.wav("a.wav", 22050, 11025)
+        path = self.wav("b.wav", 16000, 20000)
+        raw = bytearray(path.read_bytes())
+        raw[4:8] = raw[40:44] = b"\xff" * 4
+        path.write_bytes(raw)
+        data = self.report(["a.wav", "b.wav"])
+        first, second = data["turns"]
+        self.assertEqual(second["start"], 0.5)
+        self.assertEqual(second["timestamp_ms"], 501)
+        self.assertEqual(data["duration"], 1.75)
+        self.assertEqual(max(first["peaks"]), 16384)
+        with wave.open(io.BytesIO(base64.b64decode(second["audio"]))) as decoded:
+            self.assertEqual(decoded.getnframes(), 20000)
+
+    def test_partial_and_unsafe_references(self):
+        target = self.wav("../outside.wav", 16000, 8000)
+        (self.run / "link.wav").symlink_to(target.resolve())
+        path = self.wav("short.wav", 16000, 8000)
+        path.write_bytes(path.read_bytes()[:-2])
+        self.wav("last.wav", 16000, 4000)
+        data = self.report([None, "../outside.wav", "link.wav", "short.wav",
+                            "absent.wav", "https://invalid/a.wav", "last.wav"])
+        self.assertEqual(data["status"], "timeout")
+        self.assertIsNone(data["outcome"])
+        self.assertEqual([t["duration"] for t in data["turns"]], [0]*6 + [0.25])
+        self.assertEqual(data["turns"][-1]["start"], 0)
+        page = render(data)
+        self.assertNotIn("</script><script>bad", page)
+        self.assertNotIn("private-trace", page)
+        self.assertNotIn("https://invalid", page)
+        self.assertIn("Grüße", json.loads(page.split('id="data">')[1].split('</script>')[0])
+                      ["turns"][0]["text"])
+
+    def test_empty_and_wrong_version(self):
+        self.assertEqual(self.report([])["duration"], 0)
+        with self.assertRaises(ValueError):
+            self.report([], version=1)
+
+    def test_corrupt_chunk_does_not_block_next_clip(self):
+        (self.run / "broken.wav").write_bytes(
+            b"RIFF"+(12).to_bytes(4, "little")+b"WAVEJUNK"+(999).to_bytes(4, "little"))
+        self.wav("ok.wav", 16000, 8000)
+        data = self.report(["broken.wav", "ok.wav"])
+        self.assertEqual(data["duration"], 0.5)
+        self.assertNotIn("audio", data["turns"][0])
+        self.assertEqual(data["turns"][1]["start"], 0)
+
+    def test_scripted_provenance_without_flag(self):
+        self.assertFalse(self.report([])["demo"])
+        path = self.run / "evaluation.json"
+        report = json.loads(path.read_text())
+        report["configuration"]["scripted_demo"] = True
+        path.write_text(json.dumps(report))
+        self.assertTrue(timeline(self.run)["demo"])
+        report.update(configuration={}, run_id="fictional-demo",
+                      caller_prompt_version="demo", judge_prompt_version="demo")
+        path.write_text(json.dumps(report))
+        self.assertTrue(timeline(self.run)["demo"])
