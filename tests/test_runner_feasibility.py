@@ -2,6 +2,7 @@
 import io
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -163,6 +164,8 @@ class RunnerFeasibilityTests(unittest.TestCase):
                 env = dict(PROFILE="reference", RUNNER_TEMP=d, OUTPUT_DIR=str(Path(d)/"raw"),
                            EVALUATOR_REVISION="test", SUT_REVISION="test", CALL_TIMEOUT_SECONDS="450")
                 with (patch.object(measure.os, "environ", env),
+                      patch.object(measure, "require_hosted_runner"),
+                      patch.object(measure, "STEPS", [STEPS[1], STEPS[2]]),
                       patch.object(measure, "snapshot", side_effect=samples),
                       patch.object(measure.time, "sleep"),
                       patch.object(measure.time, "monotonic", side_effect=[0,0,0]+[elapsed]*6),
@@ -209,5 +212,115 @@ class RunnerFeasibilityTests(unittest.TestCase):
         self.assertEqual(limits["measurement_step"], int(job["steps"][2]["timeout-minutes"]) * 60)
         self.assertEqual(job["runs-on"], "ubuntu-latest")
         self.assertEqual(job["steps"][-1]["with"]["path"], "${{ runner.temp }}/feasibility/")
-        self.assertEqual([name for name, _ in STEPS], ["build", "startup", "prepare", "evaluate"])
+        self.assertEqual(job["steps"][2]["env"]["HOSTED_RUNNER_CONTEXT"], "${{ runner.environment }}")
+        self.assertEqual([name for name, _ in STEPS], [
+            "sdk_cleanup", "build_sut", "build_evaluator", "buildkit_cleanup",
+            "ollama_image", "ollama_model", "sut_startup", "prepare", "evaluate"])
+        step = job["steps"][2]
+        self.assertEqual(step["if"], "success() && runner.environment == 'github-hosted' && runner.os == 'Linux'")
+        shell = step["run"]
+        self.assertIn("paths=(/usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc)", shell)
+        self.assertIn('observe sdk_cleanup sudo -n rm -rf --one-file-system -- "${paths[@]}"', shell)
+        self.assertIn("observe buildkit_cleanup docker --context default builder prune --all --force", shell)
+        self.assertIn('realpath -m -- "$path"', shell)
+        self.assertIn('mountpoint -q -- "$path"', shell)
+        subprocess.run(["bash", "-n"], input=shell, text=True, check=True)
+        self.assertIsNone(STEPS[0][1])
+        self.assertIsNone(STEPS[3][1])
+        for _, command in STEPS:
+            if command:
+                self.assertEqual(command[:len(measure.COMPOSE)], measure.COMPOSE)
+                self.assertNotIn("prune", command)
+                self.assertNotIn("rm", command)
         self.assertIn("scenarios/de_clear_formal.yaml", STEPS[-1][1])
+
+    def test_runner_identity_fails_closed(self):
+        hosted = dict(GITHUB_ACTIONS="true", RUNNER_ENVIRONMENT="github-hosted",
+                      HOSTED_RUNNER_CONTEXT="github-hosted", RUNNER_OS="Linux")
+        for env in [{}, *[dict(hosted, **{key: "self-hosted"}) for key in hosted],
+                    dict(hosted, DOCKER_HOST="remote")]:
+            with (self.subTest(env=env), patch.object(measure.os, "environ", env),
+                  patch.object(measure.subprocess, "Popen") as launch):
+                with self.assertRaisesRegex(SystemExit, "Requires"):
+                    measure.main()
+                launch.assert_not_called()
+
+    def simulate(self, failure=None, stall=None):
+        with tempfile.TemporaryDirectory(dir=".") as d:
+            env = dict(PROFILE="reference", RUNNER_TEMP=d, OUTPUT_DIR=str(Path(d)/"raw"),
+                       EVALUATOR_REVISION="test", SUT_REVISION="test")
+            clock = 0
+            commands = []
+            stages = iter(name for name, args in STEPS if args)
+            statuses = io.StringIO("".join(f"{int(name == failure)}\n"
+                                           for name, args in STEPS if args is None))
+            messages = io.StringIO()
+            usage = iter([900, 900, 100])
+
+            def sample():
+                used = next(usage, 600)
+                return (100, 75, 100, used, 2 * measure.RESERVE - used)
+
+            def advance(seconds):
+                nonlocal clock
+                clock += 480 if commands[-1] == stall else 10
+
+            def start(args, **kwargs):
+                name = next(stages)
+                commands.append(name)
+                proc = launch.return_value
+                proc.stdout = io.BytesIO()
+                proc.returncode = int(name == failure)
+                proc.poll.return_value = None if name == stall else proc.returncode
+                return proc
+
+            with (patch.object(measure.os, "environ", env),
+                  patch.object(measure, "require_hosted_runner"),
+                  patch.object(measure, "snapshot", side_effect=sample),
+                  patch.object(measure.time, "sleep", side_effect=advance),
+                  patch.object(measure.time, "monotonic", side_effect=lambda: clock),
+                  patch.object(measure.sys, "stdin", statuses),
+                  patch.object(measure.sys, "stdout", messages),
+                  patch.object(measure.select, "select", return_value=([statuses], [], [])),
+                  patch.object(measure.os, "killpg") as kill,
+                  patch.object(measure.subprocess, "Popen", side_effect=start) as launch):
+                if failure or stall:
+                    with self.assertRaises(SystemExit):
+                        measure.main()
+                else:
+                    measure.main()
+                if stall:
+                    kill.assert_called_once_with(launch.return_value.pid, measure.signal.SIGTERM)
+                else:
+                    kill.assert_not_called()
+            summary = json.loads((Path(d)/"feasibility/summary.json").read_text())
+            return summary, messages.getvalue().splitlines(), launch.call_args_list
+
+    def test_cleanup_order_and_disk_accounting(self):
+        for failure in ("sdk_cleanup", "build_sut", "build_evaluator"):
+            with self.subTest(failure=failure):
+                summary, messages, _ = self.simulate(failure=failure)
+                self.assertEqual(messages, ["sdk_cleanup"])
+                self.assertEqual(list(summary["stages"])[-1], failure)
+        summary, _, calls = self.simulate(failure="buildkit_cleanup")
+        self.assertEqual(list(summary["stages"])[-1], "buildkit_cleanup")
+        self.assertEqual(len(calls), 2)
+        summary, messages, calls = self.simulate()
+        self.assertEqual(messages, ["sdk_cleanup", "buildkit_cleanup"])
+        self.assertEqual(list(summary["stages"]), list(dict(STEPS)))
+        self.assertEqual(summary["peak_disk_growth_bytes"], 0)
+        self.assertEqual(summary["post_cleanup_disk_used_bytes"], 100)
+        self.assertEqual(summary["post_cleanup_peak_disk_growth_bytes"], 500)
+        sdk = summary["stages"]["sdk_cleanup"]
+        self.assertEqual(sdk["disk_delta_bytes"], -800)
+        self.assertEqual(sdk["peak_disk_used_bytes"], 900)
+        self.assertEqual(sdk["min_disk_free_bytes"], 2 * measure.RESERVE - 900)
+        self.assertEqual(calls[3].args[0][-2], "470")
+        self.assertEqual(calls[4].args[0][-2], "460")
+
+    def test_shared_startup_deadline(self):
+        for stage in ("ollama_image", "ollama_model", "sut_startup"):
+            with self.subTest(stage=stage):
+                summary, _, _ = self.simulate(stall=stage)
+                self.assertEqual(list(summary["stages"])[-1], stage)
+                self.assertEqual(summary["stages"][stage]["stopped_by"], "startup_timeout")

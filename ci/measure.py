@@ -1,8 +1,11 @@
 """Standard-library Linux host sampler for the single-call Compose experiment."""
 import json
+import math
 import os
 from pathlib import Path
+import select
 import shutil
+import sys
 import signal
 import subprocess
 import threading
@@ -33,12 +36,27 @@ def configure_timeouts():
     return limits
 
 
+# None marks a workflow-owned interval. Only Compose commands run here.
 STEPS = [
-    ("build", ["build", "sut", "evaluator"]),
-    ("startup", ["up", "-d", "--wait", "--wait-timeout", str(STARTUP), "sut"]),
-    ("prepare", RUN + ["prepare"] + ENDPOINT),
-    ("evaluate", RUN + ["run", "scenarios/de_clear_formal.yaml"] + ENDPOINT),
+    ("sdk_cleanup", None),
+    ("build_sut", COMPOSE + ["build", "sut"]),
+    ("build_evaluator", COMPOSE + ["build", "evaluator"]),
+    ("buildkit_cleanup", None),
+    ("ollama_image", COMPOSE + ["pull", "ollama"]),
+    ("ollama_model", COMPOSE + ["up", "-d", "--wait", "ollama"]),
+    ("sut_startup", COMPOSE + ["up", "-d", "--wait", "sut"]),
+    ("prepare", COMPOSE + RUN + ["prepare"] + ENDPOINT),
+    ("evaluate", COMPOSE + RUN + ["run", "scenarios/de_clear_formal.yaml"] + ENDPOINT),
 ]
+
+
+def require_hosted_runner():
+    expected = {"GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted",
+                "HOSTED_RUNNER_CONTEXT": "github-hosted", "RUNNER_OS": "Linux"}
+    if any(os.environ.get(key) != value for key, value in expected.items()):
+        raise SystemExit("Requires a GitHub-hosted Linux Actions runner")
+    if any(os.environ.get(key) for key in ("DOCKER_HOST", "DOCKER_CONTEXT", "BUILDX_BUILDER")):
+        raise SystemExit("Requires the runner's default Docker builder")
 
 
 def snapshot():
@@ -78,6 +96,7 @@ def classify(stream, signals):
 
 
 def main():
+    require_hosted_runner()
     profile = os.environ["PROFILE"]
     model, whisper = PROFILES[profile]
     os.environ.update(OLLAMA_MODEL=model, WHISPER_MODEL=whisper)
@@ -95,27 +114,48 @@ def main():
     with (directory / "diagnostics.jsonl").open("w") as log:
         for stage, args in STEPS:
             begin = time.monotonic()
+            if stage == "ollama_image":
+                startup_deadline = begin + STARTUP
+            startup = stage in ("ollama_image", "ollama_model", "sut_startup")
+            observing = False
+            exit_code = None
+            first_used = None
             process = None
             reason = None
             signals = set()
             while True:
                 sample = snapshot()
-                elapsed = time.monotonic() - started
+                now = time.monotonic()
+                elapsed = now - started
                 cpu = cpu_percent(previous, sample)
                 previous = sample
                 _, _, ram, used, free = sample
+                if first_used is None:
+                    first_used = peak_used = used
+                    first_free = min_free = free
+                peak_used = max(peak_used, used)
+                min_free = min(min_free, free)
                 summary.update(peak_ram_used_bytes=max(summary["peak_ram_used_bytes"], ram),
                                peak_disk_used_bytes=max(summary["peak_disk_used_bytes"], used),
                                min_disk_free_bytes=min(summary["min_disk_free_bytes"], free),
                                elapsed_seconds=round(elapsed, 2))
+                if "post_cleanup_disk_used_bytes" in summary:
+                    growth = used - summary["post_cleanup_disk_used_bytes"]
+                    summary["post_cleanup_peak_disk_growth_bytes"] = max(
+                        summary["post_cleanup_peak_disk_growth_bytes"], growth)
                 if cpu is not None and (summary["peak_cpu_percent"] is None
                                         or cpu > summary["peak_cpu_percent"]):
                     summary["peak_cpu_percent"] = cpu
                 print(json.dumps(dict(stage=stage, seconds=round(elapsed, 2), cpu_percent=cpu,
                                       ram_bytes=ram, disk_used_bytes=used, disk_free_bytes=free)),
                       file=log, flush=True)
-                if elapsed >= BUDGET or free < RESERVE:
-                    reason = "time_budget" if elapsed >= BUDGET else "disk_reserve"
+                if elapsed >= BUDGET:
+                    reason = "time_budget"
+                elif free < RESERVE:
+                    reason = "disk_reserve"
+                elif startup and now >= startup_deadline:
+                    reason = "startup_timeout"
+                if reason:
                     if process is not None and process.poll() is None:
                         os.killpg(process.pid, signal.SIGTERM)
                         try:
@@ -124,20 +164,46 @@ def main():
                             os.killpg(process.pid, signal.SIGKILL)
                             process.wait()
                     break
+                if args is None and exit_code is None:
+                    # The guarded shell owns these operations and returns their status.
+                    if not observing:
+                        print(stage, flush=True)
+                        observing = True
+                    if select.select([sys.stdin], [], [], 1)[0]:
+                        status = sys.stdin.readline().strip()
+                        exit_code = int(status) if status.isdecimal() else 1
+                    # Sample once more after the workflow operation finishes.
+                    continue
+                if observing:
+                    break
                 if process is None:
-                    print(f"Starting {stage}", flush=True)
-                    process = subprocess.Popen(COMPOSE + args, start_new_session=True,
+                    if stage in ("ollama_model", "sut_startup"):
+                        remaining = math.ceil(startup_deadline - now)
+                        args = args[:-1] + ["--wait-timeout", str(remaining), args[-1]]
+                    print(f"Starting {stage}", file=sys.stderr, flush=True)
+                    process = subprocess.Popen(args, start_new_session=True,
                                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                     reader = threading.Thread(target=classify, args=(process.stdout, signals),
                                               daemon=True)
                     reader.start()
                 elif process.poll() is not None:
                     break
-                time.sleep(1)
+                time.sleep(min(1, startup_deadline - now) if startup else 1)
             if process is not None:
                 reader.join(timeout=2)
-            exit_code = process.returncode if process is not None else None
+                exit_code = process.returncode
+            if stage == "sdk_cleanup" and exit_code == 0 and not reason:
+                summary["post_cleanup_disk_used_bytes"] = used
+                summary["post_cleanup_disk_free_bytes"] = free
+                summary["post_cleanup_peak_disk_growth_bytes"] = 0
             summary["stages"][stage] = dict(seconds=round(time.monotonic() - begin, 2),
+                                            initial_disk_used_bytes=first_used,
+                                            final_disk_used_bytes=used,
+                                            initial_disk_free_bytes=first_free,
+                                            final_disk_free_bytes=free,
+                                            disk_delta_bytes=used - first_used,
+                                            peak_disk_used_bytes=peak_used,
+                                            min_disk_free_bytes=min_free,
                                             log_signals=sorted(signals),
                                             exit_code=exit_code, stopped_by=reason)
             summary["peak_disk_growth_bytes"] = summary["peak_disk_used_bytes"] - initial[3]

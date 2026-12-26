@@ -38,6 +38,22 @@ behavior and needs separate validation. It does not reduce every image layer.
 Model tags can change. Treat the results as capacity observations for the
 recorded profile and revisions.
 
+## Runner disk management
+
+The manual job targets a fresh GitHub-hosted Ubuntu VM. The sampler requires
+the Actions runner context and runner environment to agree on GitHub hosting,
+Linux and the default Docker builder. These checks trust Actions-provided
+metadata. Do not copy the job environment to a local shell.
+
+The guarded workflow step owns both cleanup commands. The Python sampler
+only signals each measurement interval and reads its exit status over pipes.
+It runs Compose commands directly and never deletes SDKs or prunes caches.
+Before building, the workflow removes only the unused Android SDK
+(`/usr/local/lib/android/sdk`), .NET (`/usr/share/dotnet`) and GHC
+(`/opt/ghc`) directories. Missing paths are harmless. Redirected paths or
+mount points abort the run. Only after both builds succeed does it prune
+unused default builder cache. Images and named volumes remain available.
+
 ## Reading the evidence
 
 The 20-minute job reserves up to one minute per checkout and limits the measured
@@ -45,7 +61,9 @@ work to about 15 minutes total. The build, Ollama and SUT startup, real model
 preparation and one `scenarios/de_clear_formal.yaml` call share this budget.
 The summary records configured limits under `timeouts_seconds`. The job and
 measurement step allow 1,200 and 960 seconds. The sampler allows 900 seconds
-overall, including up to 480 for startup and 240 for preparation. By default
+overall, including up to 480 for startup and 240 for preparation. The shared
+startup deadline starts before the Ollama image pull and is checked on every
+sample through SUT readiness. Each Compose wait gets only the remaining time. By default
 the call allows 300 seconds and the judge 120. Response, Ollama and SUT operation
 limits default to 180 seconds each. Parent deadlines can cut these budgets short.
 The sampler checks time and disk before launching each stage and at completion.
@@ -60,12 +78,23 @@ The artifact name includes the profile, run ID and attempt. Retention is three d
   disk growth from the initial sample, minimum free space, elapsed time, stage
   exit codes and stop reasons. Log signals are fixed keyword matches from Compose
   output and can include false positives. Check the stage and exit code first.
-- `diagnostics.jsonl` contains approximately one sample per second from build
+  `peak_disk_growth_bytes` uses the original pre-cleanup baseline.
+  After successful SDK removal, `post_cleanup_disk_used_bytes` and
+  `post_cleanup_disk_free_bytes` establish the workload baseline.
+  `post_cleanup_peak_disk_growth_bytes` measures peak growth from that point,
+  excluding earlier samples so SDK removal cannot mask workload demand.
+  Each stage records starting and ending used and free bytes, signed change in
+  used bytes (negative means space recovered), peak usage and minimum free space.
+  Separate stages cover SDK removal, each build, cache pruning, Ollama image
+  pull, Ollama startup including model pull, SUT startup, preparation and evaluation.
+  Whisper activity is included in SUT
+  startup or preparation. Host deltas do not isolate individual layer sizes.
+- `diagnostics.jsonl` contains approximately one sample per second from SDK removal
   through evaluation. CPU measures busy ticks across the host as a percentage of
   total capacity, excluding idle and I/O wait. RAM is MemTotal minus MemAvailable.
   Disk values cover the root filesystem, assuming Docker uses that filesystem.
   These host measurements include background work and may miss subsecond peaks.
-  Times exclude checkout, cleanup and artifact transfer. See Actions for total job time.
+  Times exclude checkout, shutdown, export and artifact transfer. See Actions for total job time.
 - `preparation.json` records preparation stage and status when available.
 - `evaluation.json` and referenced WAV files are exported when a checkpoint exists.
   The network-disabled exporter runs in the built evaluator image using Compose's

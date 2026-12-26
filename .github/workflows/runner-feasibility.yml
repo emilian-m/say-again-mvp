@@ -41,20 +41,57 @@ jobs:
           persist-credentials: false
 
       - name: Measure cold build, preparation and one call
+        if: success() && runner.environment == 'github-hosted' && runner.os == 'Linux'
+        shell: bash
         working-directory: evaluator
         timeout-minutes: 16
         env:
+          HOSTED_RUNNER_CONTEXT: ${{ runner.environment }}
           PROFILE: ${{ inputs.profile }}
           OUTPUT_DIR: ${{ runner.temp }}/raw
-        run: python3 ci/measure.py
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_ACTIONS" == true && "$RUNNER_ENVIRONMENT" == github-hosted ]]
+          [[ "$HOSTED_RUNNER_CONTEXT" == github-hosted && "$RUNNER_OS" == Linux ]]
+          [[ -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}${BUILDX_BUILDER:-}" ]]
+          paths=(/usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc)
+          for path in "${paths[@]}"; do
+            [[ "$(realpath -m -- "$path")" == "$path" ]]
+            if mountpoint -q -- "$path"; then exit 1; fi
+          done
+
+          # Keep one sampler across both cleanup intervals and all Compose stages.
+          coproc SAMPLER { exec python3 ci/measure.py; }
+          sampler_pid=$SAMPLER_PID
+          exec 3<&"${SAMPLER[0]}" 4>&"${SAMPLER[1]}"
+          observe() {
+            local stage pid status=0
+            read -r stage <&3
+            [[ "$stage" == "$1" ]]
+            shift
+            "$@" 3<&- 4>&- &
+            pid=$!
+            while kill -0 "$pid" 2>/dev/null; do
+              if ! kill -0 "$sampler_pid" 2>/dev/null; then
+                kill "$pid" 2>/dev/null || true
+                exit 1
+              fi
+              sleep 0.2
+            done
+            wait "$pid" || status=$?
+            printf '%s\n' "$status" >&4
+          }
+          observe sdk_cleanup sudo -n rm -rf --one-file-system -- "${paths[@]}"
+          observe buildkit_cleanup docker --context default builder prune --all --force
+          wait "$sampler_pid"
 
       - name: Stop services before exporting checkpoints
-        if: always()
+        if: always() && runner.environment == 'github-hosted'
         working-directory: evaluator
         run: timeout 20s docker compose --profile evaluator down --timeout 5 >/dev/null 2>&1
 
       - name: Export synthetic evidence
-        if: always()
+        if: always() && runner.environment == 'github-hosted'
         working-directory: evaluator
         env:
           OUTPUT_DIR: ${{ runner.temp }}/raw
@@ -67,7 +104,7 @@ jobs:
           fi
 
       - name: Upload diagnostics and sanitized evidence
-        if: always()
+        if: always() && runner.environment == 'github-hosted'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: feasibility-${{ inputs.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
