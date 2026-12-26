@@ -52,7 +52,7 @@ def clip(directory, name, budget):
                 audio=base64.b64encode(buffer.getvalue()).decode("ascii")), len(pcm)
 
 
-def timeline(directory, demo=False):
+def timeline(directory, demo=False, *, synthetic=False):
     path = directory / "evaluation.json"
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 4 * 1024 * 1024:
         raise ValueError("Invalid or oversized report")
@@ -79,7 +79,7 @@ def timeline(directory, demo=False):
             turn.update(data)
             elapsed += data["duration"]
         turns.append(turn)
-    return dict(title=report.scenario_name or "Conversation replay", demo=demo,
+    return dict(title=report.scenario_name or "Conversation replay", demo=demo, synthetic=synthetic or demo,
                 status=report.status, outcome=report.metrics.task_completion_status,
                 turns=turns, duration=elapsed)
 

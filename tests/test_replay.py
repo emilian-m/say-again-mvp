@@ -84,12 +84,15 @@ class ReplayTest(unittest.TestCase):
         self.assertEqual(data["turns"][1]["start"], 0)
 
     def test_scripted_provenance_without_flag(self):
-        self.assertFalse(self.report([])["demo"])
+        ordinary = self.report([])
+        self.assertFalse(ordinary["demo"])
+        self.assertFalse(ordinary["synthetic"])
         path = self.run / "evaluation.json"
         report = json.loads(path.read_text())
         report["configuration"]["scripted_demo"] = True
         path.write_text(json.dumps(report))
         self.assertTrue(timeline(self.run)["demo"])
+        self.assertTrue(timeline(self.run)["synthetic"])
         report.update(configuration={}, run_id="fictional-demo",
                       caller_prompt_version="demo", judge_prompt_version="demo")
         path.write_text(json.dumps(report))

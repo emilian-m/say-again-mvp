@@ -1,4 +1,5 @@
 """Offline checks with fabricated data only. No Docker or workflow execution."""
+import base64
 import io
 import json
 from pathlib import Path
@@ -12,6 +13,7 @@ import yaml
 
 from ci import measure
 from ci.export import export
+from ci.generate_replay import generate
 from ci.measure import classify, cpu_percent, snapshot, PROFILES, STEPS
 from sayagain.models import EvalReport
 
@@ -56,6 +58,62 @@ class RunnerFeasibilityTests(unittest.TestCase):
                 data = bytearray(path.read_bytes())
                 data[4:8] = data[40:44] = b"\xff" * 4
                 path.write_bytes(data)
+
+    def replay_data(self):
+        generate(self.out)
+        html = (self.out / "replay.html").read_text(encoding="utf-8")
+        self.assertNotIn("private", html)
+        self.assertNotIn("__REPORT__", html)
+        payload = html.split('<script type="application/json" id="data">', 1)[1]
+        data = json.loads(payload.split("</script>", 1)[0])
+        self.assertTrue(data["synthetic"])
+        self.assertFalse(data["demo"])
+        return data
+
+    def test_replay_embeds_exported_wavs_and_outcome(self):
+        self.clips()
+        self.save()
+        self.assertTrue(export(self.raw, self.out))
+        data = self.replay_data()
+        self.assertEqual((data["status"], data["outcome"]), ("completed", "failed"))
+        self.assertEqual([turn["timestamp_ms"] for turn in data["turns"]], [0, 5])
+        for turn, name in zip(data["turns"], ("turn00_caller.wav", "turn00_sut.wav")):
+            self.assertEqual(base64.b64decode(turn["audio"]), (self.out / name).read_bytes())
+        with self.assertRaises(FileExistsError):
+            generate(self.out)
+
+    def test_replay_interrupted_with_redacted_audio(self):
+        self.clips()
+        self.report.update(status="interrupted", metrics={})
+        self.report["transcript"]["turns"][0]["text"] = "Hallo https://private"
+        self.save()
+        self.assertFalse(export(self.raw, self.out))
+        data = self.replay_data()
+        self.assertEqual(data["status"], "interrupted")
+        self.assertIsNone(data["outcome"])
+        caller, bot = data["turns"]
+        self.assertEqual(caller["text"], "Hallo [redacted]")
+        self.assertNotIn("audio", caller)
+        self.assertIn("audio", bot)
+
+    def test_replay_without_checkpoint_or_turns(self):
+        generate(self.out)
+        self.assertFalse((self.out / "replay.html").exists())
+        self.report.update(status="running", metrics={}, transcript={"turns": []})
+        self.save()
+        self.assertFalse(export(self.raw, self.out))
+        self.assertEqual(self.replay_data()["turns"], [])
+
+    def test_replay_reserve_preserves_diagnostics(self):
+        self.save()
+        self.assertFalse(export(self.raw, self.out))
+        before = {p.name: p.read_bytes() for p in self.out.iterdir()}
+        with patch("ci.generate_replay.shutil.disk_usage") as disk:
+            disk.return_value.free = measure.RESERVE
+            with self.assertRaisesRegex(SystemExit, "disk reserve"):
+                generate(self.out)
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.out.iterdir()})
+        self.assertTrue(all("audio" not in t for t in self.replay_data()["turns"]))
 
     def test_completed_failed_task_and_piped_audio(self):
         self.save()
@@ -204,6 +262,16 @@ class RunnerFeasibilityTests(unittest.TestCase):
         self.assertEqual(list(spec["on"]), ["workflow_dispatch"])
         options = spec["on"]["workflow_dispatch"]["inputs"]["profile"]["options"]
         self.assertEqual(set(options), set(PROFILES))
+        self.assertEqual(spec["on"]["workflow_dispatch"]["inputs"]["profile"]["default"], "lightweight")
+        export_step, replay, upload = spec["jobs"]["measure"]["steps"][-3:]
+        self.assertIn("/export.py", export_step["run"])
+        self.assertIn("always()", replay["if"])
+        self.assertIn("always()", upload["if"])
+        for token in ("--network none", "--pull never", "feasibility:/export",
+                      "/app/replay:ro", "/app/ci:ro", "-m ci.generate_replay"):
+            self.assertIn(token, replay["run"])
+        self.assertNotIn("/raw", replay["run"])
+        subprocess.run(["bash", "-n"], input=replay["run"], text=True, check=True)
         job = spec["jobs"]["measure"]
         self.assertEqual(job["timeout-minutes"], "20")
         with patch.object(measure.os, "environ", {}):

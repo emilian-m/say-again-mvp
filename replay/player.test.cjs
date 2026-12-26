@@ -33,7 +33,8 @@ const turns = [
   { speaker:'bot', text:'Gerne', start:2.5, duration:2, audio:'UklGRg==', peaks:[4] },
 ].map(t => ({ ...t, state:'received', timestamp_ms:t.start*1000 }));
 const {window: player, $, media} = openPage({demo:true, turns, duration:4.5, status:'completed'});
-assert.equal($('#demo').hidden, false);
+assert.equal($('#synthetic').hidden, false);
+assert.equal($('#mode').textContent, 'Scripted Demo');
 assert.match($('#status').textContent,/No evaluation performed/);
 assert.match($('.row small').textContent,/Script/);
 assert.equal($('.row:nth-child(2)').disabled,true);
@@ -84,7 +85,26 @@ $('#restart').click();
 assert.ok($('article:first-child.talking'));
 player.close();
 
+for (const status of ['completed', 'interrupted']) {
+  const measured = openPage({synthetic:true, demo:false, status, duration:4.5,
+    outcome:status === 'completed' ? 'failed' : null,
+    turns:turns.map(t => ({...t, timestamp_ms:t.timestamp_ms + 1234}))});
+  const get = measured.$;
+  assert.equal(get('#mode').textContent, 'Measured Evaluation');
+  assert.equal(get('#synthetic').textContent, 'Synthetic Conversation');
+  assert.equal(get('#synthetic').hidden, false);
+  assert.match(get('#status').textContent, status === 'completed'
+    ? /Execution: completed.*Task: failed/ : /Execution: interrupted .*incomplete evaluation.*Task: unassessed/);
+  assert.match(get('.row small').textContent, /Evaluation \+1\.234 s/);
+  get('#play').click();
+  measured.media().finish();
+  assert.equal(get('#synthetic').hidden, false);
+  measured.window.close();
+}
+
 const empty = openPage({turns:[], duration:0, status:'running'});
+assert.equal(empty.$('#synthetic').hidden, true);
+assert.equal(empty.$('#mode').textContent, 'Measured Evaluation');
 assert.ok(empty.$('#play').disabled);
 assert.match(empty.$('#status').textContent,/incomplete/);
 empty.window.close();

@@ -19,3 +19,6 @@ secrets.yaml
 
 # Generated run evidence (audio, logs, JSON)
 /docs/evidence/
+
+# Standalone replay embeds conversation text and audio
+replay.html
