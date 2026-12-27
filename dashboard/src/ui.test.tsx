@@ -104,3 +104,92 @@ test("P1-01 and P1-04: show per-metric coverage and a single cross-batch regress
   const regression = screen.getByText("Regression rate").closest("tr")!;
   expect(regression.textContent).toMatch(/Batch 1 → Batch 2 · [\d.]+%/);
 });
+
+test("Hybrid keeps measured task results and simulated drill-downs separate", () => {
+  const measured = {
+    ...generate()[0],
+    demo: false,
+    id: "evaluated",
+    execution: "completed",
+    outcome: "failed" as const,
+    samples: { "TASK-002": [0, 1] as [number, number] },
+  };
+  render(<Dashboard evaluation={{ calls: [measured] }} />);
+  const mode = () =>
+    screen.getByLabelText("Dashboard mode") as HTMLSelectElement;
+  expect(mode().value).toBe("Hybrid");
+  const card = (name: string) =>
+    screen.getByText(name, { selector: ".kpis span" }).closest("button")!;
+  expect(card("Task completion").textContent).toContain("0%Measured");
+  expect(card("Say Again Rate").textContent).toContain("Simulated");
+  fireEvent.click(card("Say Again Rate"));
+  expect(screen.getByText(/Simulated · 250 source calls/)).toBeTruthy();
+  expect(screen.queryByText("evaluated")).toBeNull();
+  fireEvent.change(mode(), { target: { value: "Measured only" } });
+  fireEvent.click(screen.getByTitle("Overview"));
+  expect(card("Say Again Rate").textContent).toContain("Unavailable");
+  expect(screen.queryByText("Demo Data")).toBeNull();
+  fireEvent.change(mode(), { target: { value: "Simulated only" } });
+  expect(card("Task completion").textContent).toContain("Simulated");
+  expect(screen.getByText(/250 calls/)).toBeTruthy();
+});
+
+test("incomplete execution and missing judgments never trigger illustrative substitution", () => {
+  for (const execution of ["timeout", "completed"]) {
+    const run = {
+      ...generate()[0],
+      demo: false,
+      execution,
+      outcome: undefined,
+      samples: {},
+    };
+    render(<Dashboard evaluation={{ calls: [run] }} />);
+    expect(screen.getByRole("status").textContent).toContain(
+      execution === "timeout" ? "Evaluation error" : "Missing required",
+    );
+    expect(screen.queryByText("Demo Data")).toBeNull();
+    expect(
+      screen.getByText("Task completion", { selector: ".kpis span" })
+        .parentElement?.textContent,
+    ).toContain("Unavailable");
+    cleanup();
+  }
+});
+
+test("task KPI opens successful evidence while Needs attention excludes it", () => {
+  const run = {
+    ...generate()[0],
+    demo: false,
+    id: "judged-success",
+    execution: "completed",
+    outcome: "completed" as const,
+    samples: { "TASK-002": [1, 1] as [number, number] },
+    judge: "Termin bestätigt",
+  };
+  render(<Dashboard evaluation={{ calls: [run] }} />);
+  fireEvent.click(
+    screen.getByText("Task completion", { selector: ".kpis span" }),
+  );
+  fireEvent.click(screen.getByText("judged-success"));
+  expect(screen.getByRole("dialog").textContent).toContain("Termin bestätigt");
+  fireEvent.click(screen.getByLabelText("Close"));
+  fireEvent.click(screen.getByTitle("Overview"));
+  fireEvent.click(screen.getByText("Unresolved or partial tasks"));
+  expect(screen.queryByText("judged-success")).toBeNull();
+});
+test("timeout chart counts one technical failure without a raw status slice", () => {
+  const run = {
+    ...generate()[0],
+    demo: false,
+    execution: "timeout",
+    outcome: undefined,
+    samples: {},
+  };
+  const { container } = render(<Dashboard evaluation={{ calls: [run] }} />);
+  const labels = Array.from(
+    container.querySelectorAll(".legend"),
+    (el) => el.textContent,
+  );
+  expect(labels).toContain("Technical failure1");
+  expect(labels).not.toContain("timeout1");
+});

@@ -329,7 +329,7 @@ section {
   display: grid;
   grid-template-columns: 45% 1fr 30px;
 }
-.barrow span,
+.barrow span:last-of-type,
 .barrow b {
   height: 7px;
   background: var(--bg);

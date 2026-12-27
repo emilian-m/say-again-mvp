@@ -38,7 +38,35 @@ import { Explorer, MetricDetail, Transcript } from "./Details";
 import { Overview } from "./Overview";
 import "./style.css";
 
+import { fromV2 } from "./adapter";
+import { modes, resolveMetric, type Mode } from "./provenance";
+
 const dataset = generate();
+type Evaluation = { calls: Call[]; notice?: string; scripted?: boolean };
+function embeddedEvaluation(): Evaluation | undefined {
+  const input = document.getElementById("evaluation");
+  if (!input) return;
+  if (input.dataset.scripted === "true")
+    return {
+      calls: [],
+      scripted: true,
+      notice: "Scripted conversation · No evaluation performed.",
+    };
+  try {
+    return { calls: [fromV2(input.textContent)] };
+  } catch {
+    return { calls: [], notice: "Invalid evaluation · Results unavailable." };
+  }
+}
+const evaluation = embeddedEvaluation();
+const frame = document.querySelector<HTMLIFrameElement>("#replay");
+function savedTheme() {
+  try {
+    return localStorage.theme === "dark";
+  } catch {
+    return false;
+  }
+}
 const pages = [
   "Overview",
   "Metrics Explorer",
@@ -88,16 +116,27 @@ function Modal({
     </dialog>
   );
 }
-function App({ calls }: { calls: Call[] }) {
+function App({
+  calls,
+  mode,
+  change,
+  evaluation,
+}: {
+  calls: Call[];
+  mode: Mode;
+  change: (mode: Mode) => void;
+  evaluation?: Evaluation;
+}) {
   const nav = useNavigate(),
     loc = useLocation(),
     page = Math.max(0, paths.indexOf(loc.pathname));
-  const requested = new URLSearchParams(loc.search).get("metric") || "";
+  const params = new URLSearchParams(loc.search);
+  const requested = params.get("metric") || "";
   const id =
     page === 3 && (metric(requested) || kpis.includes(requested))
       ? requested
       : "";
-  const [dark, setDark] = useState(localStorage.theme === "dark"),
+  const [dark, setDark] = useState(savedTheme),
     [collapsed, collapse] = useState(false),
     [mobile, menu] = useState(false),
     [show, toggle] = useState(false);
@@ -125,13 +164,35 @@ function App({ calls }: { calls: Call[] }) {
   const data = select(calls, f).sort(
     (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id),
   );
-  const drill = (id: string) => {
+  const drill = (id: string, unresolved = false) => {
     open(undefined);
     search("");
-    nav("/conversations?metric=" + id);
+    nav("/conversations?metric=" + id + (unresolved ? "&unresolved=1" : ""));
   };
-  const view = { data, open, inspect: open, drill };
-  const filtered = (id ? affected(data, id) : data).filter((c) =>
+  const run = evaluation?.calls[0];
+  const failed = run && (run.execution !== "completed" || !!run.error);
+  const active = Object.values(f).filter(Boolean).length;
+  const examples =
+    mode === "Hybrid" &&
+    !active &&
+    !failed &&
+    (evaluation?.scripted || run?.outcome)
+      ? dataset
+      : [];
+  const sources = new Map<string, ReturnType<typeof resolveMetric>>();
+  function resolve(key: string) {
+    if (!sources.has(key)) sources.set(key, resolveMetric(data, examples, key));
+    return sources.get(key)!;
+  }
+  const view = { data, open, inspect: open, drill, resolve };
+  const unresolved = id === "TASK-002" && params.get("unresolved") === "1";
+  const evidence =
+    id === "TASK-002" && !unresolved
+      ? resolve(id).calls.filter((c) => c.samples[id] != null)
+      : id
+        ? affected(resolve(id).calls, id)
+        : data;
+  const filtered = evidence.filter((c) =>
     [
       c.id,
       c.scenario,
@@ -143,8 +204,7 @@ function App({ calls }: { calls: Call[] }) {
       .toLowerCase()
       .includes(q.toLowerCase()),
   );
-  const active = Object.values(f).filter(Boolean).length;
-  const demo = calls.some((c) => c.demo);
+  const demo = calls.some((c) => c.demo) || examples.length > 0;
   return (
     <div
       className={
@@ -254,7 +314,11 @@ function App({ calls }: { calls: Call[] }) {
           <button
             aria-label="Switch theme"
             onClick={() => {
-              localStorage.theme = dark ? "light" : "dark";
+              try {
+                localStorage.theme = dark ? "light" : "dark";
+              } catch {
+                /* Storage can be disabled on file URLs. */
+              }
               setDark(!dark);
             }}
           >
@@ -262,6 +326,51 @@ function App({ calls }: { calls: Call[] }) {
           </button>
         </header>
         <div className="body">
+          <div className="controls">
+            {frame && (
+              <button
+                onClick={() => {
+                  document.getElementById("root")!.hidden = true;
+                  frame.hidden = false;
+                  frame.focus();
+                }}
+              >
+                ← Back to replay
+              </button>
+            )}
+            <label>
+              Dashboard mode
+              <select
+                value={mode}
+                onChange={(e) => {
+                  if (id) nav("/conversations");
+                  change(e.target.value as Mode);
+                }}
+              >
+                {modes.map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {evaluation?.notice && <p role="status">{evaluation.notice}</p>}
+          {run && (
+            <p role="status">
+              Synthetic Conversation · Execution {run.execution} · Task{" "}
+              {run.outcome ?? "unassessed"}
+              {failed
+                ? " · Evaluation error or incomplete run"
+                : !run.outcome
+                  ? " · Missing required task evidence"
+                  : ""}
+            </p>
+          )}
+          {examples.length > 0 && (
+            <p>
+              Simulated metrics use a separate set of {examples.length}{" "}
+              fictional calls. Run filters hide these examples.
+            </p>
+          )}
           <div className="row">
             <h1>{pages[page]}</h1>
             <button aria-expanded={show} onClick={() => toggle(!show)}>
@@ -269,13 +378,15 @@ function App({ calls }: { calls: Call[] }) {
               Filters {active || ""}
             </button>
           </div>
-          <p>
-            {demo
-              ? "Synthetic measurements · Illustrative only, including planned metrics. "
-              : ""}
-            {data.length} calls · {data.filter((c) => c.outcome).length} judged
-            · {safetyCoverage(data)} safety reviewed · — unavailable
-          </p>
+          {calls.length > 0 && (
+            <p>
+              {calls[0]?.demo
+                ? "Simulated · Illustrative only, including planned metrics. "
+                : "Measured results · "}
+              {data.length} calls · {data.filter((c) => c.outcome).length}{" "}
+              judged · {safetyCoverage(data)} safety reviewed · — unavailable
+            </p>
+          )}
           {(show || active > 0) && (
             <div className="controls">
               {filters.map((key) =>
@@ -305,7 +416,18 @@ function App({ calls }: { calls: Call[] }) {
               <button onClick={() => set({})}>Reset</button>
             </div>
           )}
-          {!data.length && <p role="status">No calls match these filters.</p>}
+          {!data.length && !id && (
+            <p role="status">
+              {active
+                ? "No calls match these filters."
+                : "No measured calls loaded. Select Simulated only to explore the full demo."}
+            </p>
+          )}
+          {id && (
+            <p>
+              {resolve(id).source} · {resolve(id).calls.length} source calls
+            </p>
+          )}
           {page === 0 && <Overview {...view} />}
           {page === 1 && <Explorer {...view} />}
           {(page === 2 || page === 3) && (
@@ -320,8 +442,7 @@ function App({ calls }: { calls: Call[] }) {
                 {filtered.length} calls{" "}
                 {id && (
                   <button onClick={() => nav("/conversations")}>
-                    {id === "TASK-002" ? "Unresolved tasks" : name(id)}{" "}
-                    <X size={14} />
+                    {unresolved ? "Unresolved tasks" : name(id)} <X size={14} />
                   </button>
                 )}
               </div>
@@ -336,7 +457,11 @@ function App({ calls }: { calls: Call[] }) {
       {detail && (
         <Modal close={() => open(undefined)}>
           {typeof detail === "string" ? (
-            <MetricDetail id={detail} data={data} drill={drill} />
+            <MetricDetail
+              id={detail}
+              data={resolve(detail).calls}
+              drill={drill}
+            />
           ) : (
             <Transcript c={detail} id={id} />
           )}
@@ -345,7 +470,18 @@ function App({ calls }: { calls: Call[] }) {
     </div>
   );
 }
-export function Dashboard({ calls = dataset }: { calls?: Call[] }) {
+export function Dashboard({
+  calls = dataset,
+  evaluation,
+}: {
+  calls?: Call[];
+  evaluation?: Evaluation;
+}) {
+  const [mode, change] = useState<Mode>("Hybrid");
+  if (evaluation)
+    calls = mode === "Simulated only" ? dataset : evaluation.calls;
+  else if (mode === "Measured only") calls = calls.filter((c) => !c.demo);
+  else if (mode === "Simulated only") calls = dataset;
   if (calls.some((c) => c.demo) && calls.some((c) => !c.demo))
     return (
       <div className="app">
@@ -356,9 +492,25 @@ export function Dashboard({ calls = dataset }: { calls?: Call[] }) {
     );
   return (
     <HashRouter>
-      <App calls={calls} />
+      <App
+        key={mode}
+        calls={calls}
+        mode={mode}
+        change={change}
+        evaluation={evaluation}
+      />
     </HashRouter>
   );
 }
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<Dashboard />);
+if (root) {
+  const app = createRoot(root);
+  function showResults() {
+    if (frame) frame.hidden = true;
+    root!.hidden = false;
+    app.render(<Dashboard evaluation={evaluation} />);
+    if (frame) root!.focus();
+  }
+  if (frame) window.addEventListener("show-results", showResults);
+  else showResults();
+}

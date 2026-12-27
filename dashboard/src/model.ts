@@ -33,6 +33,7 @@ export type Call = {
   variant?: string;
   caseId?: number;
   execution: string;
+  botTurns?: number;
   error?: string;
   outcome?: "completed" | "partial" | "failed";
   turns: Turn[];

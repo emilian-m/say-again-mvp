@@ -1,3 +1,5 @@
+import { resolveMetric } from "./provenance";
+import { outcomeCategory } from "./analytics";
 import { test, expect } from "vitest";
 import { generate } from "./synthetic";
 import { value, select, affected, matched, change } from "./analytics";
@@ -100,4 +102,129 @@ test("v2 requires judgment evidence and never infers latency from zero defaults"
       "TASK-002",
     ),
   ).toBe(100);
+});
+
+test("positive terminal timers are measured independently of task evidence", () => {
+  const report = {
+    schema_version: 2,
+    run_id: "timer",
+    started_at: "2026-01-01",
+    status: "completed",
+    stage: "finished",
+    ended_at: "2026-01-01T10:00:00Z",
+    transcript: { turns: [] },
+    metrics: { duration_ms: 25, judge_duration_ms: 0, total_duration_ms: 40 },
+  };
+  expect(fromV2(report).samples).toEqual({ "PERF-001": 25, "PERF-003": 40 });
+  expect(fromV2({ ...report, status: "timeout" }).samples).toEqual({});
+  expect(fromV2({ ...report, stage: "judge" }).samples).toEqual({});
+  expect(fromV2({ ...report, ended_at: null }).samples).toEqual({
+    "PERF-001": 25,
+  });
+});
+
+const judged = {
+  schema_version: 2,
+  run_id: "example",
+  status: "completed",
+  stage: "finished",
+  started_at: "2026-01-01",
+  metrics: {
+    task_completion_status: "completed",
+    task_completion_evidence: ["Termin bestätigt"],
+    task_completion_turn_ids: ["b"],
+    iteration_count: 1,
+    misunderstood_phrase_count: 0,
+  },
+  transcript: {
+    turns: [
+      {
+        speaker: "caller",
+        state: "sent",
+        text: "Termin?",
+        timestamp_ms: 0,
+        id: "a",
+      },
+      {
+        speaker: "bot",
+        state: "received",
+        text: "Termin bestätigt",
+        timestamp_ms: 1000,
+        id: "b",
+      },
+    ],
+  },
+};
+test("measured effort takes priority, including judged zero and unavailable counts", () => {
+  const run = fromV2(judged);
+  expect(run.samples).toMatchObject({ "EFFORT-001": 0, "EFFORT-009": 1 });
+  for (const id of ["EFFORT-001", "EFFORT-009"]) {
+    expect(resolveMetric([run], calls, id).source).toBe("Measured");
+    const missing = fromV2({
+      ...judged,
+      metrics: {
+        ...judged.metrics,
+        iteration_count: 0,
+        misunderstood_phrase_count: null,
+      },
+    });
+    expect(resolveMetric([missing], calls, id).source).toBe("Unavailable");
+  }
+  expect(
+    fromV2({
+      ...judged,
+      metrics: { ...judged.metrics, misunderstood_phrase_count: 1 },
+    }).samples["EFFORT-001"],
+  ).toBe(1);
+  expect(fromV2({ ...judged, status: "evaluation_error" }).samples).toEqual({});
+});
+test("unpaired bot turns and generated callers cannot establish complete exchanges", () => {
+  const [caller, bot] = judged.transcript.turns;
+  for (const turns of [
+    [bot],
+    [{ ...caller, state: "generated" }, bot],
+    [bot, caller],
+  ]) {
+    const run = fromV2({ ...judged, transcript: { turns } });
+    expect(run.botTurns).toBe(1);
+    expect(run.samples["EFFORT-009"]).toBeUndefined();
+  }
+});
+test("redaction placeholders alone cannot establish task support", () => {
+  const evidence = (text: string) =>
+    fromV2({
+      ...judged,
+      metrics: { ...judged.metrics, task_completion_evidence: [text] },
+    });
+  expect(evidence(" [redacted] [REDACTED] ").outcome).toBeUndefined();
+  expect(evidence("Termin [redacted]").outcome).toBe("completed");
+  expect(
+    fromV2({
+      ...judged,
+      transcript: {
+        turns: [{ ...judged.transcript.turns[1], text: "[redacted]" }],
+      },
+    }).outcome,
+  ).toBeUndefined();
+});
+test("execution categories keep technical and judgment failures separate from task failure", () => {
+  for (const [status, category] of Object.entries({
+    timeout: "Technical failure",
+    execution_error: "Technical failure",
+    caller_error: "Technical failure",
+    evaluation_error: "Evaluation error",
+    evaluation_timeout: "Evaluation error",
+    interrupted: "Incomplete",
+    running: "Incomplete",
+  })) {
+    expect(outcomeCategory(fromV2({ ...judged, status }))).toBe(category);
+  }
+  expect(
+    outcomeCategory(
+      fromV2({
+        ...judged,
+        metrics: { ...judged.metrics, task_completion_status: "failed" },
+      }),
+    ),
+  ).toBe("failed");
 });

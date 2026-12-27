@@ -53,3 +53,30 @@ change speed, pause, restart and confirm that the highlighted speaker and German
 caption follow the audible clip through the final turn. With a long transcript,
 activate a turn using the keyboard and check that focus stays visible as playback
 advances. Check for unwanted clock announcements with a screen reader.
+
+## Offline replay and dashboard
+
+Use a sanitized synthetic feasibility export containing `evaluation.json` and
+its approved WAVs, or generate the scripted fixture above. The packager reads
+the report automatically. It does not sanitize arbitrary recordings or text.
+From the repository root with the existing Python and dashboard environments:
+
+```sh
+(cd dashboard && npm run build && ./node_modules/.bin/vite build --config vite.offline.ts)
+python -m replay.bundle .artifacts/replay-demo --output .artifacts/say-again-demo.html
+```
+
+Replace the input directory with the sanitized export for measured results.
+Choose a new output filename each time. Open the HTML directly, play through
+the last clip or choose **View results**, then use **Back to replay**.
+The file contains the dialogue and speech. Share only approved demo material.
+
+Hybrid shows supported task judgments, positive terminal timers and effort
+counts. A reported bot turn counts as a verified exchange only when it follows
+a sent caller turn and the received pairs reconcile with the reported total.
+A judged zero misunderstandings remains zero. Placeholder-only evidence cannot
+establish task completion. Missing judgments and failed evaluations remain visible. Illustrations
+for unmapped metrics use a separate 250-call cohort. Run filters hide these
+illustrations. Measured only excludes that cohort. Simulated only explores it
+independently. Scripted playback has no measured evaluation.
+The normal dashboard build retains its GitHub Pages base path.

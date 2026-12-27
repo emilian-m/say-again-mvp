@@ -288,6 +288,25 @@ export function format(id: string, x: number | null) {
     (suffix[unit] ?? "")
   );
 }
+export function outcomeCategory(c: Call) {
+  if (c.outcome) return c.outcome;
+  switch (c.execution) {
+    case "timeout":
+    case "caller_error":
+    case "execution_error":
+    case "Technical failure":
+      return "Technical failure";
+    case "evaluation_timeout":
+    case "evaluation_error":
+      return "Evaluation error";
+    case "completed":
+    case "Completed":
+      return c.error ? "Evaluation error" : "Unjudged";
+    default:
+      return "Incomplete";
+  }
+}
+
 export function affected(data: Call[], id: string) {
   if (id === "total") return data;
   if (metric(id)?.unit === "count" && id !== "REC-003")

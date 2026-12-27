@@ -18,10 +18,17 @@ const report = z.object({
   schema_version: z.literal(2),
   run_id: identifier,
   started_at: field,
+  stage: field.optional(),
+  ended_at: field.nullish(),
   status: field,
   scenario_name: field.nullish(),
   error: field.nullish(),
   metrics: z.object({
+    iteration_count: z.number().int().nonnegative().optional(),
+    misunderstood_phrase_count: z.number().int().nonnegative().nullish(),
+    duration_ms: z.number().nonnegative().optional(),
+    judge_duration_ms: z.number().nonnegative().optional(),
+    total_duration_ms: z.number().nonnegative().optional(),
     task_completion_status: z
       .enum(["completed", "partial", "failed"])
       .nullish(),
@@ -32,6 +39,7 @@ const report = z.object({
     turns: z.array(
       z.object({
         id: identifier,
+        state: z.enum(["generated", "sent", "received"]).optional(),
         speaker: z.enum(["caller", "bot"]),
         timestamp_ms: z.number().nonnegative(),
         text: field,
@@ -79,26 +87,60 @@ export function fromV2(
   const ids = new Set(turns.map((t) => t.id));
   if (ids.size !== turns.length) throw new Error("Duplicate turn ID");
   const citations = m.task_completion_turn_ids;
+  const substantive = (text: string) =>
+    !!text.replace(/\[redacted\]/gi, "").trim();
   const outcome =
     r.status === "completed" &&
+    !r.error &&
     citations.length &&
     citations.every((id) => ids.has(id)) &&
-    m.task_completion_evidence.some((e) => e.trim())
+    turns.some((t) => citations.includes(t.id) && substantive(t.text)) &&
+    m.task_completion_evidence.some(substantive)
       ? (m.task_completion_status ?? undefined)
       : undefined;
   const success = Number(outcome === "completed");
+  const samples: Call["samples"] = outcome
+    ? { "TASK-001": success, "TASK-002": [success, 1] }
+    : {};
+  if (r.status === "completed" && !r.error && r.stage === "finished") {
+    // Checkpoint iteration_count counts bot turns, including unpaired ones.
+    const pairs = turns.filter(
+      (t, i) =>
+        t.speaker === "bot" &&
+        t.state === "received" &&
+        turns[i - 1]?.speaker === "caller" &&
+        turns[i - 1].state === "sent",
+    ).length;
+    if (
+      pairs > 0 &&
+      pairs === m.iteration_count &&
+      pairs === turns.filter((t) => t.speaker === "bot").length
+    )
+      samples["EFFORT-009"] = pairs;
+    // The runner assigns this nullable count only after the judge returns.
+    if (
+      m.misunderstood_phrase_count != null &&
+      turns.some((t) => t.speaker === "bot" && substantive(t.text))
+    )
+      samples["EFFORT-001"] = m.misunderstood_phrase_count;
+    if (m.duration_ms) samples["PERF-001"] = m.duration_ms;
+    if (m.judge_duration_ms) samples["PERF-002"] = m.judge_duration_ms;
+    if (r.ended_at && m.total_duration_ms)
+      samples["PERF-003"] = m.total_duration_ms;
+  }
   return {
     demo: false,
     id: r.run_id,
     date: r.started_at.slice(0, 10),
     scenario: r.scenario_name ?? undefined,
     execution: r.status,
+    botTurns: m.iteration_count,
     error: r.error ?? undefined,
     turns,
     outcome,
     judge: m.task_completion_evidence.join(" "),
     citations,
     findings: [],
-    samples: outcome ? { "TASK-001": success, "TASK-002": [success, 1] } : {},
+    samples,
   };
 }
