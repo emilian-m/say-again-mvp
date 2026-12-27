@@ -6,7 +6,7 @@ reviewed, trusted revisions of both repositories. No hosted inference API is use
 
 ## Setup
 
-1. Make the workflow and both ci helpers available on the evaluator default branch
+1. Make the workflow, CI helpers, replay package, dashboard and branding available on the evaluator default branch
    through the normal review process. Enable Actions, standard Linux hosted runners,
    and the pinned checkout and upload-artifact actions. Confirm available minutes
    and artifact storage for the private repository.
@@ -56,20 +56,23 @@ unused default builder cache. Images and named volumes remain available.
 
 ## Reading the evidence
 
-The 20-minute job reserves up to one minute per checkout and limits the measured
-work to about 15 minutes total. The build, Ollama and SUT startup, real model
+The 20-minute job starts its recovery clock before checkout. It reserves the last
+five minutes for service shutdown, evidence recovery and upload. The sampler
+subtracts elapsed setup time from its 900-second ceiling. For example, 75 seconds
+of setup leaves 825 seconds for measurement. The build, Ollama and SUT startup, real model
 preparation and one `scenarios/de_clear_formal.yaml` call share this budget.
 The summary records configured limits under `timeouts_seconds`. The job and
-measurement step allow 1,200 and 960 seconds. The sampler allows 900 seconds
-overall, including up to 480 for startup and 240 for preparation. The shared
+measurement step allow 1,200 and 960 seconds. The effective sampler budget includes up to 480 for startup and 240 for preparation. The shared
 startup deadline starts before the Ollama image pull and is checked on every
 sample through SUT readiness. Each Compose wait gets only the remaining time. By default
 the call allows 300 seconds and the judge 120. Response, Ollama and SUT operation
 limits default to 180 seconds each. Parent deadlines can cut these budgets short.
 The sampler checks time and disk before launching each stage and at completion.
 An unstarted stage has a null exit code and a stop reason. The sampler requests a stop
-below 512 MiB free on the root filesystem to leave room for evidence. Shutdown,
-export and upload run even after ordinary failures. Cancellation, a hard timeout,
+below 512 MiB free on the root filesystem to leave room for evidence. Shutdown, export, replay and demo packaging
+have 20, 25, 25 and 30 second command limits respectively, each with two seconds
+of termination grace. Upload has two minutes. The remaining 72 seconds cover
+cleanup and step overhead. Recovery runs even after ordinary failures. Cancellation, a hard timeout,
 disk exhaustion or VM loss can prevent artifact recovery.
 
 The artifact name includes the profile, run ID and attempt. Retention is three days.
@@ -94,7 +97,7 @@ The artifact name includes the profile, run ID and attempt. Retention is three d
   total capacity, excluding idle and I/O wait. RAM is MemTotal minus MemAvailable.
   Disk values cover the root filesystem, assuming Docker uses that filesystem.
   These host measurements include background work and may miss subsecond peaks.
-  Times exclude checkout, shutdown, export, replay generation and artifact transfer. See Actions for total job time.
+  Times exclude checkout, shutdown, export, replay generation, dashboard build, demo packaging and artifact transfer. See Actions for total job time.
 - `preparation.json` records preparation stage and status when available.
 - `evaluation.json` and referenced WAV files are exported when a checkpoint exists.
   The network-disabled exporter runs in the built evaluator image using Compose's
@@ -135,6 +138,41 @@ failed or incomplete run status. Without a sanitized report, replay is skipped.
 If generation fails or writing the page would breach the 512 MiB reserve, the
 step fails and the workflow still attempts to upload the remaining evidence.
 
+## Issue #7 · Combined offline demo
+
+Download and extract the same feasibility artifact. Open `say-again-demo.html`
+directly in a browser. Play through the last available clip or choose **View
+results** to open the Hybrid dashboard. **Back to replay** returns to the player.
+The file contains the sanitized conversation and approved speech. Treat it as
+sensitively as the standalone replay. No server or Pages deployment is involved.
+
+Before the SUT checkout and measurement, the hosted Linux runner starts an
+ephemeral Docker build container using the runner's installed Node.js and npm
+and a local image containing public CA roots. The runtime and selected dashboard
+inputs are read-only. The container receives no runner credentials, checkout
+metadata, evidence directories or Docker socket. The locked install uses the
+npm registry with lifecycle scripts, audit and funding requests disabled.
+The install has 35 seconds and the container has 55 seconds total.
+
+A 512 MiB memory filesystem holds dependencies, cache and build scratch files.
+Only two output files are writable on host disk, each capped at 32 MiB.
+The build checks for the 512 MiB disk reserve plus both output caps before,
+during and after execution. It polls every 250 ms and stops the container if
+space falls below that threshold. A failed build leaves measurement and
+standalone replay enabled. The packaging step then reports the failure before
+upload. Without a sanitized checkpoint, packaging is skipped.
+
+Standalone and combined playback use the same task evidence check. An incomplete
+run, missing citation or entirely redacted support leaves the task unassessed.
+
+The evaluator container runs `ci.generate_replay --demo` without network access.
+It reads the dashboard build and branding through read-only mounts and uses
+`replay.bundle` on the sanitized export. It has no raw run mount. The helper
+checks the disk reserve again before writing and publishes the completed HTML
+without replacing an existing file. Build or packaging failures fail the step.
+The final upload still runs after ordinary failures and retains any diagnostics,
+sanitized evidence and standalone replay already produced.
+
 ## Offline checks
 
 From the repository root with the project environment active, run
@@ -143,6 +181,14 @@ From the repository root with the project environment active, run
 python -m unittest discover -s tests -p test_runner_feasibility.py
 python -m unittest discover -s tests -p test_replay.py
 node replay/player.test.cjs
+```
+
+To check the combined file locally with existing dashboard dependencies and
+a disposable sanitized synthetic export, run from the repository root:
+
+```sh
+(cd dashboard && ./node_modules/.bin/vite build --config vite.offline.ts)
+python -m replay.bundle path/to/sanitized-export --output .artifacts/say-again-demo.html
 ```
 
 The optional Node check uses the existing dashboard jsdom installation and

@@ -1,28 +1,34 @@
-"""Build the offline player from the sanitized feasibility artifact only."""
+"""Publish standalone replay or the combined demo from sanitized evidence only."""
+import argparse
 from pathlib import Path
 import shutil
 import tempfile
 
 from ci.measure import RESERVE
 from replay.__main__ import render, timeline
+from replay.bundle import bundle
 
 
-def generate(directory):
+def generate(directory, *, demo=False):
+    filename = "say-again-demo.html" if demo else "replay.html"
     if not (directory / "evaluation.json").exists():
-        print("No sanitized evaluation checkpoint. Skipping replay.")
+        print(f"No sanitized evaluation checkpoint. Skipping {filename}.")
         return
-    page = render(timeline(directory, synthetic=True)).encode("utf-8")
+    page = (bundle(directory) if demo else render(timeline(directory, synthetic=True))).encode("utf-8")
     if shutil.disk_usage(directory).free - len(page) < RESERVE:
-        raise SystemExit("Replay would exceed the disk reserve. Keeping diagnostics.")
+        raise SystemExit(f"{filename} would exceed the disk reserve. Keeping diagnostics.")
     # Publish only a complete page and never replace an existing file.
     with tempfile.NamedTemporaryFile(dir=directory, prefix=".replay-") as pending:
         pending.write(page)
         pending.flush()
-        (directory / "replay.html").hardlink_to(pending.name)
+        (directory / filename).hardlink_to(pending.name)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--demo", action="store_true", help="Include the offline dashboard")
+    args = parser.parse_args()
     try:
-        generate(Path("/export"))
+        generate(Path("/export"), demo=args.demo)
     except (OSError, ValueError, RecursionError):
-        raise SystemExit("Cannot generate replay from sanitized evidence.") from None
+        raise SystemExit("Cannot generate offline HTML from sanitized evidence.") from None

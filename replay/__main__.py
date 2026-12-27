@@ -73,6 +73,17 @@ def is_scripted(report):
         report.caller_prompt_version == report.judge_prompt_version == "demo")
 
 
+def has_task_evidence(report):
+    def substantive(text):
+        return bool(re.sub(r"\[redacted\]", "", text, flags=re.I).strip())
+
+    cited = set(report.metrics.task_completion_turn_ids)
+    turns = report.transcript.turns
+    return (bool(cited) and cited <= {t.id for t in turns}
+            and any(t.id in cited and substantive(t.text) for t in turns)
+            and any(substantive(x) for x in report.metrics.task_completion_evidence))
+
+
 def build_timeline(directory, report, demo=False, synthetic=False):
     demo = demo or is_scripted(report)
     turns = []
@@ -90,8 +101,9 @@ def build_timeline(directory, report, demo=False, synthetic=False):
             turn.update(data)
             elapsed += data["duration"]
         turns.append(turn)
+    assessed = not demo and report.status == "completed" and not report.error and has_task_evidence(report)
     return dict(title=report.scenario_name or "Conversation replay", demo=demo, synthetic=synthetic or demo,
-                status=report.status, outcome=report.metrics.task_completion_status,
+                status=report.status, outcome=report.metrics.task_completion_status if assessed else None,
                 turns=turns, duration=elapsed)
 
 
