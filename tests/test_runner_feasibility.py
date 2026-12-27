@@ -1,5 +1,6 @@
 """Offline checks with fabricated data only. No Docker or workflow execution."""
 import base64
+import html
 import io
 import json
 from pathlib import Path
@@ -7,11 +8,12 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 import wave
 
 import yaml
 
-from ci import measure
+from ci import build_dashboard, measure
 from ci.export import export
 from ci.generate_replay import generate
 from ci.measure import classify, cpu_percent, snapshot, PROFILES, STEPS
@@ -34,6 +36,7 @@ class RunnerFeasibilityTests(unittest.TestCase):
             judge_prompt_version="3", scenario_name="de_clear_formal_reschedule",
             configuration={"sut": "private"}, error="private", warnings=["private"],
             metrics={"task_completion_status": "failed", "task_completion_turn_ids": ["t002"],
+                     "task_completion_evidence": ["Guten Tag"],
                      "slot_check": {
                 "status": "contradicted", "reason": "private"}},
             transcript={"turns": [
@@ -114,6 +117,88 @@ class RunnerFeasibilityTests(unittest.TestCase):
                 generate(self.out)
         self.assertEqual(before, {p.name: p.read_bytes() for p in self.out.iterdir()})
         self.assertTrue(all("audio" not in t for t in self.replay_data()["turns"]))
+
+    def dashboard_fixture(self):
+        # Exercise the actual packager without requiring npm in the Python suite.
+        root = self.out.parent
+        build = root / ".artifacts/offline"
+        build.mkdir(parents=True)
+        (build / "dashboard.js").write_text('const logo = "/say-again-logo.png";')
+        (build / "dashboard.css").write_text("body{color:navy}")
+        branding = root / "assets/branding"
+        branding.mkdir(parents=True)
+        for name in ("say-again-logo.png", "say-again-character.png"):
+            (branding / name).write_bytes(b"fixture")
+        return root
+
+    def test_both_html_verdicts_require_completed_execution_and_visible_support(self):
+        root = self.dashboard_fixture()
+        for index, (status, evidence, expected) in enumerate([
+            ("completed", "Guten Tag", "failed"),
+            ("completed", "https://private", None),
+            ("completed", "", None),
+            ("interrupted", "Guten Tag", None),
+        ]):
+            with self.subTest(status=status, evidence=evidence):
+                self.report["status"] = status
+                self.report["metrics"]["task_completion_evidence"] = [evidence]
+                self.save()
+                directory = root / str(index)
+                directory.mkdir()
+                export(self.raw, directory)
+                generate(directory)
+                with patch("replay.bundle.ROOT", root):
+                    generate(directory, demo=True)
+                standalone = (directory / "replay.html").read_text()
+                page = (directory / "say-again-demo.html").read_text()
+                embedded = html.unescape(page.split('srcdoc="', 1)[1].split('"></iframe>', 1)[0])
+                for player in (standalone, embedded):
+                    data = json.loads(player.split('id="data">', 1)[1].split("</script>", 1)[0])
+                    self.assertEqual(data["outcome"], expected)
+
+    def test_demo_after_export_keeps_replay_and_only_approved_speech(self):
+        self.clips()
+        self.report["transcript"]["turns"][0]["text"] = "Hallo https://private"
+        self.report.update(status="interrupted", metrics={})
+        self.save()
+        self.assertFalse(export(self.raw, self.out))
+        generate(self.out)
+        replay = (self.out / "replay.html").read_bytes()
+        root = self.dashboard_fixture()
+        with patch("replay.bundle.ROOT", root):
+            generate(self.out, demo=True)
+            with self.assertRaises(FileExistsError):
+                generate(self.out, demo=True)
+        self.assertEqual((self.out / "replay.html").read_bytes(), replay)
+        page = (self.out / "say-again-demo.html").read_text(encoding="utf-8")
+        self.assertNotIn("private", page)
+        self.assertIn("data:image/png;base64,", page)
+        self.assertIn("body{color:navy}", page)
+        self.assertIn('id="evaluation" data-scripted="false"', page)
+        player = html.unescape(page.split('srcdoc="', 1)[1].split('"></iframe>', 1)[0])
+        data = json.loads(player.split('id="data">', 1)[1].split("</script>", 1)[0])
+        self.assertTrue(data["bundle"])
+        self.assertEqual(data["status"], "interrupted")
+        caller, bot = data["turns"]
+        self.assertNotIn("audio", caller)
+        self.assertEqual(base64.b64decode(bot["audio"]), (self.out / "turn00_sut.wav").read_bytes())
+
+    def test_demo_missing_checkpoint_build_failure_and_reserve(self):
+        generate(self.out, demo=True)
+        self.assertFalse((self.out / "say-again-demo.html").exists())
+        self.save()
+        export(self.raw, self.out)
+        generate(self.out)
+        (self.out / "summary.json").write_text("{}")
+        before = {p.name: p.read_bytes() for p in self.out.iterdir()}
+        with patch("replay.bundle.ROOT", self.out.parent), self.assertRaises(FileNotFoundError):
+            generate(self.out, demo=True)
+        with (patch("ci.generate_replay.bundle", return_value="demo"),
+              patch("ci.generate_replay.shutil.disk_usage") as disk):
+            disk.return_value.free = measure.RESERVE + 3
+            with self.assertRaisesRegex(SystemExit, "disk reserve"):
+                generate(self.out, demo=True)
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.out.iterdir()})
 
     def test_completed_failed_task_and_piped_audio(self):
         self.save()
@@ -219,7 +304,8 @@ class RunnerFeasibilityTests(unittest.TestCase):
             ("time_budget", [normal] * 3, 900, 1),
         ]:
             with self.subTest(label=label, samples=samples), tempfile.TemporaryDirectory(dir=".") as d:
-                env = dict(PROFILE="reference", RUNNER_TEMP=d, OUTPUT_DIR=str(Path(d)/"raw"),
+                env = dict(FEASIBILITY_STARTED=str(int(measure.time.time())),
+                           PROFILE="reference", RUNNER_TEMP=d, OUTPUT_DIR=str(Path(d)/"raw"),
                            EVALUATOR_REVISION="test", SUT_REVISION="test", CALL_TIMEOUT_SECONDS="450")
                 with (patch.object(measure.os, "environ", env),
                       patch.object(measure, "require_hosted_runner"),
@@ -256,6 +342,45 @@ class RunnerFeasibilityTests(unittest.TestCase):
         classify(io.BytesIO(b"private\nNo space left on device\nTimeout: private"), signals)
         self.assertEqual(signals, {"disk_full", "timeout"})
 
+    def test_dashboard_container_allowlist(self):
+        args = build_dashboard.command("local", self.out, "/runtime/node", "/runtime/npm")
+        mounts = [args[i+1] for i, arg in enumerate(args) if arg == "-v"]
+        self.assertEqual([m for m in mounts if m.endswith(":rw")], [
+            f"{self.out.absolute() / name}:/output/{name}:rw" for name in build_dashboard.ASSETS])
+        self.assertEqual([args[i+1] for i, arg in enumerate(args) if arg == "-e"],
+                         ["HOME=/tmp", "PATH=/runtime:/bin:/usr/bin"])
+        self.assertEqual({m.split(":")[1] for m in mounts if m.endswith(":ro")},
+                         {"/bin", "/lib", "/lib64", "/usr/bin", "/usr/lib", "/runtime/node", "/npm",
+                          "/input/package.json", "/input/package-lock.json", "/input/tsconfig.json",
+                          "/input/vite.offline.ts", "/input/src"})
+        for token in ("--read-only", "--tmpfs", "/tmp:exec,size=512m,mode=1777", "--ulimit",
+                      "--cap-drop", "no-new-privileges"):
+            self.assertIn(token, args)
+        for token in ("--ignore-scripts", "--no-audit", "vite build --config vite.offline.ts"):
+            self.assertIn(token, args[-1])
+        subprocess.run(["bash", "-n"], input=args[-1], text=True, check=True)
+
+    def test_dashboard_reserve_interrupts_running_container(self):
+        cidfile = self.out / "cid"
+        cidfile.write_text("test-container")
+        with (patch.object(build_dashboard.shutil, "disk_usage") as disk,
+              patch.object(build_dashboard.subprocess, "Popen") as launch,
+              patch.object(build_dashboard.subprocess, "run") as remove,
+              patch.object(build_dashboard.time, "sleep")):
+            disk.side_effect = [SimpleNamespace(free=2 * measure.RESERVE), SimpleNamespace(free=measure.RESERVE)]
+            proc = launch.return_value.__enter__.return_value
+            proc.poll.return_value = None
+            with self.assertRaisesRegex(SystemExit, "reserve"):
+                build_dashboard.run_build(["docker", "run"], cidfile)
+            proc.kill.assert_called_once()
+            remove.assert_called_once_with(["docker", "rm", "-f", "test-container"], check=False)
+
+    def test_recovery_window_includes_setup_time(self):
+        with patch.dict(measure.os.environ, FEASIBILITY_STARTED="1000"):
+            for now, expected in [(1000, 900), (1150, 750), (1899.9, 0), (2000, 0)]:
+                with patch.object(measure.time, "time", return_value=now):
+                    self.assertEqual(measure.measurement_budget(), expected)
+
     def test_manual_job_contract(self):
         path = Path(".github/workflows/runner-feasibility.yml")
         spec = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
@@ -263,9 +388,34 @@ class RunnerFeasibilityTests(unittest.TestCase):
         options = spec["on"]["workflow_dispatch"]["inputs"]["profile"]["options"]
         self.assertEqual(set(options), set(PROFILES))
         self.assertEqual(spec["on"]["workflow_dispatch"]["inputs"]["profile"]["default"], "lightweight")
-        export_step, replay, upload = spec["jobs"]["measure"]["steps"][-3:]
+        export_step, replay, demo, upload = spec["jobs"]["measure"]["steps"][-4:]
         self.assertIn("/export.py", export_step["run"])
         self.assertIn("always()", replay["if"])
+        self.assertIn("always()", demo["if"])
+        self.assertIn("runner.environment == 'github-hosted'", demo["if"])
+        self.assertEqual(demo["timeout-minutes"], "1")
+        script = demo["run"]
+        steps = spec["jobs"]["measure"]["steps"]
+        clock, checkout, build, sut, measurement, shutdown = steps[:6]
+        self.assertIn("FEASIBILITY_STARTED", clock["run"])
+        self.assertEqual(checkout["with"]["persist-credentials"], "false")
+        self.assertIn("ci.build_dashboard", build["run"])
+        self.assertEqual(build["continue-on-error"], "true")
+        self.assertNotIn("secrets.", str(build))
+        self.assertIn("SUT_READ_TOKEN", str(sut))
+        self.assertEqual(demo["env"]["DASHBOARD_OUTCOME"], "${{ steps.dashboard.outcome }}")
+        self.assertIn("feasibility/evaluation.json", script)
+        self.assertNotIn("npm", script)
+        for step, seconds in zip((shutdown, export_step, replay, demo), (20, 25, 25, 30)):
+            self.assertIn(f"timeout -k 2s {seconds}s docker", step["run"])
+        self.assertEqual(upload["timeout-minutes"], "2")
+        self.assertGreater(measure.RECOVERY_SECONDS, 108 + 120)
+        for token in ("--network none", "--read-only", "--cap-drop ALL",
+                      "--pull never", "--user", "/app/.artifacts/offline:ro",
+                      "/app/assets/branding:ro", "feasibility:/export", "-m ci.generate_replay --demo"):
+            self.assertIn(token, script)
+        self.assertNotIn("/raw", script)
+        subprocess.run(["bash", "-n"], input=script, text=True, check=True)
         self.assertIn("always()", upload["if"])
         for token in ("--network none", "--pull never", "feasibility:/export",
                       "/app/replay:ro", "/app/ci:ro", "-m ci.generate_replay"):
@@ -277,14 +427,14 @@ class RunnerFeasibilityTests(unittest.TestCase):
         with patch.object(measure.os, "environ", {}):
             limits = measure.configure_timeouts()
         self.assertEqual(limits["job"], int(job["timeout-minutes"]) * 60)
-        self.assertEqual(limits["measurement_step"], int(job["steps"][2]["timeout-minutes"]) * 60)
+        self.assertEqual(limits["measurement_step"], int(measurement["timeout-minutes"]) * 60)
         self.assertEqual(job["runs-on"], "ubuntu-latest")
         self.assertEqual(job["steps"][-1]["with"]["path"], "${{ runner.temp }}/feasibility/")
-        self.assertEqual(job["steps"][2]["env"]["HOSTED_RUNNER_CONTEXT"], "${{ runner.environment }}")
+        self.assertEqual(measurement["env"]["HOSTED_RUNNER_CONTEXT"], "${{ runner.environment }}")
         self.assertEqual([name for name, _ in STEPS], [
             "sdk_cleanup", "build_sut", "build_evaluator", "buildkit_cleanup",
             "ollama_image", "ollama_model", "sut_startup", "prepare", "evaluate"])
-        step = job["steps"][2]
+        step = measurement
         self.assertEqual(step["if"], "success() && runner.environment == 'github-hosted' && runner.os == 'Linux'")
         shell = step["run"]
         self.assertIn("paths=(/usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc)", shell)
@@ -315,7 +465,8 @@ class RunnerFeasibilityTests(unittest.TestCase):
 
     def simulate(self, failure=None, stall=None):
         with tempfile.TemporaryDirectory(dir=".") as d:
-            env = dict(PROFILE="reference", RUNNER_TEMP=d, OUTPUT_DIR=str(Path(d)/"raw"),
+            env = dict(FEASIBILITY_STARTED=str(int(measure.time.time())),
+                       PROFILE="reference", RUNNER_TEMP=d, OUTPUT_DIR=str(Path(d)/"raw"),
                        EVALUATOR_REVISION="test", SUT_REVISION="test")
             clock = 0
             commands = []

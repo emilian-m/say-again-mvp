@@ -3,7 +3,6 @@ import argparse
 import base64
 import html
 import json
-import re
 from pathlib import Path
 
 from replay.__main__ import build_timeline, is_scripted, read_report, render
@@ -32,17 +31,6 @@ def dashboard_input(report):
     return payload
 
 
-def has_task_evidence(report):
-    def substantive(text):
-        return bool(re.sub(r"\[redacted\]", "", text, flags=re.I).strip())
-
-    cited = set(report.metrics.task_completion_turn_ids)
-    turns = report.transcript.turns
-    return (bool(cited) and cited <= {t.id for t in turns}
-            and any(t.id in cited and substantive(t.text) for t in turns)
-            and any(substantive(x) for x in report.metrics.task_completion_evidence))
-
-
 def bundle(directory):
     report = read_report(directory)
     if report.run_directory != "." or report.configuration not in ({}, {"scripted_demo": True}):
@@ -55,8 +43,6 @@ def bundle(directory):
             turn.audio_file = None
     timeline = build_timeline(directory, report, synthetic=True)
     timeline["bundle"] = True
-    if report.status != "completed" or report.error or not has_task_evidence(report):
-        timeline["outcome"] = None
     player = html.escape(render(timeline), quote=True)
     payload = dashboard_input(report)
     build = ROOT / ".artifacts/offline"

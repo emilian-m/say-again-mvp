@@ -16,16 +16,26 @@ COMPOSE = ["docker", "compose", "--profile", "evaluator"]
 RUN = ["run", "--rm", "--no-deps", "evaluator"]
 ENDPOINT = ["--sut-endpoint", "ws://sut:8765"]
 BUDGET = 900
+JOB_SECONDS = 1200
+# Shutdown, export and two HTML steps (108s with kill grace), upload (120s),
+# plus cancellation, step transitions and runner overhead.
+RECOVERY_SECONDS = 300
 STARTUP = 480
 RESERVE = 512 * 1024**2
 COMPOSE_TIMEOUTS = {"CALL": 300, "JUDGE": 120, "RESPONSE": 180, "OLLAMA": 180,
                     "SUT_OPERATION": 180}
 
 
+def measurement_budget():
+    started = int(os.environ["FEASIBILITY_STARTED"])
+    elapsed = max(0, math.ceil(time.time() - started))
+    return max(0, min(BUDGET, JOB_SECONDS - RECOVERY_SECONDS - elapsed))
+
+
 def configure_timeouts():
     # Supply Compose explicitly so the recorded limits match its substitutions.
     limits = {"measurement": BUDGET, "startup": STARTUP, "prepare": 240,
-              "job": 1200, "measurement_step": 960}
+              "job": JOB_SECONDS, "measurement_step": 960, "recovery": RECOVERY_SECONDS}
     for key, default in COMPOSE_TIMEOUTS.items():
         name = f"{key}_TIMEOUT_SECONDS"
         value = int(os.environ.get(name) or default)
@@ -105,8 +115,9 @@ def main():
     directory.mkdir()
     started = time.monotonic()
     initial = previous = snapshot()
+    budget = measurement_budget()
     summary = dict(profile=profile, model=model, whisper=whisper, cpu_count=os.cpu_count(),
-                   timeouts_seconds=configure_timeouts(),
+                   timeouts_seconds={**configure_timeouts(), "measurement": budget},
                    evaluator=os.environ["EVALUATOR_REVISION"], sut=os.environ["SUT_REVISION"],
                    initial_disk_used_bytes=initial[3], initial_ram_used_bytes=initial[2],
                    peak_ram_used_bytes=initial[2], peak_disk_used_bytes=initial[3],
@@ -149,7 +160,7 @@ def main():
                 print(json.dumps(dict(stage=stage, seconds=round(elapsed, 2), cpu_percent=cpu,
                                       ram_bytes=ram, disk_used_bytes=used, disk_free_bytes=free)),
                       file=log, flush=True)
-                if elapsed >= BUDGET:
+                if elapsed >= budget:
                     reason = "time_budget"
                 elif free < RESERVE:
                     reason = "disk_reserve"

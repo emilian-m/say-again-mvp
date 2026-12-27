@@ -112,7 +112,8 @@ class ReplayTest(unittest.TestCase):
 
     def test_bundle_effort_counts_and_redacted_task_support(self):
         from replay.__main__ import read_report
-        from replay.bundle import dashboard_input, has_task_evidence
+        from replay.bundle import dashboard_input
+        from replay.__main__ import has_task_evidence
         self.report([None, None])
         report = read_report(self.run)
         report.transcript.turns[0].state = "sent"
