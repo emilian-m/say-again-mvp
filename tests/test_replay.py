@@ -97,3 +97,36 @@ class ReplayTest(unittest.TestCase):
                       caller_prompt_version="demo", judge_prompt_version="demo")
         path.write_text(json.dumps(report))
         self.assertTrue(timeline(self.run)["demo"])
+
+    def test_dashboard_projection_excludes_paths_and_escapes_markup(self):
+        from replay.__main__ import read_report
+        from replay.bundle import dashboard_input
+        self.report(["untrusted.wav"])
+        payload = dashboard_input(read_report(self.run))
+        self.assertNotIn("iteration_count", json.loads(payload)["metrics"])
+        self.assertNotIn("private-trace", payload)
+        self.assertNotIn("untrusted.wav", payload)
+        self.assertNotIn("</script>", payload)
+        self.assertEqual(json.loads(payload)["status"], "timeout")
+        self.assertIn("</script>", json.loads(payload)["transcript"]["turns"][0]["text"])
+
+    def test_bundle_effort_counts_and_redacted_task_support(self):
+        from replay.__main__ import read_report
+        from replay.bundle import dashboard_input, has_task_evidence
+        self.report([None, None])
+        report = read_report(self.run)
+        report.transcript.turns[0].state = "sent"
+        report.metrics.iteration_count = 1
+        report.metrics.misunderstood_phrase_count = 0
+        data = json.loads(dashboard_input(report))
+        self.assertEqual(data["metrics"]["iteration_count"], 1)
+        self.assertEqual(data["metrics"]["misunderstood_phrase_count"], 0)
+        self.assertEqual(data["transcript"]["turns"][0]["state"], "sent")
+        cited = report.transcript.turns[1]
+        report.metrics.task_completion_turn_ids = [cited.id]
+        report.metrics.task_completion_evidence = [" [redacted] [REDACTED] "]
+        self.assertFalse(has_task_evidence(report))
+        report.metrics.task_completion_evidence = ["Termin [redacted]"]
+        self.assertTrue(has_task_evidence(report))
+        cited.text = "[redacted]"
+        self.assertFalse(has_task_evidence(report))

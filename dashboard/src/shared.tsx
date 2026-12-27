@@ -49,9 +49,12 @@ export const display = (data: Call[], id: string) =>
 export const name = (id: string) =>
   metric(id)?.name ?? labels[kpis.indexOf(id)];
 export type View = {
+  resolve: (
+    id: string,
+  ) => ReturnType<typeof import("./provenance").resolveMetric>;
   data: Call[];
   open: (c: Call) => void;
-  drill: (id: string) => void;
+  drill: (id: string, unresolved?: boolean) => void;
   inspect: (id: string) => void;
 };
 export function Table({

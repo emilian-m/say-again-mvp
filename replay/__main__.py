@@ -52,18 +52,29 @@ def clip(directory, name, budget):
                 audio=base64.b64encode(buffer.getvalue()).decode("ascii")), len(pcm)
 
 
-def timeline(directory, demo=False, *, synthetic=False):
+def read_report(directory):
     path = directory / "evaluation.json"
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 4 * 1024 * 1024:
         raise ValueError("Invalid or oversized report")
     raw = json.loads(path.read_bytes())
     if not isinstance(raw, dict) or raw.get("schema_version") != 2:
         raise ValueError("Expected schema v2")
-    report = EvalReport.model_validate(raw, strict=True)
+    return EvalReport.model_validate(raw, strict=True)
+
+
+def timeline(directory, demo=False, *, synthetic=False):
+    return build_timeline(directory, read_report(directory), demo, synthetic)
+
+
+def is_scripted(report):
     # Older local fixtures predate the explicit provenance field.
-    demo = demo or report.configuration.get("scripted_demo") is True or (
+    return report.configuration.get("scripted_demo") is True or (
         report.run_id == "fictional-demo" and
         report.caller_prompt_version == report.judge_prompt_version == "demo")
+
+
+def build_timeline(directory, report, demo=False, synthetic=False):
+    demo = demo or is_scripted(report)
     turns = []
     elapsed, remaining = 0.0, MAX_AUDIO
     for event in report.transcript.turns:

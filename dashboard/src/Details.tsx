@@ -3,7 +3,7 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import { groups, metrics, metric, type Call } from "./model";
 import { value, format, points } from "./analytics";
 import { display, name, View, Badge } from "./shared";
-export function Explorer({ data, inspect }: View) {
+export function Explorer({ resolve, inspect }: View) {
   const [q, setQ] = useState(""),
     [group, setGroup] = useState(""),
     [status, setStatus] = useState("");
@@ -57,7 +57,10 @@ export function Explorer({ data, inspect }: View) {
                   {m.name}
                   <small>{m.customer_question}</small>
                 </span>
-                <b>{display(data, m.id)}</b>
+                <b>
+                  {display(resolve(m.id).calls, m.id)}
+                  <small>{resolve(m.id).source}</small>
+                </b>
                 <ChevronRight size={16} />
               </button>
             ))}
@@ -85,7 +88,13 @@ export function MetricDetail({
   return (
     <>
       <small>
-        {id} · {m.status} · v{m.version}
+        {id} · {m.status} · v{m.version} ·{" "}
+        {value(data, id) == null
+          ? "Unavailable"
+          : data[0].demo
+            ? "Simulated"
+            : "Measured"}
+        {id === "PERF-001" && " · Simulation time"}
       </small>
       <h2>
         {m.name} · {display(data, id)}
@@ -176,6 +185,12 @@ export function Transcript({ c, id }: { c: Call; id?: string }) {
         {c.date} · {c.batch} · {c.version} · {c.environment} · {c.variant}
       </p>
       <Badge c={c} /> {c.error}
+      {c.botTurns != null && (
+        <p>
+          Reported bot turns {c.botTurns} · Verified exchanges{" "}
+          {display([c], "EFFORT-009")}
+        </p>
+      )}
       <h3>Judge evidence</h3>
       {c.judge} {c.citations.join(" · ")}
       {c.demo && <small>Simulated judge · Demo rubric v1</small>}
@@ -192,7 +207,13 @@ export function Transcript({ c, id }: { c: Call; id?: string }) {
         {display([c], "CONV-001")}
       </p>
       <h3>Transcript</h3>
-      {!c.turns.some((t) => t.audio) && <p>Recording unavailable</p>}
+      {!c.turns.some((t) => t.audio) && (
+        <p>
+          {!c.demo && document.getElementById("replay")
+            ? "Use Back to replay for available audio."
+            : "Recording unavailable"}
+        </p>
+      )}
       {c.turns.map((t) => {
         const [before, after] = t.phrase ? t.text.split(t.phrase) : [t.text];
         return (

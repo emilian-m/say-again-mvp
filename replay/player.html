@@ -35,6 +35,8 @@ button,select{font:inherit;color:inherit;background:#253246;border:0;border-radi
 button:hover:enabled,select:hover{background:#374663}
 :focus-visible{outline:3px solid #ffd485;outline-offset:2px}
 button:disabled{opacity:.65;cursor:default}
+#completion:not(:empty){margin-top:16px;color:var(--mint);font-weight:700}
+#results{margin-top:16px}
 #play,#play:hover{background:var(--mint);color:#08231e;font-weight:700;min-width:94px}
 input{accent-color:var(--mint);flex:1;min-width:110px;cursor:pointer;height:30px}
 output,time{font:14px ui-monospace,monospace}
@@ -86,6 +88,8 @@ h2{font-size:21px}
 <output aria-live="off"></output>
 <select aria-label="Playback speed"><option value=".75">0.75×</option><option selected value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
 </div></div>
+<div role="status" id="completion"></div>
+<button hidden id="results">View results →</button>
 <p id="notice" role="status"></p>
 <p id="timing">Playback follows recorded clip lengths. Evaluation times show when the evaluator logged each turn.</p>
 <div class="section"><h2>Transcript</h2><span id="count"></span></div>
@@ -95,7 +99,7 @@ h2{font-size:21px}
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-const {turns, duration, title, status:execution, outcome, demo, synthetic} = JSON.parse($('#data').textContent);
+const {bundle, turns, duration, title, status:execution, outcome, demo, synthetic} = JSON.parse($('#data').textContent);
 const clips = turns.filter(t => t.audio);
 const cards = [...document.querySelectorAll('article')];
 const play = $('#play'), seek = $('input'), speed = $('select'), list = $('#list');
@@ -160,7 +164,7 @@ function tick() {
 }
 function show(on) {
   playing = on;
-  play.textContent = on ? 'Ⅱ Pause' : '▶ Play';
+  play.textContent = on ? 'Ⅱ Pause' : bundle ? '▶ Play conversation' : '▶ Play';
   cards.forEach((card,i) => {
     const active = on && current.speaker === ['caller','bot'][i];
     card.classList.toggle('talking',active);
@@ -177,7 +181,13 @@ function start() {
     $('#notice').textContent = 'Playback failed. Try another turn or browser.';
   });
 }
+let completionTimer;
+function cancelCompletion() {
+  clearTimeout(completionTimer);
+  $('#completion').textContent = '';
+}
 function load(t, offset, autoplay) {
+  cancelCompletion();
   audio?.pause();
   current = t;
   const source = audio = new Audio();
@@ -190,7 +200,14 @@ function load(t, offset, autoplay) {
     if (source !== audio) return;
     const next = clips[clips.indexOf(t)+1];
     if (next) load(next,0,true);
-    else show(false);
+    else {
+      show(false);
+      if (bundle) {
+        $('#completion').textContent = execution === 'completed'
+          ? 'Conversation completed' : 'Replay completed';
+        completionTimer = setTimeout(showResults, 800);
+      }
+    }
   };
   $('#caption').textContent = t.tts_input_text || t.text;
   rows.forEach(row => row.removeAttribute('aria-current'));
@@ -209,6 +226,15 @@ function load(t, offset, autoplay) {
   if (autoplay) start();
 }
 cards.forEach((card,i) => waveform(card,clips.find(t => t.speaker === ['caller','bot'][i])));
+function showResults() {
+  cancelCompletion();
+  audio?.pause();
+  window.parent.dispatchEvent(new Event('show-results'));
+}
+if (bundle) {
+  $('#results').hidden = false;
+  $('#results').onclick = showResults;
+}
 seek.max = duration;
 if (clips.length) {
   load(clips[0],0,false);

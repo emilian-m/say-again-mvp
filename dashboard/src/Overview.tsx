@@ -12,7 +12,7 @@ import {
   Pie,
 } from "recharts";
 import { groups, metric } from "./model";
-import { value, format, affected } from "./analytics";
+import { value, format, affected, outcomeCategory } from "./analytics";
 import {
   labels,
   kpis,
@@ -26,13 +26,14 @@ import {
   Table,
   tip,
 } from "./shared";
-export function Overview({ data, open, inspect, drill }: View) {
-  const [trend, setTrend] = useState(kpis[1]);
+export function Overview({ resolve, data, open, inspect, drill }: View) {
+  const [trend, setTrend] = useState(data.length ? kpis[1] : kpis[2]);
   const unit = metric(trend)?.unit;
-  const days = distinct(data.map((c) => c.date))
+  const trendData = resolve(trend);
+  const days = distinct(trendData.calls.map((c) => c.date))
     .sort()
     .map((date) => {
-      const calls = data.filter((c) => c.date === date);
+      const calls = trendData.calls.filter((c) => c.date === date);
       return {
         iso: date,
         date: new Date(date + "T00:00:00Z").toLocaleDateString("en-US", {
@@ -50,19 +51,21 @@ export function Overview({ data, open, inspect, drill }: View) {
     "failed",
     "Technical failure",
     "Incomplete",
-    ...data
-      .filter((c) => !c.outcome)
-      .map((c) => (c.execution === "completed" ? "Unjudged" : c.execution)),
+    ...data.map(outcomeCategory),
   ]).map((name, i) => ({
     name,
-    value: data.filter(
-      (c) =>
-        (c.outcome ??
-          (c.execution === "completed" ? "Unjudged" : c.execution)) === name,
-    ).length,
-    fill: [colors[1], colors[2], colors[5], "#8392ae", colors[0]][i],
+    value: data.filter((c) => outcomeCategory(c) === name).length,
+    fill: [
+      colors[1],
+      colors[2],
+      colors[5],
+      "#8392ae",
+      colors[0],
+      colors[3],
+      colors[4],
+    ][i],
   }));
-  const problems = [
+  const problemIds = [
     "EFFORT-001",
     "EFFORT-002",
     "EFFORT-005",
@@ -70,8 +73,14 @@ export function Overview({ data, open, inspect, drill }: View) {
     "PERF-009",
     "SAFE-001",
     "SEC-001",
-  ]
-    .map((id) => ({ id, n: value(data, id) }))
+  ];
+  // Rank one cohort only, even if future adapters support a subset of these metrics.
+  const cohort = problemIds.some((id) => value(data, id) != null)
+    ? data
+    : resolve("EFFORT-002").calls;
+  const problems = problemIds
+    .filter((id) => resolve(id).calls === cohort)
+    .map((id) => ({ id, n: value(cohort, id) }))
     .sort((a, b) => (b.n ?? 0) - (a.n ?? 0));
   return (
     <>
@@ -88,8 +97,11 @@ export function Overview({ data, open, inspect, drill }: View) {
               </div>
               <span>{labels[i]}</span>
               <strong>
-                {value(data, id) == null ? "Unavailable" : display(data, id)}
+                {resolve(id).source === "Unavailable"
+                  ? "—"
+                  : display(resolve(id).calls, id)}
               </strong>
+              <small>{resolve(id).source}</small>
             </button>
           );
         })}
@@ -97,7 +109,7 @@ export function Overview({ data, open, inspect, drill }: View) {
       <div className="grid charts">
         <section>
           <div className="row">
-            <h2>Performance trend</h2>
+            <h2>Performance trend · {trendData.source}</h2>
             <select
               aria-label="Trend metric"
               value={trend}
@@ -169,38 +181,45 @@ export function Overview({ data, open, inspect, drill }: View) {
         </section>
         <section>
           <h2>Conversation outcomes</h2>
-          <div className="donut">
-            <ResponsiveContainer width="100%" height={160}>
-              <PieChart>
-                <Pie
-                  isAnimationActive={false}
-                  data={outcomes}
-                  dataKey="value"
-                  innerRadius={55}
-                  outerRadius={73}
-                  stroke="var(--panel)"
-                  strokeWidth={3}
-                />
-                <Tooltip
-                  contentStyle={tip}
-                  itemStyle={{ color: "var(--ink)" }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-            <strong>
-              {data.length}
-              <small>Calls</small>
-            </strong>
-          </div>
-          {outcomes.map((o) => (
-            <div className="row legend" key={o.name}>
-              <span>
-                <b style={{ background: o.fill }} />
-                {o.name}
-              </span>
-              {o.value}
-            </div>
-          ))}
+          {!data.length ? (
+            <p>Unavailable</p>
+          ) : (
+            <>
+              <small>{data[0].demo ? "Simulated" : "Measured"}</small>
+              <div className="donut">
+                <ResponsiveContainer width="100%" height={160}>
+                  <PieChart>
+                    <Pie
+                      isAnimationActive={false}
+                      data={outcomes}
+                      dataKey="value"
+                      innerRadius={55}
+                      outerRadius={73}
+                      stroke="var(--panel)"
+                      strokeWidth={3}
+                    />
+                    <Tooltip
+                      contentStyle={tip}
+                      itemStyle={{ color: "var(--ink)" }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <strong>
+                  {data.length}
+                  <small>Calls</small>
+                </strong>
+              </div>
+              {outcomes.map((o) => (
+                <div className="row legend" key={o.name}>
+                  <span>
+                    <b style={{ background: o.fill }} />
+                    {o.name}
+                  </span>
+                  {o.value}
+                </div>
+              ))}
+            </>
+          )}
         </section>
       </div>
       <div className="grid">
@@ -209,7 +228,16 @@ export function Overview({ data, open, inspect, drill }: View) {
           <p>Events across assessed exchanges</p>
           {problems.slice(0, 5).map(({ id, n }) => (
             <button className="barrow" key={id} onClick={() => inspect(id)}>
-              {name(id)}
+              <span>
+                {name(id)}
+                <small>
+                  {n == null
+                    ? "Unavailable"
+                    : cohort[0].demo
+                      ? "Simulated"
+                      : "Measured"}
+                </small>
+              </span>
               <span>
                 <b
                   style={{
@@ -224,7 +252,11 @@ export function Overview({ data, open, inspect, drill }: View) {
         <section>
           <h2>Needs attention</h2>
           {["critical", "TASK-002", "EFFORT-008", "REL-002"].map((id, i) => (
-            <button className="item" key={id} onClick={() => drill(id)}>
+            <button
+              className="item"
+              key={id}
+              onClick={() => drill(id, id === "TASK-002")}
+            >
               <span>
                 {
                   [
@@ -235,7 +267,12 @@ export function Overview({ data, open, inspect, drill }: View) {
                   ][i]
                 }
               </span>
-              <b>{value(data, id) == null ? "—" : affected(data, id).length}</b>
+              <b>
+                {resolve(id).source === "Unavailable"
+                  ? "—"
+                  : affected(resolve(id).calls, id).length}
+                <small>{resolve(id).source}</small>
+              </b>
               <ArrowRight size={16} />
             </button>
           ))}
@@ -268,8 +305,11 @@ export function Overview({ data, open, inspect, drill }: View) {
               </small>
               {name(id)}
               <strong>
-                {value(data, id) == null ? "Unavailable" : display(data, id)}
+                {resolve(id).source === "Unavailable"
+                  ? "—"
+                  : display(resolve(id).calls, id)}
               </strong>
+              <small>{resolve(id).source}</small>
             </button>
           ))}
         </div>
