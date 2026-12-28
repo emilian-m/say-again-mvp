@@ -46,6 +46,9 @@ def configure_timeouts():
     return limits
 
 
+LOCALE = os.environ.get("DEMO_LOCALE", "en-US")
+SCENARIO = {"en-US": "scenarios/en_clear_formal.yaml", "de-DE": "scenarios/de_clear_formal.yaml"}[LOCALE]
+
 # None marks a workflow-owned interval. Only Compose commands run here.
 STEPS = [
     ("sdk_cleanup", None),
@@ -56,7 +59,7 @@ STEPS = [
     ("ollama_model", COMPOSE + ["up", "-d", "--wait", "ollama"]),
     ("sut_startup", COMPOSE + ["up", "-d", "--wait", "sut"]),
     ("prepare", COMPOSE + RUN + ["prepare"] + ENDPOINT),
-    ("evaluate", COMPOSE + RUN + ["run", "scenarios/de_clear_formal.yaml"] + ENDPOINT),
+    ("evaluate", COMPOSE + RUN + ["run", SCENARIO] + ENDPOINT),
 ]
 
 
@@ -116,7 +119,7 @@ def main():
     started = time.monotonic()
     initial = previous = snapshot()
     budget = measurement_budget()
-    summary = dict(profile=profile, model=model, whisper=whisper, cpu_count=os.cpu_count(),
+    summary = dict(profile=profile, locale=LOCALE, model=model, whisper=whisper, cpu_count=os.cpu_count(),
                    timeouts_seconds={**configure_timeouts(), "measurement": budget},
                    evaluator=os.environ["EVALUATOR_REVISION"], sut=os.environ["SUT_REVISION"],
                    initial_disk_used_bytes=initial[3], initial_ram_used_bytes=initial[2],

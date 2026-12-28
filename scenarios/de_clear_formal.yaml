@@ -1,3 +1,4 @@
+locale: de-DE
 name: de_clear_formal_reschedule
 description: Reschedule a specific fictional appointment in clear, formal German.
 sut:

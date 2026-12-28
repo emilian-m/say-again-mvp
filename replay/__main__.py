@@ -102,7 +102,10 @@ def build_timeline(directory, report, demo=False, synthetic=False):
             elapsed += data["duration"]
         turns.append(turn)
     assessed = not demo and report.status == "completed" and not report.error and has_task_evidence(report)
-    return dict(title=report.scenario_name or "Conversation replay", demo=demo, synthetic=synthetic or demo,
+    locale = report.configuration.get("locale")
+    if locale not in ("en-US", "de-DE"):
+        locale = "de-DE" if demo or (report.scenario_name or "").startswith("de_") else "en-US"
+    return dict(locale=locale, title=report.scenario_name or "Conversation replay", demo=demo, synthetic=synthetic or demo,
                 status=report.status, outcome=report.metrics.task_completion_status if assessed else None,
                 turns=turns, duration=elapsed)
 

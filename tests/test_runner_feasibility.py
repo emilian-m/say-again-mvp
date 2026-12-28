@@ -381,6 +381,21 @@ class RunnerFeasibilityTests(unittest.TestCase):
                 with patch.object(measure.time, "time", return_value=now):
                     self.assertEqual(measure.measurement_budget(), expected)
 
+    def test_sut_voice_override_is_one_optional_argument(self):
+        sut = yaml.safe_load(Path("docker-compose.yml").read_text())["services"]["sut"]
+        self.assertEqual(sut["environment"]["SUT_PIPER_VOICE"], "${SUT_PIPER_VOICE:-}")
+        # Resolve Compose dollar escapes and capture argv without starting the SUT.
+        shell, flag, script, name = sut["entrypoint"]
+        script = script.replace("$$", "$").replace("exec sayagain-ws-sut", "printf '%s\\n'")
+        for voice in ("", "/voices/custom voice; test.onnx"):
+            with self.subTest(voice=voice):
+                result = subprocess.run(
+                    [shell, flag, script, name, "--locale", "de-DE"],
+                    env={"SUT_PIPER_VOICE": voice}, capture_output=True, text=True, check=True,
+                )
+                extra = ["--piper-voice", voice] if voice else []
+                self.assertEqual(result.stdout.splitlines(), ["--locale", "de-DE", *extra])
+
     def test_manual_job_contract(self):
         path = Path(".github/workflows/runner-feasibility.yml")
         spec = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
@@ -403,6 +418,20 @@ class RunnerFeasibilityTests(unittest.TestCase):
         self.assertEqual(build["continue-on-error"], "true")
         self.assertNotIn("secrets.", str(build))
         self.assertIn("SUT_READ_TOKEN", str(sut))
+        env = spec["jobs"]["measure"]["env"]
+        self.assertRegex(env["SUT_REVISION"], r"^[0-9a-f]{40}$")
+        self.assertEqual(sut["with"]["ref"], "${{ env.SUT_REVISION }}")
+        self.assertEqual(env["DEMO_LOCALE"], "${{ inputs.locale }}")
+        services = yaml.safe_load(Path("docker-compose.yml").read_text())["services"]
+        sut_build = services["sut"]["build"]["args"]
+        self.assertEqual(sut_build["SOURCE_REVISION"], "${SUT_REVISION:-unknown}")
+        locale = "${DEMO_LOCALE:-en-US}"
+        self.assertEqual(sut_build["SUT_LOCALE"], locale)
+        command = services["sut"]["command"]
+        self.assertEqual(command[command.index("--locale") + 1], locale)
+        self.assertNotIn("--piper-voice", command)
+        self.assertEqual(services["evaluator"]["build"]["args"]["DEMO_LOCALE"], locale)
+        self.assertEqual(services["evaluator"]["environment"]["DEMO_LOCALE"], locale)
         self.assertEqual(demo["env"]["DASHBOARD_OUTCOME"], "${{ steps.dashboard.outcome }}")
         self.assertIn("feasibility/evaluation.json", script)
         self.assertNotIn("npm", script)
@@ -450,7 +479,10 @@ class RunnerFeasibilityTests(unittest.TestCase):
                 self.assertEqual(command[:len(measure.COMPOSE)], measure.COMPOSE)
                 self.assertNotIn("prune", command)
                 self.assertNotIn("rm", command)
-        self.assertIn("scenarios/de_clear_formal.yaml", STEPS[-1][1])
+        self.assertIn(measure.SCENARIO, STEPS[-1][1])
+        locale = spec["on"]["workflow_dispatch"]["inputs"]["locale"]
+        self.assertEqual(locale["default"], "en-US")
+        self.assertEqual(set(locale["options"]), {"en-US", "de-DE"})
 
     def test_runner_identity_fails_closed(self):
         hosted = dict(GITHUB_ACTIONS="true", RUNNER_ENVIRONMENT="github-hosted",

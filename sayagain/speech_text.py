@@ -1,6 +1,7 @@
-"""Deterministic German speech forms for explicit numeric dates/times."""
+"""Deterministic speech forms for explicit numeric dates/times."""
 
 import re
+from sayagain import english
 from sayagain.appointments import DATE_RE, NUMERIC_DATE_RE, ISO_DATE_RE, MONTHS
 
 SMALL = [
@@ -63,7 +64,10 @@ def ordinal(n: int) -> str:
     return ORDINAL.get(n, number(n) + ("ten" if n < 20 else "sten"))
 
 
-def normalize_speech(text: str) -> str:
+def normalize_speech(text: str, locale="de-DE") -> str:
+    if locale == "en-US":
+        return english.speech(text)
+
     def named(m):
         if m[3] is None:
             return m.group()

@@ -98,6 +98,19 @@ class ReplayTest(unittest.TestCase):
         path.write_text(json.dumps(report))
         self.assertTrue(timeline(self.run)["demo"])
 
+    def test_replay_locale_from_sanitized_scenario_or_scripted_metadata(self):
+        self.report([])
+        path = self.run / "evaluation.json"
+        report = json.loads(path.read_text())
+        for locale in ("en-US", "de-DE"):
+            report.update(configuration={}, scenario_name=locale[:2] + "_clear_formal_reschedule")
+            path.write_text(json.dumps(report))
+            self.assertEqual(timeline(self.run)["locale"], locale)
+            report.update(configuration={"scripted_demo": True, "locale": locale}, scenario_name=None)
+            path.write_text(json.dumps(report))
+            self.assertEqual(timeline(self.run)["locale"], locale)
+            self.assertTrue(timeline(self.run)["demo"])
+
     def test_dashboard_projection_excludes_paths_and_escapes_markup(self):
         from replay.__main__ import read_report
         from replay.bundle import dashboard_input

@@ -41,7 +41,10 @@ import "./style.css";
 import { fromV2 } from "./adapter";
 import { modes, resolveMetric, type Mode } from "./provenance";
 
-const dataset = generate();
+const locale =
+  document.getElementById("evaluation")?.dataset.locale ??
+  new URLSearchParams(window.location.search).get("locale");
+const dataset = generate(undefined, locale === "de-DE" ? "de-DE" : "en-US");
 type Evaluation = { calls: Call[]; notice?: string; scripted?: boolean };
 function embeddedEvaluation(): Evaluation | undefined {
   const input = document.getElementById("evaluation");

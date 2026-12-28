@@ -11,6 +11,7 @@ import httpx
 from websockets.asyncio.client import connect
 from sayagain.artifacts import atomic_json, redact_urls
 from sayagain.audio_codec import wav_to_opus, opus_to_wav
+from sayagain.locales import PROFILES, caller_voice, check_sut
 from sayagain.models import CallerScript, EvalReport
 from sayagain.runner import run_scenario, RunFailure
 from sayagain.scenario import load_scenario
@@ -30,11 +31,13 @@ async def prepare(scenario_path, endpoint, model, voice, sut_endpoint, output_di
     try:
         async with asyncio.timeout(240):
             scenario = load_scenario(scenario_path)
+            voice = caller_voice(scenario.locale, voice)
+            report.update(locale=scenario.locale, caller_voice=voice)
             report["stage"] = "caller_speech"
             atomic_json(path, report)
             utterance = (
                 await PiperSpeechSynthesizer(voice).synthesize(
-                    scenario, CallerScript(utterances=["Bereit."])
+                    scenario, CallerScript(utterances=[PROFILES[scenario.locale].warmup])
                 )
             )[0]
             decoded = await opus_to_wav(await wav_to_opus(utterance.audio))
@@ -60,6 +63,7 @@ async def prepare(scenario_path, endpoint, model, voice, sut_endpoint, output_di
                 if result.get("type") != "session.ready":
                     raise RuntimeError(result)
                 report["sut"] = result.get("metadata")
+                check_sut(scenario.locale, report["sut"])
         report.update(status="ready", stage="finished")
         return report
     except BaseException as error:
@@ -145,7 +149,7 @@ async def batch(scenarios, repeats, endpoint, model, voice, sut_endpoint, output
     return root, summary
 
 
-def audio_check(root, model="base"):
+def audio_check(root, model="base", locale=None):
     # Optional dependency: install the audio extra; normal tests never download weights.
     import numpy as np
     from faster_whisper import WhisperModel
@@ -158,10 +162,20 @@ def audio_check(root, model="base"):
             rate, channels, width = wav.getframerate(), wav.getnchannels(), wav.getsampwidth()
             data = wav.readframes(path.stat().st_size // (width * channels))
         samples = np.frombuffer(data, dtype="<i2").astype(float) if width == 2 else None
-        segments, _ = whisper.transcribe(str(path), language="de")
+        snapshot = path.parent / "scenario.json"
+        selected = locale or "de-DE"
+        if snapshot.exists():
+            recorded = json.loads(snapshot.read_text(encoding="utf-8")).get("locale")
+            if locale and recorded and locale != recorded:
+                raise ValueError(f"Audio locale {locale} conflicts with recorded {recorded}")
+            selected = recorded or selected
+        if selected not in PROFILES:
+            raise ValueError(f"Unsupported audio locale: {selected}")
+        segments, _ = whisper.transcribe(str(path), language=PROFILES[selected].language)
         results.append(
             {
                 "file": str(path.relative_to(root)),
+                "locale": selected,
                 "sample_rate": rate,
                 "channels": channels,
                 "duration_seconds": len(data) / (width * channels * rate),

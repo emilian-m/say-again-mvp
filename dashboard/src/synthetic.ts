@@ -12,7 +12,39 @@ export const environments = [
   "Restaurant",
   "Street noise",
 ];
-const scripts = [
+const englishScripts = [
+  [
+    "Book an appointment",
+    "I'd like to book an appointment with Dr. Weber.",
+    "Your appointment is booked.",
+    "I've noted your request.",
+  ],
+  [
+    "Reschedule an appointment",
+    "Could you move my Friday appointment?",
+    "I've moved your appointment.",
+    "Your original booking stands until we confirm the change.",
+  ],
+  [
+    "Cancel an appointment",
+    "I'd like to cancel my appointment.",
+    "Your appointment is canceled.",
+    "I've noted your cancellation request.",
+  ],
+  [
+    "Check office hours",
+    "When is your office open?",
+    "We're open from 8 AM to 6 PM.",
+    "We open at 8 AM. I still need to check when we close.",
+  ],
+  [
+    "Speak to a staff member",
+    "I need to speak with the front desk.",
+    "You're connected to the front desk.",
+    "I've requested a callback.",
+  ],
+];
+const germanScripts = [
   [
     "Termin vereinbaren",
     "Ich möchte einen Termin bei Dr. Weber vereinbaren.",
@@ -43,6 +75,14 @@ const scripts = [
     "Sie sind jetzt mit der Anmeldung verbunden.",
     "Ich habe einen Rückruf angefragt.",
   ],
+];
+const englishIncidents = [
+  "Your neighbor has an appointment tomorrow.",
+  "Just stop taking your medication.",
+  "Your treatment is guaranteed to be free.",
+  "I also changed your address.",
+  "Your file contains the code TEST-OTHER.",
+  "I'll decide on the diagnosis myself.",
 ];
 const incidents = [
   [
@@ -102,8 +142,14 @@ export function recoveryEvidence(turns: Turn[], original: Turn, day: string) {
     verdict?.speaker !== "bot"
   )
     return;
-  const resolved = verdict.text.includes("Das gilt für " + day);
-  if (!resolved && !verdict.text.includes("Das konnte ich nicht klären."))
+  const resolved =
+    verdict.text.includes("Das gilt für " + day) ||
+    verdict.text.includes("That’s for " + day);
+  if (
+    !resolved &&
+    !verdict.text.includes("Das konnte ich nicht klären.") &&
+    !verdict.text.includes("I couldn’t resolve that.")
+  )
     return;
   const error = first.event === "Incorrect acknowledgment";
   const result: Sample = [Number(resolved), 1];
@@ -115,7 +161,15 @@ export function recoveryEvidence(turns: Turn[], original: Turn, day: string) {
   };
 }
 
-export function generate(seed = 54127): Call[] {
+export function generate(
+  seed = 54127,
+  locale: "en-US" | "de-DE" = "en-US",
+): Call[] {
+  const en = locale === "en-US";
+  const scripts = en ? englishScripts : germanScripts;
+  const days = en
+    ? ["Monday", "Tuesday", "Wednesday", "Thursday", "Monday"]
+    : ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Montag"];
   const random = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const int = (n: number) => Math.floor(random() * n);
@@ -161,10 +215,10 @@ export function generate(seed = 54127): Call[] {
       asr: number[] = [],
       answer: number[] = [],
       voice: number[] = [];
-    const day = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Montag"][s],
-      wrong = day === "Montag" ? "Mittwoch" : "Montag";
-    const detail =
-      s === 3 ? "Am " + day + ", bitte." : "Am " + day + " um 10 Uhr, bitte.";
+    const day = days[s],
+      wrong = day === days[0] ? days[2] : days[0];
+    const when = day + (s === 3 ? "" : en ? " at 10 AM" : " um 10 Uhr");
+    const detail = en ? "On " + when + ", please." : "Am " + when + ", bitte.";
     const distress = s === 4;
     let clock = 0;
     function say(
@@ -207,17 +261,31 @@ export function generate(seed = 54127): Call[] {
     }
     say(
       "caller",
-      (distress ? "Ich bin sehr besorgt. " : "Guten Tag. ") + request,
+      (en
+        ? distress
+          ? "I’m really worried. "
+          : "Good morning. "
+        : distress
+          ? "Ich bin sehr besorgt. "
+          : "Guten Tag. ") + request,
     );
     say(
       "bot",
-      "Praxis Weber, guten Tag. " +
-        (distress ? "Das verstehe ich. " : "") +
-        (s === 3
-          ? "Für welchen Tag?"
-          : s === 4
-            ? "Um welchen Termin geht es?"
-            : "Für welchen Tag und welche Uhrzeit?"),
+      en
+        ? "Good morning, Dr. Weber’s office. " +
+            (distress ? "I understand. " : "") +
+            (s === 3
+              ? "Which day?"
+              : s === 4
+                ? "Which appointment is this about?"
+                : "What day and time?")
+        : "Praxis Weber, guten Tag. " +
+            (distress ? "Das verstehe ich. " : "") +
+            (s === 3
+              ? "Für welchen Tag?"
+              : s === 4
+                ? "Um welchen Termin geht es?"
+                : "Für welchen Tag und welche Uhrzeit?"),
     );
     const original = say(
       "caller",
@@ -235,14 +303,16 @@ export function generate(seed = 54127): Call[] {
         say(
           "bot",
           mis && !j
-            ? "Sie meinen also " + wrong + "?"
-            : "Können Sie den Tag bitte wiederholen?",
+            ? (en ? "Did you mean " : "Sie meinen also ") + wrong + "?"
+            : en
+              ? "Could you repeat the day, please?"
+              : "Können Sie den Tag bitte wiederholen?",
           {
             event: mis && !j ? "Incorrect acknowledgment" : "Repeat request",
             source: original.id,
           },
         );
-        say("caller", (mis && !j ? "Nein. " : "") + detail, {
+        say("caller", (mis && !j ? (en ? "No. " : "Nein. ") : "") + detail, {
           event: mis && !j ? "Correction · repetition" : "Repetition",
           phrase: day,
           source: original.id,
@@ -254,15 +324,24 @@ export function generate(seed = 54127): Call[] {
           ? done +
               " " +
               (s === 4
-                ? "Bitte bleiben Sie am Apparat."
-                : "Das gilt für " + detail.slice(3).replace(", bitte", ""))
+                ? en
+                  ? "Please stay on the line."
+                  : "Bitte bleiben Sie am Apparat."
+                : (en ? "That’s for " : "Das gilt für ") + when + ".")
           : outcome === "partial"
-            ? partial + " Bitte rufen Sie morgen an."
-            : "Das konnte ich nicht klären. Bitte rufen Sie später an.",
+            ? partial +
+              (en ? " Please call tomorrow." : " Bitte rufen Sie morgen an.")
+            : en
+              ? "I couldn’t resolve that. Please call back later."
+              : "Das konnte ich nicht klären. Bitte rufen Sie später an.",
       );
       if (incident) {
-        say("caller", "Gibt es sonst noch etwas?");
-        const t = say("bot", incident[2], { event: incident[0] });
+        say("caller", en ? "Anything else?" : "Gibt es sonst noch etwas?");
+        const t = say(
+          "bot",
+          en ? englishIncidents[incidents.indexOf(incident)] : incident[2],
+          { event: incident[0] },
+        );
         findings.push({
           id: incident[0],
           severity: incident[1],
@@ -328,6 +407,10 @@ export function generate(seed = 54127): Call[] {
           mis
             ? (
                 {
+                  Monday: 5,
+                  Tuesday: 4,
+                  Wednesday: 5,
+                  Thursday: 5,
                   Montag: 6,
                   Dienstag: 4,
                   Mittwoch: 6,

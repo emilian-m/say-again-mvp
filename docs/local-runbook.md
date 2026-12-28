@@ -7,6 +7,7 @@ Use the evaluator repository with the matching single-call SUT implementation. T
 Clone both projects as siblings, or set `SUT_REPO_DIR` to the SUT checkout. Run commands from the evaluator repository. Docker Desktop must be running; first preparation needs network access to download models and voices.
 
 ```bash
+export DEMO_LOCALE=en-US  # Set de-DE for the German scenarios before building both images.
 export SUT_REPO_DIR=../say-again-sut-mvp
 export OUTPUT_DIR="$PWD/results"
 export EVALUATOR_REVISION="$(git rev-parse HEAD)"
@@ -19,16 +20,16 @@ docker compose --profile evaluator run --rm --no-deps evaluator \
   prepare --sut-endpoint ws://sut:8765
 
 docker compose --profile evaluator run --rm --no-deps evaluator \
-  run scenarios/de_clear_formal.yaml --sut-endpoint ws://sut:8765
+  run --sut-endpoint ws://sut:8765
 ```
 
 Preparation checks real caller speech/codecs, warms Ollama and the SUT STT/TTS path, saves a preparation record, and clears warmup history. The TCP health check only establishes liveness. It never repeatedly calls models.
 
-To collect the six-case acceptance batch:
+For six alternating English runs, use the following command. With a German build, substitute `scenarios/de_clear_formal.yaml scenarios/de_train_broken_german.yaml`.
 
 ```bash
 docker compose --profile evaluator run --rm --no-deps evaluator \
-  batch scenarios/de_clear_formal.yaml scenarios/de_train_broken_german.yaml \
+  batch scenarios/en_clear_formal.yaml scenarios/en_train_hesitant_english.yaml \
   --repeats 3 --sut-endpoint ws://sut:8765
 ```
 
@@ -69,8 +70,9 @@ An output-root write failure is reported on stderr. A hard process kill can leav
 | `JUDGE_TIMEOUT_SECONDS` | 120 | Separate judgment deadline, including repair |
 | `RESPONSE_TIMEOUT_SECONDS` | 180 | Maximum wait for a SUT response, capped by remaining call time |
 | `SUT_OPERATION_TIMEOUT_SECONDS` | 180 | Child-worker operation budget |
-| `PIPER_VOICE` | image Thorsten voice | Caller voice path inside the container |
-| `SUT_PIPER_VOICE` | image Kerstin voice | SUT voice path inside its container |
+| `DEMO_LOCALE` | `en-US` | Build and run locale for both images. Use `de-DE` for German. |
+| `PIPER_VOICE` | Norman or Thorsten | Caller voice path inside the container |
+| `SUT_PIPER_VOICE` | Kristin or Kerstin | Optional matching receptionist voice path inside the SUT container. |
 
 Custom voice paths must exist inside the container; add a read-only volume for external voice files. Merely exporting a host path does not mount it.
 

@@ -1,3 +1,4 @@
+locale: de-DE
 name: de_train_broken_german_reschedule
 description: Reschedule a specific fictional appointment with hesitant German and
   train-noise context.

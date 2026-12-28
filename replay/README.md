@@ -24,8 +24,12 @@ Limits for local rendering are 500 turns, a 4 MiB report, 32 MiB of PCM, and
 
 ## Fictional demo and checks
 
-Use the existing local Thorsten voice in voices/ for both roles at different speeds.
-The demo uses scripted German text and synthetic timestamps. It performs no evaluation.
+The scripted demo uses Norman and Kristin by default. Pass `--locale de-DE`
+for Thorsten and Kerstin. Place the verified caller files in `voices/` and the
+receptionist files in `../say-again-sut-mvp/` or specify `--sut-voices DIRECTORY`.
+Both model and JSON digests are checked locally. There are no automatic downloads.
+Use `--output-dir DIRECTORY` to keep separate demos. Timestamps are synthetic.
+The demo performs no evaluation.
 The report records scripted provenance. **Scripted Demo** uses scripted times
 and indicates that no evaluation ran. **Measured Evaluation** shows recorded
 execution status, task outcome and evaluation timestamps, even for partial runs.
@@ -49,7 +53,7 @@ The optional player test uses the dashboard's installed jsdom with simulated med
 It reads the player template and supplies fictional turns in memory. It runs
 independently of the demo files, Piper and any previous HTML export.
 For manual verification open the demo offline, start playback, seek across turns,
-change speed, pause, restart and confirm that the highlighted speaker and German
+change speed, pause, restart and confirm that the highlighted speaker and transcript
 caption follow the audible clip through the final turn. With a long transcript,
 activate a turn using the keyboard and check that focus stays visible as playback
 advances. Check for unwanted clock announcements with a screen reader.

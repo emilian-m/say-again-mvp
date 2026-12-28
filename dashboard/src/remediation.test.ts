@@ -23,7 +23,7 @@ test("P1-01: compare shared evidence per metric, even with asymmetric failures",
   expect(compare(pairs, "critical").n).toBe(116);
   expect(compare(pairs, "total").n).toBe(125);
   const filter = {
-    scenario: "Termin vereinbaren",
+    scenario: "Book an appointment",
     environment: "Railway station",
   };
   const subset = batchPairs(select(a, filter), select(b, filter));
@@ -83,7 +83,7 @@ test("P1-03: cite observed clarification results and withhold unsupported policy
         ),
       ).toBe(true);
       expect(evidence.at(-1)?.text).toContain(
-        value([c], id) ? "Das gilt für" : "Das konnte ich nicht klären.",
+        value([c], id) ? "That’s for" : "I couldn’t resolve that.",
       );
     }
   }

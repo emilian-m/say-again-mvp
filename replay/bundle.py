@@ -33,7 +33,10 @@ def dashboard_input(report):
 
 def bundle(directory):
     report = read_report(directory)
-    if report.run_directory != "." or report.configuration not in ({}, {"scripted_demo": True}):
+    if report.run_directory != "." or report.configuration not in (
+        {}, {"scripted_demo": True}, {"scripted_demo": True, "locale": "en-US"},
+        {"scripted_demo": True, "locale": "de-DE"},
+    ):
         raise ValueError("Expected sanitized export")
     offset = 1 if is_scripted(report) else 0
     for index, turn in enumerate(report.transcript.turns):
@@ -69,7 +72,7 @@ body{{margin:0}} #replay{{position:fixed;inset:0;width:100%;height:100%;border:0
 }}</style>
 <body><iframe id="replay" title="Conversation replay" srcdoc="{player}"></iframe>
 <div id="root" hidden tabindex="-1"></div>
-<script type="application/json" id="evaluation" data-scripted="{str(timeline['demo']).lower()}">{payload}</script>
+<script type="application/json" id="evaluation" data-scripted="{str(timeline['demo']).lower()}" data-locale="{timeline['locale']}">{payload}</script>
 <script>{script}</script></body></html>"""
 
 

@@ -103,7 +103,7 @@ def export(raw, destination):
     if data.get("schema_version") != 2 or data.get("run_id") != run.name:
         raise ValueError("Unexpected report")
     report = EvalReport.model_validate(data, strict=True)
-    if report.scenario_name not in (None, "de_clear_formal_reschedule"):
+    if report.scenario_name not in (None, "de_clear_formal_reschedule", "en_clear_formal_reschedule"):
         raise ValueError("Unexpected scenario")
     validate_metadata(report)
     report.run_directory = "."
