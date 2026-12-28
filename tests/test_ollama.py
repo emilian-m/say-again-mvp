@@ -77,6 +77,53 @@ def test_second_invalid_response_is_final(monkeypatch, tmp_path):
     assert len(fake.requests) == 2
 
 
+@pytest.mark.parametrize("language, reply, clarification", [
+    ("en", "Confirmed with Dr. Weber on January 15, 2027 at 3 PM.",
+     "Please also confirm the doctor is Dr. Schneider."),
+    ("de", "Termin bei Dr. Weber am 15. Januar 2027 um 15 Uhr bestätigt.",
+     "Bitte bestätigen Sie auch den Arztnamen: Dr. Schneider."),
+])
+def test_repeated_wrong_doctor_allows_clarification_without_repair(
+    monkeypatch, language, reply, clarification
+):
+    from sayagain.agents.caller_agent import OllamaCallerAgent
+    from sayagain.models import CallTranscript
+    from sayagain.scenario import load_scenario
+
+    scenario = load_scenario(f"scenarios/{language}_clear_formal.yaml")
+    agent = OllamaCallerAgent("http://unused", "model")
+    fake = FakeHTTP([json.dumps({"utterance": clarification, "done": False})] * 2
+                    + [json.dumps({"utterance": None, "done": True})])
+    monkeypatch.setattr("sayagain.ollama_client.httpx.AsyncClient", lambda **kw: fake)
+    turns = [TurnEvent(speaker="caller", text=scenario.caller.goal, timestamp_ms=0)]
+    for i in range(2):
+        turns.append(TurnEvent(speaker="bot", text=reply, timestamp_ms=2*i+1))
+        history = CallTranscript(turns=turns)
+        assert asyncio.run(agent.next_utterance(scenario, history)) == clarification
+        turns.append(TurnEvent(speaker="caller", text=clarification, timestamp_ms=2*i+2))
+    turns.append(TurnEvent(speaker="bot", text=reply.replace("Weber", "Schneider"), timestamp_ms=5))
+    assert asyncio.run(agent.next_utterance(scenario, CallTranscript(turns=turns))) is None
+    assert len(fake.requests) == 3
+
+
+def test_caller_validation_exhaustion_records_safe_code(monkeypatch, tmp_path):
+    fake = FakeHTTP(["{}", "{}"])
+    monkeypatch.setattr("sayagain.ollama_client.httpx.AsyncClient", lambda **kw: fake)
+
+    async def invalid_call(scenario, caller, synthesizer, output_dir, artifacts):
+        artifacts.report.stage = "caller"
+        await caller.next_utterance(scenario, artifacts.report.transcript)
+
+    monkeypatch.setattr("sayagain.runner.run_call", invalid_call)
+    with pytest.raises(RunFailure) as failure:
+        asyncio.run(run_scenario("scenarios/en_clear_formal.yaml", "http://unused", output_dir=tmp_path))
+    report = failure.value.report
+    assert report.status == "caller_error"
+    assert report.error_code == "caller_validation_exhausted"
+    assert report.model_statistics["unrepaired_requests"] == 1
+    assert len(fake.requests) == 2
+
+
 def test_invalid_scenario_still_has_report(tmp_path):
     invalid = tmp_path / "bad.yaml"
     invalid.write_text("- not a mapping")
@@ -104,7 +151,7 @@ def test_caller_failure_retains_completed_turns_and_audio(monkeypatch, tmp_path)
                     )
                 )
         artifacts.report.stage = "caller"
-        raise ValueError("caller output invalid after one repair")
+        raise RuntimeError("caller service unavailable")
 
     monkeypatch.setattr("sayagain.runner.run_call", failed_call)
     for _ in range(2):
@@ -117,6 +164,7 @@ def test_caller_failure_retains_completed_turns_and_audio(monkeypatch, tmp_path)
                 )
             )
         report = error.value.report
+        assert report.error_code == "caller_generation_failed"
         assert report.metrics.iteration_count == 2
         assert len(report.transcript.turns) == 4
         assert report.metrics.task_completion_status is None

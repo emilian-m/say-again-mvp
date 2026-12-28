@@ -10,6 +10,10 @@ from sayagain.runtime import remaining, seconds
 T = TypeVar("T", bound=BaseModel)
 
 
+class ModelValidationExhausted(ValueError):
+    """Both the original model response and its single repair failed validation."""
+
+
 class StructuredClient:
     def __init__(
         self,
@@ -99,7 +103,7 @@ class StructuredClient:
                 record["validation_error"] = str(error)
                 save()
                 if attempt == 2:
-                    raise ValueError(
+                    raise ModelValidationExhausted(
                         f"{self.role} output invalid after one repair: {error}"
                     ) from error
                 repair = f"Your response failed validation: {error}. Return only valid JSON matching the schema and the original facts. Use existing turn IDs. Do not invent or alter facts."

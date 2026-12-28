@@ -155,6 +155,8 @@ class EvalReport(StrictModel):
     stage: str = "startup"
     termination_reason: str | None = None
     error: str | None = None
+    # Exported diagnostics must never carry arbitrary exception text.
+    error_code: Literal["caller_validation_exhausted", "caller_generation_failed"] | None = None
     started_at: str
     ended_at: str | None = None
     caller_prompt_version: str

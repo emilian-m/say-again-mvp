@@ -244,7 +244,12 @@ def caller_fidelity(value, scenario: Scenario, transcript: CallTranscript):
         r"\b" + re.escape(surname) + r"\b", value.utterance, re.I
     ):
         raise ValueError(f"First request must name the appointment doctor: {a.doctor}")
-    named = re.findall(r"\b(?:Dr\.?|Doktor|Doctor)\s+([\wäöüß-]+)", value.utterance, re.I)
+    # In "the doctor is Dr. Schneider", the title introduces the surname.
+    named = re.findall(
+        r"\b(?:doctor\s+is\s+(?:Dr\.?\s+)?|(?:Dr\.?|Doktor|Doctor)\s+)([\w-]+)",
+        value.utterance,
+        re.I,
+    )
     if any(name.casefold() != surname.casefold() for name in named):
         raise ValueError(f"Preserve the appointment doctor's name: {a.doctor}")
     check = slot_check(scenario, transcript, [t.id for t in transcript.turns if t.speaker == "bot"])

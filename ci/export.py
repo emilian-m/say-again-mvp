@@ -108,6 +108,9 @@ def export(raw, destination):
     validate_metadata(report)
     report.run_directory = "."
     report.error = None
+    # EvalReport restricts error_code to fixed diagnostics, including on raw input.
+    if report.status != "caller_error":
+        report.error_code = None
     report.configuration = {}
     report.warnings = []
     report.model_statistics = {key: value for key, value in report.model_statistics.items()

@@ -103,6 +103,9 @@ The artifact name includes the locale, profile, run ID and attempt. Retention is
   default project-service image name. It validates schema v2, removes configuration,
   paths, raw errors, original warnings and extra slot metadata, filters common
   credential and URL patterns in dialogue, and rebuilds mono PCM WAV headers.
+  For `caller_error`, the exported `error` stays null. The optional `error_code`
+  is `caller_validation_exhausted` if both generation and repair failed validation,
+  or `caller_generation_failed` for other caller-stage errors. Earlier reports may lack a code.
   It omits unreferenced files, model traces, raw service logs and response envelopes.
   If filtering changes a turn's text, synthesis input or recognized speech,
   the exporter withholds its WAV and records the omission in the report.
