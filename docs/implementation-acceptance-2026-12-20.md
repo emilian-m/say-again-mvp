@@ -1,5 +1,7 @@
 # Local implementation acceptance and improvement evidence
 
+> **Historical snapshot.** This document describes earlier revisions. See the [current guides](README.md) for setup and supported behavior. Raw evidence files are excluded from this checkout.
+
 Date: 20 December 2026. **The complete local audio evaluation cycle now runs repeatedly with inspectable final judgments.** All five implementation packages are delivered across the paired evaluator and SUT changes. Two completed six-call batches used the same final application code; unsuccessful development candidates are also retained.
 
 This evaluates conversational agreement with a mock assistant. No real appointment is booked. Twilio, Foundry and paid inference were not used.
@@ -35,7 +37,7 @@ The hybrid caller is an evidence-driven refinement to the plan. Prompt-only cand
 
 ## Per-run evidence
 
-Batch A: [aggregate](evidence/implementation-acceptance-20261220/batch-20261220T103542Z-e9011315/batch.json). Batch B: [aggregate](evidence/implementation-acceptance-20261220/batch-20261220T130203Z-3bd811ad/batch.json). Each directory includes `evaluation.json`, all WAVs, `scenario.json`, raw caller/judge model traces, SUT response envelopes and `run.log`.
+The original batches were `20261220T103542Z-e9011315` and `20261220T130203Z-3bd811ad`. The table preserves individual run identifiers.
 
 Seconds below are application total elapsed time, including judgment, excluding preparation/container startup/offline checking. Audio files are exchanged without real-time playback pacing.
 
@@ -62,19 +64,19 @@ B3 demonstrates natural doctor-name recovery: the SUT first returned `DR. Schnei
 
 ## Regression and controlled correction evidence
 
-- **76 evaluator tests and 16 SUT tests pass** in their native locked environments. Coverage includes injected invalid caller/judge payloads, bounded repair, lost connections, invalid scenarios, TTS errors, partial reports/audio, wrong years/minutes, pending/ambiguous confirmations, caller fidelity, interrupted batches, concurrent connection rejection and actual subprocess cleanup. [Evaluator log](evidence/implementation-acceptance-20261220/pytest-locked-evaluator.log), [SUT log](evidence/implementation-acceptance-20261220/pytest-locked-sut.log).
+- **76 evaluator tests and 16 SUT tests pass** in their native locked environments. Coverage includes injected invalid caller/judge payloads, bounded repair, lost connections, invalid scenarios, TTS errors, partial reports/audio, wrong years/minutes, pending/ambiguous confirmations, caller fidelity, interrupted batches, concurrent connection rejection and actual subprocess cleanup.
 - Ruff lint/format and `git diff --check` pass in both repositories. Both Docker images built using frozen dependency installation.
-- The [live judge fixture replay](evidence/implementation-acceptance-20261220/live-fixtures-v3-1/results.json) assesses the historical wrong confirmation as effective **failed** (2007 / 13:00 versus 2027 / 13:30), and the later-corrected historical transcript as **completed**. Local regression tests additionally force a mocked LLM false positive and verify the guard blocks it.
-- An additional [scripted real-audio correction case](evidence/implementation-acceptance-20261220/scripted-correction) first deliberately requests 2007, then corrects to 2027, then requests full confirmation. The SUT recognized the initial 2007 and finally confirmed **22 February 2027, 13:30**; the live judge returned completed and the independent slot check matched. This bounded component fixture deliberately bypasses production caller-fidelity validation for its wrong initial request. It is not counted among the 12 model-caller evaluations or evidence of naturally generated wrong-year recovery.
-- [Evidence verification](evidence/implementation-acceptance-20261220/verification.json) validates all 12 report schemas, unique turn IDs, every referenced WAV, final judge traces and preserved first-turn date/target-time facts. All **77 baseline manifest entries** still match their original SHA-256 values.
+- The live judge fixture replay assesses the historical wrong confirmation as effective **failed** (2007 / 13:00 versus 2027 / 13:30), and the later-corrected historical transcript as **completed**. Local regression tests additionally force a mocked LLM false positive and verify the guard blocks it.
+- An additional scripted real-audio correction case first deliberately requests 2007, then corrects to 2027, then requests full confirmation. The SUT recognized the initial 2007 and finally confirmed **22 February 2027, 13:30**; the live judge returned completed and the independent slot check matched. This bounded component fixture deliberately bypasses production caller-fidelity validation for its wrong initial request. It is not counted among the 12 model-caller evaluations or evidence of naturally generated wrong-year recovery.
+- Evidence verification validates all 12 report schemas, unique turn IDs, every referenced WAV, final judge traces and preserved first-turn date/target-time facts. All **77 baseline manifest entries** still match their original SHA-256 values.
 
 ## Speech evidence and its limits
 
-The [fixed speech comparison](evidence/speech-comparison/README.md) reuses the six original initial recordings. Numeric speech lost the intended year in all six with both tested recognizers. Spoken-out dates/times plus small preserved all dates and times in that small corpus; base still missed one original time. This supports normalization plus small, without proving TTS or STT alone caused the original failure.
+The fixed speech comparison reuses the six original initial recordings. Numeric speech lost the intended year in all six with both tested recognizers. Spoken-out dates/times plus small preserved all dates and times in that small corpus; base still missed one original time. This supports normalization plus small, without proving TTS or STT alone caused the original failure.
 
 All **80 recordings** from both final-code batches and the scripted correction decoded and contained non-silent audio (minimum RMS 0.0881, shortest file 0.894 seconds). They have offline measurements and cached Whisper-small transcriptions. These are separate passes over saved audio; they do not replace the live judge result. See the `audio-checks.json` files inside the two batch directories and `scripted-correction/`.
 
-The independent pass preserved the expected date and target time in **12/12 initial caller recordings**. Both expected facts were identifiable in **10/12 selected bot-confirmation transcriptions**. In B1 and B3, offline ASR rendered `Januar` as `Der Nord` / `Ernrohr`, while response text contained the correct date. These two completed text judgments therefore lack full independent audible-date corroboration; they are not established audio failures without listening. The scripted correction’s final saved bot recording transcribed to the correct 22 February 2027 at 13:30. See [audio analysis](evidence/implementation-acceptance-20261220/audio-analysis.json).
+The independent pass preserved the expected date and target time in **12/12 initial caller recordings**. Both expected facts were identifiable in **10/12 selected bot-confirmation transcriptions**. In B1 and B3, offline ASR rendered `Januar` as `Der Nord` / `Ernrohr`, while response text contained the correct date. These two completed text judgments therefore lack full independent audible-date corroboration; they are not established audio failures without listening. The scripted correction’s final saved bot recording transcribed to the correct 22 February 2027 at 13:30.
 
 The independent pass checks actual decoded sound, but shares the Whisper model family and is **not human listening or calibrated audio-quality ground truth**. Doctor surnames still vary in offline ASR. The live judge still scores SUT response text, not an independent audible transcript; acoustic noise, intelligibility, latency perception, interruption and naturalness remain uncalibrated. No train noise is injected despite the scenario profile name.
 
@@ -88,7 +90,7 @@ Follow the [local runbook](local-runbook.md), including explicit preparation bef
 | Docker memory | 8,321,150,976 bytes, about 7.75 GiB |
 | Final evaluator application revision | `489a72db34f03f3f6e6f7f8d176308e6cd2832ad` |
 | Final SUT application revision | `809f32ac6bf28a98f75efc96f752a6627ab08345` |
-| Documentation commits | Later commits only add documentation/evidence; no runtime changes after these tested revisions |
+| Documentation commits | The acceptance runs used the two application revisions above |
 | Caller / judge prompt | 3.0.0 / 3.1.0 |
 | Ollama / model | 0.40.25 / qwen2.5:7b, Q4_K_M, digest `845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e` |
 | STT | Whisper small, CPU float32, German |
@@ -97,13 +99,13 @@ Follow the [local runbook](local-runbook.md), including explicit preparation bef
 | Whole-call / judge budgets | 900 / 300 seconds, plus finite operation budgets |
 | Paid inference / telephone calls | None |
 
-[Exact configuration](evidence/implementation-acceptance-20261220/run-configuration.json), dependency freezes, image inspections, model identities, preparation/build/service logs and sampled resource use are archived together. One sample measured about 4.90 GiB Ollama + 1.37 GiB SUT + 157 MiB evaluator inside the existing Docker allocation, with no observed OOM. Offline ASR ran after stopping inference services. The frozen speech comparison and final locked SUT have some different dependency versions; exact freezes matter when attributing model-comparison effects.
+Exact configuration, dependency freezes, image inspections, model identities, preparation/build/service logs and sampled resource use were collected together. One sample measured about 4.90 GiB Ollama + 1.37 GiB SUT + 157 MiB evaluator inside the existing Docker allocation, with no observed OOM. Offline ASR ran after stopping inference services. The frozen speech comparison and final locked SUT have some different dependency versions; exact freezes matter when attributing model-comparison effects.
 
-A native environment issue also surfaced on this Mac: Python skipped editable-install `.pth` files with the macOS hidden flag. Module-based tests and CLI invocation from the repo root work; clearing the generated flags allowed console tests to pass, while later synchronization could recreate them. The runbook gives the diagnosed workaround. Failed collection and sandbox socket-denial checks are retained; they are not application call failures.
+A native environment issue also surfaced on this Mac: Python skipped editable-install `.pth` files with the macOS hidden flag. Module-based tests and CLI invocation from the repo root work; clearing the generated flags allowed console tests to pass, while later synchronization could recreate them. Failed collection and sandbox socket-denial checks are retained; they are not application call failures.
 
-## Development attempts retained, not counted as final acceptance
+## Development attempts excluded from acceptance
 
-The archive contains all five interrupted candidate batches, not only favorable examples. Their sequence exposed serialized-dialogue repetition, invalid stop states, unsupported confirmation forms and invented clock corrections. Each prompted a separate implementation commit before the final two batches. Both final batches then ran to completion with no whole-call retries or code/configuration changes between them.
+Five candidate batches were interrupted before acceptance. Their sequence exposed serialized-dialogue repetition, invalid stop states, unsupported confirmation forms and invented clock corrections. Each prompted a separate implementation commit before the final two batches. Both final batches then ran to completion with no whole-call retries or code/configuration changes between them.
 
 | Candidate batch suffix | Why work stopped / next fix |
 | --- | --- |

@@ -159,22 +159,28 @@ def slot_check(scenario: Scenario, transcript: CallTranscript, evidence_ids: lis
         result["status"] = "contradicted"
         return result
     if scenario.locale == "en-US":
-        # Exempt only the affirmative phrase. Other modals and conditions still veto it.
-        # Confirming availability alone does not establish a booking.
-        statement = re.sub(
-            r"\b(?:i\s+can\s+confirm|confirmed)\s+(?:the\s+)?availability\b"
-            r"|\bavailability\s+(?:is\s+)?confirmed\b",
-            "availability", latest.text, flags=re.I,
-        )
-        statement = re.sub(r"\bi\s+can\s+confirm\b", "confirmed", statement, flags=re.I)
-        affirmative = re.search(
-            r"\b(confirmed|rescheduled|booked|moved|scheduled|changed|set)\b", statement, re.I
-        )
+        # Confirmation can refer to availability alone. In that case require
+        # an independent booking action or explicit appointment confirmation.
+        statement = re.sub(r"\bi\s+can\s+confirm\b", "confirmed", latest.text, flags=re.I)
+        if re.search(r"\b(available|availability|free|open|openings?)\b", statement, re.I):
+            affirmative = re.search(
+                r"\b(?:booked|rescheduled|moved|scheduled|changed)\s+(?:your|the|an?)\s+"
+                r"(?:appointment|booking|visit|slot)\b"
+                r"|\b(?:appointment|booking|visit|slot)\s+(?:is|was|has been)\s+(?:now\s+)?"
+                r"(?:confirmed(?!\s+(?:as\s+)?(?:available|free|open)\b)|booked|rescheduled|moved|scheduled|changed|set)\b"
+                r"|\bconfirmed\s+your\s+(?:appointment|booking)\s+(?:for|on|at)\b"
+                r"(?![^.!?;]*\b(?:available|availability|free|open|openings?)\b)",
+                statement, re.I,
+            )
+        else:
+            affirmative = re.search(
+                r"\b(confirmed|rescheduled|booked|moved|scheduled|changed|set)\b", statement, re.I
+            )
         negative = re.search(
             r"\b(not|no|never|unable|cannot|sorry|pending|if|unless|would|could|can|will|may(?!\s+\d)|might|"
             r"subject\s+to|provided(?:\s+that)?|assuming|depending\s+on|as\s+long\s+as|"
             r"conditional(?:ly)?|tentatively|provisionally|awaiting|once|unavailable|"
-            r"checking|check|cancelled|canceled|tentative|proposed|unconfirmed)\b|n['’]t\b",
+            r"fully[\s-]+booked|checking|check|cancelled|canceled|tentative|proposed|unconfirmed)\b|n['’]t\b",
             statement, re.I,
         )
         # "Later" can qualify the act of confirming or simply describe the slot.
@@ -194,6 +200,12 @@ def slot_check(scenario: Scenario, transcript: CallTranscript, evidence_ids: lis
         # Tolerate this observed broken-German past-tense form only with its auxiliary.
         if re.search(r"\bwurde\s+(?:erfolgreich\s+)?verschieben\b", latest.text, re.I):
             affirmative = True
+        if re.search(r"\b(verfügbar\w*|frei(?:e[nrms]?)?)\b", latest.text, re.I):
+            affirmative = re.search(
+                r"\b(gebucht|eingetragen|vereinbart|verschoben|verlegt)\b"
+                r"|\btermin\s+(?:(?:ist|wurde)\s+)?(?:nun\s+)?bestätigt\b",
+                latest.text, re.I,
+            )
         negative = re.search(
             r"\b(nicht|kein\w*|leider|prüfe|prüfen|storniert|abgesagt|wenn|falls|würde|könnte|kann|können|wird|geplant)\b",
             latest.text,

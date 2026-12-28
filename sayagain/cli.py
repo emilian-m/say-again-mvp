@@ -5,12 +5,13 @@ import json
 import logging
 from pathlib import Path
 import typer
-from sayagain.artifacts import RunLogFormatter, redact_urls
+from sayagain.artifacts import RunLogFormatter
 from sayagain.locales import demo_scenario
-from sayagain.runner import run_scenario
+from sayagain.runner import RunFailure, run_scenario
 from sayagain.tooling import prepare as prepare_stack, batch as batch_runs, audio_check
 
 console_handler = logging.StreamHandler()
+console_handler.addFilter(logging.Filter("sayagain"))
 console_handler.setFormatter(RunLogFormatter("%(asctime)s %(levelname)s %(message)s"))
 logging.basicConfig(level=logging.INFO, handlers=[console_handler])
 app = typer.Typer(help=__doc__)
@@ -19,8 +20,12 @@ app = typer.Typer(help=__doc__)
 def execute(coroutine):
     try:
         return asyncio.run(coroutine)
+    except RunFailure as error:
+        report = error.report
+        typer.echo(f"Error during {report.stage}. Report: {report.run_directory}/evaluation.json", err=True)
+        raise typer.Exit(1)
     except Exception as error:
-        typer.echo(f"Error: {redact_urls(str(error))}", err=True)
+        typer.echo(f"Error: {type(error).__name__}", err=True)
         raise typer.Exit(1)
 
 
@@ -77,7 +82,9 @@ def batch(
     root, summary = execute(
         batch_runs(scenarios, repeats, endpoint, model, piper_voice, sut_endpoint, output_dir)
     )
-    typer.echo(json.dumps(summary, ensure_ascii=False, indent=2))
+    # Per-run errors and appointment facts belong in the private evidence file.
+    totals = {key: value for key, value in summary.items() if key != "runs"}
+    typer.echo(json.dumps(totals, ensure_ascii=False, indent=2))
     typer.echo(f"Batch evidence: {root}/batch.json")
     if summary["execution_failures"]:
         raise typer.Exit(1)
@@ -92,7 +99,7 @@ def check_audio(directory: Path, model: str = "base", locale: str = typer.Option
             f"Checked {len(results)} WAVs; {directory}/audio-checks.json (no human listening)"
         )
     except Exception as error:
-        typer.echo(str(error), err=True)
+        typer.echo(f"Audio check failed: {type(error).__name__}", err=True)
         raise typer.Exit(1)
 
 

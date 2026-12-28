@@ -1,8 +1,10 @@
 # Say-Again implementation plan: reliable local MVP
 
+> **Historical snapshot.** This document describes earlier revisions. See the [current guides](README.md) for setup and supported behavior. Raw evidence files are excluded from this checkout.
+
 Updated: 20 December 2026. Status: implemented across the paired evaluator and SUT branches. See the [acceptance report](implementation-acceptance-2026-12-20.md) for exact revisions, tests, repeated real local calls and remaining limitations. The baseline descriptions below remain historical acceptance inputs.
 
-Sources: [repository review](say-again-repository-review.md), [six-run evidence report](say-again-local-run-evidence-2026-12-20.md), and [archived recordings and logs](evidence/local-batch-20261220-101743). Source revisions remain evaluator `bf50a93` and SUT `81b9ece`.
+Sources: [repository review](say-again-repository-review.md), [six-run evidence report](say-again-local-run-evidence-2026-12-20.md), and archived recordings and logs. Source revisions remain evaluator `bf50a93` and SUT `81b9ece`.
 
 ## Objective and observed baseline
 

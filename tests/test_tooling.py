@@ -65,3 +65,19 @@ def test_interrupted_batch_counts_its_checkpointed_active_run(monkeypatch, tmp_p
     assert saved["status"] == "interrupted"
     assert len(saved["runs"]) == 1
     assert saved["runs"][0]["status"] == "interrupted"
+
+
+def test_cli_keeps_private_errors_and_batch_details_out_of_console(monkeypatch):
+    async def fail(*args):
+        raise RuntimeError("private reply")
+
+    async def batch_result(*args):
+        return "results", {"execution_failures": 1, "runs": [{"error": "private reply"}]}
+
+    monkeypatch.setattr("sayagain.cli.prepare_stack", fail)
+    monkeypatch.setattr("sayagain.cli.batch_runs", batch_result)
+    for args in (["prepare"], ["batch", "scenario.yaml"]):
+        result = CliRunner().invoke(app, args)
+        assert result.exit_code == 1
+        assert "private reply" not in result.output
+        assert "RuntimeError" in result.output or "execution_failures" in result.output

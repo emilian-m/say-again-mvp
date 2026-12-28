@@ -4,13 +4,15 @@ import asyncio
 import io
 import json
 import sys
+import tomllib
 import wave
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from typer.testing import CliRunner
 
-from sayagain import cli, voices
+from sayagain import __version__, cli, voices
 from sayagain.agents.caller_agent import CallerTurnResponse, OllamaCallerAgent
 from sayagain.agents.judge_agent import OllamaJudgeAgent
 from sayagain.appointments import caller_fidelity, facts, slot_check
@@ -99,10 +101,19 @@ def test_english_confirmation(text, status):
     ("I can confirm your appointment for {slot}.", "matched"),
     ("Confirmed for {slot}, subject to availability.", "unknown"),
     ("I can confirm {slot} is unavailable.", "unknown"),
+    ("The requested slot on {slot} is fully booked.", "unknown"),
+    ("I can confirm that {slot} is fully-booked.", "unknown"),
+    ("Your appointment is booked for {slot}.", "matched"),
     ("Your appointment is confirmed for {slot}. Call later for directions.", "matched"),
     ("I can confirm the later appointment for {slot}.", "matched"),
     ("I checked availability and booked your appointment for {slot}.", "matched"),
     ("I can confirm availability for {slot}.", "unknown"),
+    ("I can confirm that {slot} is available.", "unknown"),
+    ("The slot is confirmed available for {slot}.", "unknown"),
+    ("I can confirm your appointment for {slot}. Parking is available.", "matched"),
+    ("Availability has changed for {slot}.", "unknown"),
+    ("I can confirm your appointment for {slot} is available.", "unknown"),
+    ("I confirmed availability and your appointment is booked for {slot}.", "matched"),
     ("I can confirm {slot} provided the doctor approves.", "unknown"),
     ("I can confirm {slot} if the office agrees.", "unknown"),
     ("I can confirm {slot} once the doctor approves.", "unknown"),
@@ -116,6 +127,18 @@ def test_english_confirmation_qualifiers(statement, expected):
     history = transcript(statement.format(slot="January 15, 2027 at 3 PM"))
     assert slot_check(scenario, history, ["t001"])["status"] == expected
     assert slot_check(scenario, history, [])["status"] == "unknown"
+
+
+@pytest.mark.parametrize("locale, reply", [
+    ("en-US", "I can confirm Dr. Schneider is available on January 15, 2027 at 3 PM."),
+    ("en-US", "Confirmed: Dr. Schneider is free on January 15, 2027 at 3 PM."),
+    ("de-DE", "Die Verfügbarkeit von Dr. Schneider am 15. Januar 2027 um 15 Uhr ist bestätigt."),
+])
+def test_availability_alone_requires_booking_confirmation(locale, reply):
+    scenario = load_scenario(f"scenarios/{locale[:2]}_clear_formal.yaml")
+    history = transcript(reply)
+    assert slot_check(scenario, history, ["t001"])["status"] == "unknown"
+    assert followup_policy(scenario, history)[1]["action"] == "request_affirmative_confirmation"
 
 
 def test_english_caller_precision():
@@ -147,6 +170,28 @@ def test_audio_check_per_run(tmp_path, monkeypatch):
     assert [c.kwargs["language"] for c in whisper.WhisperModel.return_value.transcribe.call_args_list] == ["de", "en"]
 
 
+def test_runtime_version_matches_project():
+    project = Path(__file__).parents[1] / "pyproject.toml"
+    assert __version__ == tomllib.loads(project.read_text())["project"]["version"]
+
+
+def test_replay_voice_pins_match_sibling_sut(monkeypatch):
+    # Both repositories must still build independently.
+    sibling = Path(__file__).resolve().parents[2] / "say-again-sut-mvp"
+    if not (sibling / "sayagain_ws_sut").is_dir():
+        pytest.skip("Companion SUT checkout unavailable")
+    monkeypatch.syspath_prepend(str(sibling))
+    from sayagain_ws_sut import provision_voice as sut
+
+    assert voices.REVISION == sut.REVISION
+    for locale, profile in PROFILES.items():
+        name = sut.LOCALES[locale].default_voice
+        assert name == profile.receptionist + ".onnx"
+        assert voices.SHA256[profile.receptionist] == (
+            sut.CHECKSUMS[name], sut.CHECKSUMS[name + ".json"]
+        )
+
+
 @pytest.mark.parametrize("locale", PROFILES)
 def test_voice_integrity(locale, tmp_path, monkeypatch):
     profile = PROFILES[locale]
@@ -160,7 +205,6 @@ def test_voice_integrity(locale, tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("locale", PROFILES)
 def test_installed_caller_speech(locale):
-    from pathlib import Path
     from sayagain.models import CallerScript
     from sayagain.speech import PiperSpeechSynthesizer
 

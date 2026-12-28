@@ -31,13 +31,18 @@ SHA256 = {
 }
 
 
-def verified_model(directory, name):
+def _voice_files(directory, name):
     model = Path(directory) / (name + ".onnx")
-    for path, digest in zip((model, model.with_suffix(".onnx.json")), SHA256[name]):
+    return model, model.with_suffix(".onnx.json")
+
+
+def verified_model(directory, name):
+    files = _voice_files(directory, name)
+    for path, digest in zip(files, SHA256[name], strict=True):
         with path.open("rb") as source:
             if hashlib.file_digest(source, "sha256").hexdigest() != digest:
                 raise ValueError(f"SHA-256 mismatch for {path.name}")
-    return str(model)
+    return str(files[0])
 
 
 def provision(locale, directory=Path("voices")):
@@ -47,13 +52,13 @@ def provision(locale, directory=Path("voices")):
     url = f"https://huggingface.co/rhasspy/piper-voices/resolve/{REVISION}"
     directory.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=directory) as tmp:
-        for suffix in (".onnx", ".onnx.json"):
-            path = Path(tmp) / (name + suffix)
+        files = _voice_files(tmp, name)
+        for path in files:
             source = f"{url}/{profile.language}/{code}/{speaker}/{quality}/{path.name}"
             with urlopen(source, timeout=120) as response, path.open("wb") as target:
                 shutil.copyfileobj(response, target)
         verified_model(tmp, name)
-        for path in Path(tmp).iterdir():
+        for path in files:
             path.replace(directory / path.name)
 
 

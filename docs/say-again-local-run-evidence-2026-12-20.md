@@ -1,5 +1,7 @@
 # Say-Again: evidence from six real local evaluations
 
+> **Historical snapshot.** This document describes earlier revisions. See the [current guides](README.md) for setup and supported behavior. Raw evidence files are excluded from this checkout.
+
 Run date: 20 December 2026, **10:17:43–10:20:28 Europe/Berlin**. This report records actual executions, including failures. No application source changes or implementation-plan items were applied.
 
 ## Result
@@ -22,8 +24,6 @@ Run date: 20 December 2026, **10:17:43–10:20:28 Europe/Berlin**. This report r
 | Timeouts / out-of-memory failures observed | None |
 
 The `completed` label above is the judge's task assessment. The report's top-level `status: completed` merely means the evaluation process finished. The two `evaluation_error` reports contain a fallback `task_completion_status: partial`; this is **not a valid judge assessment** and is excluded from the outcome counts.
-
-[Raw evidence and recordings](evidence/local-batch-20261220-101743), [machine-readable batch results](evidence/local-batch-20261220-101743/batch-results.json), [run configuration](evidence/local-batch-20261220-101743/run-info.json), [audio measurements and offline transcriptions](evidence/local-batch-20261220-101743/audio-checks.json).
 
 ## Conditions and reproducibility
 
@@ -81,8 +81,6 @@ Run 01:
 - SUT transcription: “Ich möchte mein Termin bei DR. Schneide am 15. Januar 2007 und 20 von 9.30 Uhr verschieben auf 15.00 Uhr.”
 - SUT reply: “Ihr Termin bei DR. Schneide am 15. Januar 2007 von 9:30 Uhr wird auf 15:00 Uhr verschoben.”
 
-[Original caller recording](evidence/local-batch-20261220-101743/01-clear-formal/turn00_caller.wav), [SUT transcription log](evidence/local-batch-20261220-101743/01-clear-formal/sut.log), [evaluation](evidence/local-batch-20261220-101743/01-clear-formal/evaluation.json).
-
 Offline transcription of the original caller WAV reproduced the year error. The problem therefore occurs without needing the Opus/WebSocket transport to explain it. This does **not** isolate whether number pronunciation/normalization, the voice, recognition, or their interaction is responsible. Human listening and a small date-format/recognizer comparison are needed before attributing the cause solely to Whisper.
 
 ### 2. A wrong appointment was judged completed
@@ -97,8 +95,6 @@ The judge returned `task_completion_status: completed` and `misunderstood_phrase
 
 Offline transcription of the saved SUT recording also returned **2007** and **13:00**. Thus, the contradiction is present in the report text and supported by a separate pass over the recorded speech.
 
-[Scenario snapshot](evidence/local-batch-20261220-101743/scenarios/de_train_broken_german.yaml), [evaluation and accepted evidence](evidence/local-batch-20261220-101743/02-broken-german/evaluation.json), [wrong confirmation audio](evidence/local-batch-20261220-101743/02-broken-german/turn01_sut.wav).
-
 This is a demonstrated false positive. The single accepted `completed` result in this batch must not be presented as a successful appointment task.
 
 ### 3. Caller-model failure lost the application's report
@@ -110,8 +106,6 @@ Run 04 exchanged two pairs of audio turns, including a request to repeat and a r
 The CLI exited with code 1. Four WAV files exist, but **`evaluation.json` was never written**. The external batch collector retained the process result, evaluator log, SUT log and reconstructed turns; these are collector evidence, not an application-generated evaluation.
 
 The raw invalid model response was not logged, so this evidence cannot establish whether the cause was truncation, a schema misunderstanding or another generation failure.
-
-[Failure log](evidence/local-batch-20261220-101743/04-broken-german/evaluator.log), [execution result](evidence/local-batch-20261220-101743/04-broken-german/execution-result.json), [turns recovered from logs](evidence/local-batch-20261220-101743/04-broken-german/observed-turns.json).
 
 This reproduces the review's missing-report finding in an actual model-driven call.
 
@@ -127,8 +121,6 @@ Run 06 stopped with:
 
 The application correctly rejected these outputs and wrote partial `evaluation_error` reports. Both calls reached the judge, but neither produced a usable task judgment. The application did not preserve the raw rejected judge payloads, limiting diagnosis of the mismatch.
 
-[Run 05 log](evidence/local-batch-20261220-101743/05-clear-formal/evaluator.log), [run 05 partial report](evidence/local-batch-20261220-101743/05-clear-formal/evaluation.json), [run 06 log](evidence/local-batch-20261220-101743/06-broken-german/evaluator.log), [run 06 partial report](evidence/local-batch-20261220-101743/06-broken-german/evaluation.json).
-
 Stable turn references would make evidence easier for the model to return and for the application to validate. Retain the validation rather than accepting fabricated or approximate evidence silently.
 
 ### 5. The last call demonstrated recovery, even though its judgment failed
@@ -142,8 +134,6 @@ The SUT changed its reply to:
 > Ihr Termin bei Dr. Wagner am 22. Februar 2027 um 13:30 Uhr ist eingetragen.
 
 The caller confirmed the corrected details, and the SUT repeated them. Offline transcription of the last SUT WAV retained **22 February 2027 at 13:30**. This is evidence that the conversation can recover to the requested new date/time. It is not a validated judge result, and there is no appointment backend to verify actual rescheduling.
-
-[Conversation](evidence/local-batch-20261220-101743/06-broken-german/observed-turns.json), [correction audio](evidence/local-batch-20261220-101743/06-broken-german/turn01_caller.wav), [final confirmation audio](evidence/local-batch-20261220-101743/06-broken-german/turn02_sut.wav).
 
 Other caller behavior was less helpful: run 01 treated wrong details as correct, and run 02 initially altered the requested time. Caller fidelity needs testing alongside SUT quality.
 
@@ -165,27 +155,3 @@ A resource sample during the first call showed Ollama at about **4.82 GiB** and 
 4. **Investigate date/time speech handling with a small local A/B test.** Compare numeric versus spoken-out dates/times and, if needed, a larger recognizer against these saved clips. Keep the original recordings as a fixed diagnostic set before generating a much larger batch.
 
 The [implementation plan](say-again-implementation-plan.md) remains the starting point. Its real-stack verification gap now has evidence; its failure-reporting and judge-validation work is supported by observed failures. Its concurrency and timeout fixes remain important but were not exercised by this sequential, short-call batch. Twilio and Foundry are unnecessary for reproducing the current problems.
-
-## Evidence contents and rerunning
-
-Each numbered run directory contains its invocation, evaluator/SUT logs, independently collected execution result, observed turns reconstructed from logs, WAVs, and an application `evaluation.json` where one was produced. The batch root includes scenario snapshots, model/runtime identities, exact dependencies, images, measurements, and SHA-256 checksums. Historical collection scripts are preserved under `tooling`; they use this session's paths and are evidence of the procedure, not a general launcher.
-
-The archived evidence is a copy of the original results under `$HOME/repos/results/20261220-101402-full-cycle`. Paths recorded inside historical invocations refer to that original location.
-
-To run another individual case with the retained images/caches:
-
-```bash
-cd "$HOME/repos/say-again-mvp"
-
-docker compose up -d --wait --wait-timeout 120 sut
-
-OUTPUT_DIR="$HOME/repos/results/$(date +%Y%m%d-%H%M%S)-manual" \
-CALL_TIMEOUT_SECONDS=900 JUDGE_TIMEOUT_SECONDS=300 \
-  docker compose --profile evaluator run --rm --no-deps evaluator \
-  scenarios/de_clear_formal.yaml \
-  --sut-endpoint ws://sut:8765 --output-dir /output
-
-docker compose stop sut ollama
-```
-
-Substitute `scenarios/de_train_broken_german.yaml` for the other case. Keep a fresh output directory for each invocation until run isolation is implemented. An unsuccessful task or a rejected judgment must remain in the evidence rather than being retried away.

@@ -27,7 +27,7 @@ jobs:
     env:
       DEMO_LOCALE: ${{ inputs.locale }}
       COMPOSE_PROJECT_NAME: feasibility
-      SUT_REVISION: a7f4a292b1fa1e2326f6943baa3d64ad61913aa7
+      SUT_REVISION: 3fdaf286572d84c343a26a68ee2aeabc2e13a798
       EVALUATOR_REVISION: ${{ github.sha }}
       SUT_REPO_DIR: ${{ github.workspace }}/sut
     steps:
@@ -131,6 +131,7 @@ jobs:
             timeout -k 2s 25s docker run --rm --network none --read-only --cap-drop ALL \
               --user "$(id -u):$(id -g)" --pull never --entrypoint /app/.venv/bin/python \
               -v "$PWD/ci:/app/ci:ro" -v "$PWD/replay:/app/replay:ro" \
+              -v "$PWD/dashboard/src/theme.css:/app/dashboard/src/theme.css:ro" \
               -v "$RUNNER_TEMP/feasibility:/export" feasibility-evaluator -B -m ci.generate_replay
           fi
 
@@ -154,6 +155,7 @@ jobs:
           timeout -k 2s 30s docker run --rm --network none --read-only --cap-drop ALL \
             --user "$(id -u):$(id -g)" --pull never --entrypoint /app/.venv/bin/python \
             -v "$PWD/ci:/app/ci:ro" -v "$PWD/replay:/app/replay:ro" \
+            -v "$PWD/dashboard/src/theme.css:/app/dashboard/src/theme.css:ro" \
             -v "$PWD/.artifacts/offline:/app/.artifacts/offline:ro" \
             -v "$PWD/assets/branding:/app/assets/branding:ro" \
             -v "$RUNNER_TEMP/feasibility:/export" feasibility-evaluator -B -m ci.generate_replay --demo

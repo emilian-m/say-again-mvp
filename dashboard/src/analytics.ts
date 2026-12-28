@@ -327,6 +327,35 @@ export function affected(data: Call[], id: string) {
 
   return data.filter((c) => c.samples[id] != null);
 }
+export function searchEvidence(
+  calls: Call[],
+  id: string,
+  unresolved: boolean,
+  query: string,
+) {
+  // Task completion has both a denominator view and an unresolved-only drill-down.
+  const evidence =
+    id === "TASK-002" && !unresolved
+      ? calls.filter((c) => c.samples[id] != null)
+      : id
+        ? affected(calls, id)
+        : calls;
+  if (!query) return evidence;
+  const needle = query.toLowerCase();
+  return evidence.filter((c) =>
+    [
+      c.id,
+      c.scenario,
+      c.environment,
+      c.judge,
+      ...c.turns.map((t) => t.text + " " + t.event),
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(needle),
+  );
+}
+
 export function change(id: string, a: number | null, b: number | null) {
   if (a == null || b == null) return null;
   const diff = b - a,

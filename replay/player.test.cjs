@@ -33,6 +33,20 @@ const turns = [
   { speaker:'bot', text:'Gerne', start:2.5, duration:2, audio:'UklGRg==', peaks:[4] },
 ].map(t => ({ ...t, state:'received', timestamp_ms:t.start*1000 }));
 const {window: player, $, media} = openPage({demo:true, turns, duration:4.5, status:'completed'});
+for (const locale of ['en-US', 'de-DE']) {
+  const page = openPage({locale, turns, duration:4.5, status:'completed'});
+  assert.equal(page.$('#caption').lang, locale);
+  assert.equal(page.$('.row span').lang, locale);
+  assert.equal(page.$('.row small').lang, 'en');
+  page.window.close();
+}
+// The file-like jsdom origin denies storage. Theme changes must still work.
+$('#theme').click();
+assert.equal($('#theme').getAttribute('aria-pressed'), 'true');
+assert.ok(player.document.documentElement.classList.contains('dark'));
+$('#theme').click();
+assert.equal($('#theme').getAttribute('aria-pressed'), 'false');
+assert.ok(!player.document.documentElement.classList.contains('dark'));
 assert.equal($('#synthetic').hidden, false);
 assert.equal($('#mode').textContent, 'Scripted Demo');
 assert.match($('#status').textContent,/No evaluation performed/);

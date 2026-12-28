@@ -5,7 +5,7 @@ import html
 import json
 from pathlib import Path
 
-from replay.__main__ import build_timeline, is_scripted, read_report, render
+from replay.__main__ import THEME_INIT, build_timeline, is_scripted, read_report, render
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,6 +51,9 @@ def bundle(directory):
     build = ROOT / ".artifacts/offline"
     script = (build / "dashboard.js").read_text(encoding="utf-8")
     style = (build / "dashboard.css").read_text(encoding="utf-8")
+    notices = (build / "third-party-licenses.txt").read_text(encoding="utf-8")
+    if not notices.strip():
+        raise ValueError("Missing frontend license texts")
     for name in ("say-again-logo.png", "say-again-character.png"):
         image = (ROOT / "assets/branding" / name).read_bytes()
         uri = "data:image/png;base64," + base64.b64encode(image).decode()
@@ -63,15 +66,21 @@ def bundle(directory):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src about:; media-src data:; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Say-again · Conversation and results</title>
+{THEME_INIT}
 <style>{style}
-body{{margin:0}} #replay{{position:fixed;inset:0;width:100%;height:100%;border:0}}
-[hidden]{{display:none!important}}
+body{{margin:0}} #replay{{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg)}}
+#root[hidden] + details{{display:none}}
+details{{padding:1rem 4%;background:var(--panel)}}
+@media(min-width:901px){{details{{margin-left:235px}}}}
+summary{{cursor:pointer;color:var(--accent);text-align:center}}
+pre{{white-space:pre-wrap;overflow-wrap:anywhere;max-width:90ch;margin:1rem auto}}
 @keyframes dashboard-in{{from{{opacity:0}}to{{opacity:1}}}}
 @media (prefers-reduced-motion: no-preference){{
-  #root:not([hidden]){{animation:dashboard-in 400ms ease-out}}
+  #root:not([hidden]), #replay:not([hidden]){{animation:dashboard-in 200ms ease-out}}
 }}</style>
 <body><iframe id="replay" title="Conversation replay" srcdoc="{player}"></iframe>
 <div id="root" hidden tabindex="-1"></div>
+<details><summary>Third-party licenses</summary><pre>{html.escape(notices)}</pre></details>
 <script type="application/json" id="evaluation" data-scripted="{str(timeline['demo']).lower()}" data-locale="{timeline['locale']}">{payload}</script>
 <script>{script}</script></body></html>"""
 

@@ -1,29 +1,27 @@
 # Local runbook
 
-Use the evaluator repository with the matching single-call SUT implementation. The local stack uses Ollama Qwen 2.5 7B, Piper voices, Whisper small, FFmpeg and the direct audio WebSocket protocol. No Twilio or hosted inference is involved.
+Start with the [first-call commands](../README.md#quick-local-setup). Run Compose commands from the evaluator checkout. The default stack uses Qwen 2.5 7B, Whisper small, Piper and FFmpeg. Compose builds the actual [SUT checkout](https://github.com/emilian-m/say-again-sut-mvp).
 
-## Prepare and run
+## Configuration before building
 
-Clone both projects as siblings, or set `SUT_REPO_DIR` to the SUT checkout. Run commands from the evaluator repository. Docker Desktop must be running; first preparation needs network access to download models and voices.
+For a different checkout path or output location, set the first two variables as needed. Set the revision variables before building to record the checked-out commits in the run metadata. Uncommitted changes are outside those identifiers.
 
 ```bash
-export DEMO_LOCALE=en-US  # Set de-DE for the German scenarios before building both images.
 export SUT_REPO_DIR=../say-again-sut-mvp
 export OUTPUT_DIR="$PWD/results"
 export EVALUATOR_REVISION="$(git rev-parse HEAD)"
 export SUT_REVISION="$(git -C "$SUT_REPO_DIR" rev-parse HEAD)"
-
-docker compose --profile evaluator build sut evaluator
-docker compose up -d --wait --wait-timeout 180 sut
-
-docker compose --profile evaluator run --rm --no-deps evaluator \
-  prepare --sut-endpoint ws://sut:8765
-
-docker compose --profile evaluator run --rm --no-deps evaluator \
-  run --sut-endpoint ws://sut:8765
 ```
 
-Preparation checks real caller speech/codecs, warms Ollama and the SUT STT/TTS path, saves a preparation record, and clears warmup history. The TCP health check only establishes liveness. It never repeatedly calls models.
+To switch languages, set `DEMO_LOCALE` to `en-US` or `de-DE`, rebuild both images and rerun `docker compose up -d --wait --force-recreate sut`. Repeat preparation. Each image provisions only its selected voice and checks the model and sidecar SHA-256 digests.
+
+The CLI chooses the clear scenario for the selected locale. An explicit scenario path selects its own locale. Match the caller voice and SUT to that scenario. English appointment checks support named months, US month/day/year or ISO dates and AM/PM or unambiguous 24-hour times.
+
+For a lighter run, set `OLLAMA_MODEL=qwen2.5:3b` and `WHISPER_MODEL=base` in the exported environment before startup. The [3B license](../THIRD_PARTY_NOTICES.md) restricts use to noncommercial research or evaluation without separate permission. Record the model choices when comparing results.
+
+## Preparation and batches
+
+Run batches before stopping the stack. The TCP health check establishes liveness. The `prepare` command checks caller speech and codecs, warms Ollama and the receptionist’s speech pipeline, saves a preparation record and clears warmup history.
 
 For six alternating English runs, use the following command. With a German build, substitute `scenarios/de_clear_formal.yaml scenarios/de_train_broken_german.yaml`.
 
@@ -33,20 +31,22 @@ docker compose --profile evaluator run --rm --no-deps evaluator \
   --repeats 3 --sut-endpoint ws://sut:8765
 ```
 
-The batch alternates the scenarios, serially, and never retries a whole failed call. Every attempt has its own report, including errors. `batch.json` counts first-attempt model failures, repairs, valid final judgments and effective task results separately. An assessed failed task is a valid evaluation; a failed execution makes the batch CLI exit nonzero.
+The batch alternates scenarios one call at a time. Failed calls are retained without a retry. Every attempt has its own report, including errors. `batch.json` counts first-attempt model failures, repairs, valid final judgments and effective task results separately. An assessed failed task is a valid evaluation; a failed execution makes the batch CLI exit nonzero.
 
-To inspect recorded audio with cached Whisper weights:
+## Audio checks
+
+Use the cached Whisper model from preparation. Replace `small` with `base` for the lightweight configuration.
 
 ```bash
 docker compose --profile evaluator run --rm --no-deps evaluator \
   audio-check /output/BATCH_DIRECTORY --model small
 ```
 
-Replace `BATCH_DIRECTORY` with the printed batch name. This diagnostic decodes and transcribes files without altering live evaluation. It requires cached weights and does not download them implicitly. The Docker evaluator includes the audio extra; native users install it with `uv sync --locked --extra audio`. ASR transcription is not human listening or an independent quality ground truth.
+Replace `BATCH_DIRECTORY` with the printed batch name. Recognition uses each scenario snapshot. Add `--locale en-US` for English clips without a snapshot. This diagnostic decodes and transcribes files without altering live evaluation. It requires cached weights and does not download them implicitly. The Docker evaluator includes the audio extra; native users install it with `uv sync --locked --extra audio`. ASR transcription is not human listening or an independent quality ground truth.
 
-## Output and schema migration
+## Reading the evidence
 
-The CLI now has explicit `run`, `prepare`, `batch` and `audio-check` commands. The old `sayagain SCENARIO` invocation becomes `sayagain run SCENARIO`.
+For older scripts, replace `sayagain SCENARIO` with `sayagain run SCENARIO`.
 
 `--output-dir` is a root, not a filename-reuse directory. A run creates a timestamp/random-ID child containing:
 
@@ -76,7 +76,7 @@ An output-root write failure is reported on stderr. A hard process kill can leav
 
 Custom voice paths must exist inside the container; add a read-only volume for external voice files. Merely exporting a host path does not mount it.
 
-Only one active SUT session is supported. A second connection receives a busy error without resetting history. Inference runs in a reusable child process. Disconnect/timeout kills and reaps that process group before the reservation is released. The next accepted session creates a fresh worker when recovery is needed. A cleanup failure marks the worker unavailable; restart the SUT rather than starting overlapping inference:
+The SUT accepts one call at a time. If worker cleanup fails, restart it and prepare again.
 
 ```bash
 docker compose restart sut
@@ -84,19 +84,23 @@ docker compose --profile evaluator run --rm --no-deps evaluator \
   prepare --sut-endpoint ws://sut:8765
 ```
 
-Evaluator TTS and FFmpeg children are also cancellable and reaped. HTTP model requests use finite deadlines. Schema/fact validation permits one model repair, preserving both attempts, and never resends audio.
+Stopping services retains volumes and results. Removing model volumes requires fresh downloads.
 
-Stop this project while retaining caches/results:
+## Logging and privacy
+
+The evaluator omits dialogue from console logs and `run.log` by default. To log both sides at INFO for one fictional call, use
 
 ```bash
-docker compose stop sut ollama
+docker compose --profile evaluator run --rm --no-deps -e SAYAGAIN_LOG_TRANSCRIPTS=1 evaluator run --sut-endpoint ws://sut:8765
 ```
 
-Do not remove volumes unless you intend to download the models again. No cleanup command in this runbook affects unrelated Docker projects.
+Only `1` enables transcript logging. Unset the variable to restore the default. The [SUT has its own setting](https://github.com/emilian-m/say-again-sut-mvp#logging-and-privacy).
+
+Restrict access to reports, raw responses, model traces, audio, exported HTML and captured logs. Review before sharing and delete when no longer needed. Git ignore rules do not protect tracked files or CI uploads.
 
 ## Native development and regression tests
 
-Install Python 3.11+, FFmpeg with libopus, uv, the Piper voices and reachable Ollama/SUT services. Frozen Docker builds first check lockfile freshness. Native development checks and tests use:
+For development, install Python 3.11+, uv and FFmpeg with libopus. The unit suite can run without live inference services. A native evaluation also needs the caller voice and reachable Ollama and SUT services.
 
 ```bash
 uv lock --check
@@ -104,28 +108,6 @@ uv sync --locked --extra test
 uv run --locked --extra test python -m pytest
 ```
 
-Run the same test commands in the SUT repository. Real model tests are explicit prepare/run/batch operations; routine unit tests use fakes and never download weights. The tests include real local WebSocket handlers, process termination, baseline wrong/corrected transcript fixtures and caller fact validation.
+The tests exercise local WebSocket handlers, subprocess cleanup and appointment checks. Speech tests use installed voices when present. For native caller provisioning, run `uv run --locked python -m sayagain.voices en-US` or substitute `de-DE`. See [SUT setup](https://github.com/emilian-m/say-again-sut-mvp#native-server) for the receptionist.
 
-The historical baseline ran on an M4 Pro with 48 GiB and about 7.75 GiB allocated to Docker. Treat it as a tested starting point, not capacity proof. Inspect resource use before adding larger models or parallelism.
-
-## Mac native editable-import troubleshooting
-
-During validation on this Mac, Python skipped editable-install `.pth` files carrying the macOS `hidden` flag. This produced `ModuleNotFoundError` in console entry points even though dependencies were installed. `python -m pytest` from the repository root passed the locked suite; Docker runs were unaffected. Inspect with `ls -lO .venv/lib/python3.11/site-packages/*.pth`. Clearing those flags allowed console tests to pass, but a subsequent `uv` sync could recreate hidden files in this environment.
-
-For a native fallback, run from the repository root:
-
-```bash
-uv run --locked python -m sayagain.cli --help
-# In the SUT repository:
-uv run --locked python -m sayagain_ws_sut.server --help
-```
-
-If fixing the local environment, synchronize the required extras first, then clear the flag on the generated files and use `uv run --no-sync` for that invocation:
-
-```bash
-uv sync --locked --extra test
-chflags nohidden .venv/lib/python3.11/site-packages/*.pth
-uv run --no-sync pytest
-```
-
-This is a diagnosed local filesystem/import issue, not a reason to change dependency versions or weaken application checks. Failed collection and sandbox socket-denial logs remain in the acceptance evidence alongside successful locked test runs.
+If a native entry point cannot import the package on macOS, try `uv run --locked python -m sayagain.cli --help` from the repository root. The [acceptance report](implementation-acceptance-2026-12-20.md) records a historical editable-install issue.

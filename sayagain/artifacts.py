@@ -69,6 +69,8 @@ class RunArtifacts:
             },
         )
         self.handler = logging.FileHandler(self.directory / "run.log", encoding="utf-8")
+        # Transport DEBUG records can include headers, audio and transcript frames.
+        self.handler.addFilter(logging.Filter("sayagain"))
         self.handler.setFormatter(RunLogFormatter("%(asctime)s %(levelname)s %(message)s"))
         logging.getLogger().addHandler(self.handler)
         self.checkpoint()

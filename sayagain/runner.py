@@ -59,6 +59,8 @@ async def run_call(scenario, caller, synthesizer, output_dir=None, artifacts=Non
     token = deadline.set(started + limit)
     reason = "turn_limit"
 
+    log_transcripts = os.getenv("SAYAGAIN_LOG_TRANSCRIPTS") == "1"
+
     def checkpoint(stage):
         if artifacts:
             artifacts.report.stage = stage
@@ -122,7 +124,8 @@ async def run_call(scenario, caller, synthesizer, output_dir=None, artifacts=Non
                         )
                     )
                     turn.state = "sent"
-                    logger.info("Client said: %s", phrase)
+                    if log_transcripts:
+                        logger.info("Client said: %r", phrase)
                     checkpoint("response")
                     raw = await asyncio.wait_for(
                         ws.recv(), remaining(seconds("RESPONSE_TIMEOUT_SECONDS", 120))
@@ -153,7 +156,8 @@ async def run_call(scenario, caller, synthesizer, output_dir=None, artifacts=Non
                     if output_dir:
                         bot.audio_file = f"turn{n:02d}_sut.wav"
                         (Path(output_dir) / bot.audio_file).write_bytes(wav)
-                    logger.info("SUT said: %s", bot.text)
+                    if log_transcripts:
+                        logger.info("SUT said: %r", bot.text)
                     checkpoint("conversation")
         if artifacts:
             artifacts.report.termination_reason = reason

@@ -7,6 +7,7 @@ import {
   fireEvent,
   within,
 } from "@testing-library/react";
+import { Transcript } from "./Details";
 import { Dashboard } from "./main";
 import { generate } from "./synthetic";
 afterEach(() => {
@@ -47,8 +48,20 @@ test("filter, inspect a metric, drill down to a cited repeat and switch themes",
     within(screen.getByRole("dialog")).getByText(/repetition/i),
   ).toBeTruthy();
   fireEvent.click(screen.getByLabelText("Close"));
-  fireEvent.click(screen.getByLabelText("Switch theme"));
+  const toggle = screen.getByRole("button", {
+    name: "Dark mode",
+    pressed: false,
+  });
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-pressed")).toBe("true");
   expect(container.querySelector(".dark")).toBeTruthy();
+  expect(localStorage.theme).toBe("dark");
+  // A replay switch must also update a dashboard that is already mounted.
+  document.documentElement.classList.remove("dark");
+  fireEvent(window, new Event("theme-change"));
+  expect(container.querySelector(".dark")).toBeNull();
+  expect(toggle.getAttribute("aria-pressed")).toBe("false");
+  localStorage.removeItem("theme");
 });
 test("P2-03: reject mixed datasets before rendering any content", () => {
   const c = generate()[0];
@@ -118,6 +131,7 @@ test("Hybrid keeps measured task results and simulated drill-downs separate", ()
   const mode = () =>
     screen.getByLabelText("Dashboard mode") as HTMLSelectElement;
   expect(mode().value).toBe("Hybrid");
+  expect(screen.getByText(/Execution completed · Task failed/)).toBeTruthy();
   const card = (name: string) =>
     screen.getByText(name, { selector: ".kpis span" }).closest("button")!;
   expect(card("Task completion").textContent).toContain("0%Measured");
@@ -132,6 +146,9 @@ test("Hybrid keeps measured task results and simulated drill-downs separate", ()
   fireEvent.change(mode(), { target: { value: "Simulated only" } });
   expect(card("Task completion").textContent).toContain("Simulated");
   expect(screen.getByText(/250 calls/)).toBeTruthy();
+  expect(screen.queryByText(/Execution completed · Task failed/)).toBeNull();
+  fireEvent.change(mode(), { target: { value: "Measured only" } });
+  expect(screen.getByText(/Execution completed · Task failed/)).toBeTruthy();
 });
 
 test("incomplete execution and missing judgments never trigger illustrative substitution", () => {
@@ -193,3 +210,14 @@ test("timeout chart counts one technical failure without a raw status slice", ()
   expect(labels).toContain("Technical failure1");
   expect(labels).not.toContain("timeout1");
 });
+
+test.each(["en-US", "de-DE"] as const)(
+  "transcript uses %s for spoken turns",
+  (locale) => {
+    const call = generate(undefined, locale)[0];
+    const { container } = render(<Transcript c={call} />);
+    expect(
+      container.querySelectorAll("article div[lang='" + locale + "']"),
+    ).toHaveLength(call.turns.length);
+  },
+);

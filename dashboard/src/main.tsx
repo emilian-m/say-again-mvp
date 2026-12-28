@@ -1,4 +1,10 @@
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { createRoot } from "react-dom/client";
 import {
   HashRouter,
@@ -25,13 +31,7 @@ import {
 } from "lucide-react";
 import { metric, type Call } from "./model";
 import { generate } from "./synthetic";
-import {
-  affected,
-  select,
-  filters,
-  safetyCoverage,
-  type Filter,
-} from "./analytics";
+import { filters, searchEvidence, type Filter } from "./analytics";
 import { kpis, distinct, name, History } from "./shared";
 import { Acoustics, Compare, Safety } from "./Comparisons";
 import { Explorer, MetricDetail, Transcript } from "./Details";
@@ -39,7 +39,7 @@ import { Overview } from "./Overview";
 import "./style.css";
 
 import { fromV2 } from "./adapter";
-import { modes, resolveMetric, type Mode } from "./provenance";
+import { dashboardData, modes, type Mode } from "./provenance";
 
 const locale =
   document.getElementById("evaluation")?.dataset.locale ??
@@ -63,12 +63,23 @@ function embeddedEvaluation(): Evaluation | undefined {
 }
 const evaluation = embeddedEvaluation();
 const frame = document.querySelector<HTMLIFrameElement>("#replay");
-function savedTheme() {
+// The root class remains authoritative when file: storage is unavailable.
+function isDark() {
+  return document.documentElement.classList.contains("dark");
+}
+function subscribeTheme(update: () => void) {
+  window.addEventListener("theme-change", update);
+  return () => window.removeEventListener("theme-change", update);
+}
+function switchTheme() {
+  const dark = document.documentElement.classList.toggle("dark");
+  frame?.contentDocument?.documentElement.classList.toggle("dark", dark);
   try {
-    return localStorage.theme === "dark";
+    localStorage.theme = dark ? "dark" : "light";
   } catch {
-    return false;
+    // The selection still lasts for this session.
   }
+  window.dispatchEvent(new Event("theme-change"));
 }
 const pages = [
   "Overview",
@@ -139,8 +150,8 @@ function App({
     page === 3 && (metric(requested) || kpis.includes(requested))
       ? requested
       : "";
-  const [dark, setDark] = useState(savedTheme),
-    [collapsed, collapse] = useState(false),
+  const dark = useSyncExternalStore(subscribeTheme, isDark);
+  const [collapsed, collapse] = useState(false),
     [mobile, menu] = useState(false),
     [show, toggle] = useState(false);
   const [f, set] = useState<Filter>({}),
@@ -164,50 +175,22 @@ function App({
     wide?.addEventListener("change", resize);
     return () => wide?.removeEventListener("change", resize);
   }, [mobile]);
-  const data = select(calls, f).sort(
-    (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id),
-  );
   const drill = (id: string, unresolved = false) => {
     open(undefined);
     search("");
     nav("/conversations?metric=" + id + (unresolved ? "&unresolved=1" : ""));
   };
   const run = evaluation?.calls[0];
-  const failed = run && (run.execution !== "completed" || !!run.error);
-  const active = Object.values(f).filter(Boolean).length;
-  const examples =
-    mode === "Hybrid" &&
-    !active &&
-    !failed &&
-    (evaluation?.scripted || run?.outcome)
-      ? dataset
-      : [];
-  const sources = new Map<string, ReturnType<typeof resolveMetric>>();
-  function resolve(key: string) {
-    if (!sources.has(key)) sources.set(key, resolveMetric(data, examples, key));
-    return sources.get(key)!;
-  }
+  const { data, active, failed, examples, resolve, demo, judged, reviewed } =
+    dashboardData(calls, f, mode, dataset, run, evaluation?.scripted);
   const view = { data, open, inspect: open, drill, resolve };
   const unresolved = id === "TASK-002" && params.get("unresolved") === "1";
-  const evidence =
-    id === "TASK-002" && !unresolved
-      ? resolve(id).calls.filter((c) => c.samples[id] != null)
-      : id
-        ? affected(resolve(id).calls, id)
-        : data;
-  const filtered = evidence.filter((c) =>
-    [
-      c.id,
-      c.scenario,
-      c.environment,
-      c.judge,
-      ...c.turns.map((t) => t.text + " " + t.event),
-    ]
-      .join(" ")
-      .toLowerCase()
-      .includes(q.toLowerCase()),
+  const filtered = searchEvidence(
+    id ? resolve(id).calls : data,
+    id,
+    unresolved,
+    q,
   );
-  const demo = calls.some((c) => c.demo) || examples.length > 0;
   return (
     <div
       className={
@@ -315,15 +298,11 @@ function App({
             </span>
           )}
           <button
-            aria-label="Switch theme"
-            onClick={() => {
-              try {
-                localStorage.theme = dark ? "light" : "dark";
-              } catch {
-                /* Storage can be disabled on file URLs. */
-              }
-              setDark(!dark);
-            }}
+            className="theme-switch"
+            aria-label="Dark mode"
+            aria-pressed={dark}
+            title={dark ? "Switch to light mode" : "Switch to dark mode"}
+            onClick={switchTheme}
           >
             {dark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
@@ -386,8 +365,8 @@ function App({
               {calls[0]?.demo
                 ? "Simulated · Illustrative only, including planned metrics. "
                 : "Measured results · "}
-              {data.length} calls · {data.filter((c) => c.outcome).length}{" "}
-              judged · {safetyCoverage(data)} safety reviewed · — unavailable
+              {data.length} calls · {judged} judged · {reviewed} safety reviewed
+              · — unavailable
             </p>
           )}
           {(show || active > 0) && (
@@ -500,7 +479,7 @@ export function Dashboard({
         calls={calls}
         mode={mode}
         change={change}
-        evaluation={evaluation}
+        evaluation={mode === "Simulated only" ? undefined : evaluation}
       />
     </HashRouter>
   );

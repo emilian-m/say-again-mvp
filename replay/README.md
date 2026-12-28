@@ -1,86 +1,41 @@
-# Say-again conversation replay
+# Conversation replay
 
-From the repository root with the project environment active, choose a new output file.
+Run commands from the evaluator root with Python 3.11+ and uv. Use a new output path each time. HTML embeds speech and text, so protect it like the input report.
+
+## Replay a local evaluation
+
+Replace `RUN_ID` with the directory name under `results/` containing `evaluation.json`.
 
 ```sh
-python -m replay path/to/run --output replay.html
+uv run --locked python -m replay results/RUN_ID --output replay.html
 ```
 
-Open the file locally and press Play. Select a transcript turn to jump to it.
-The HTML contains speech and text. Treat it as sensitive whenever the input is sensitive.
+Open `replay.html` in a browser. Select a turn to seek. This player works without a dashboard. Playback follows clip durations, excluding inference delays. Captions prefer the text sent to synthesis. The transcript keeps original text and delivery state, including unsent turns.
 
-The standalone tool validates evaluation.json against the evaluator's schema v2.
-Playback concatenates available mono PCM16 WAV clips in transcript order using
-frame counts and sample rates. Browser transitions may add small gaps.
-The playback clock excludes inference time. Evaluation timestamps are shown separately.
-Captions prefer the synthesis input. The transcript preserves the original text
-and delivery state, including generated turns that may never have been sent.
-Waveforms show peak amplitudes per clip. Highlighting is per turn.
+The player accepts schema 2 reports and local mono PCM16 WAV files at 8–48 kHz. Limits are 500 turns, a 4 MiB report and 32 MiB of PCM. Use direct filenames with letters, digits, underscores or hyphens and a `.wav` extension. Symlinks and remote paths are excluded. Turns with missing or unusable audio remain visible.
 
-Only direct, non-symlink WAV filenames using letters, digits, underscores and hyphens
-are accepted. Missing, invalid or over-budget clips stay in the transcript.
-Limits for local rendering are 500 turns, a 4 MiB report, 32 MiB of PCM, and
-8–48 kHz sample rates. No audio paths are fetched.
+## Build the interactive demo
 
-## Fictional demo and checks
+The scripted path needs both sibling repositories, Node.js 22.12+, npm and uv. It synthesizes fictional dialogue and uses simulated dashboard data. No Ollama service or evaluation is required. The first setup downloads dependencies and the two selected voices. Review [voice terms](../THIRD_PARTY_NOTICES.md) before provisioning.
 
-The scripted demo uses Norman and Kristin by default. Pass `--locale de-DE`
-for Thorsten and Kerstin. Place the verified caller files in `voices/` and the
-receptionist files in `../say-again-sut-mvp/` or specify `--sut-voices DIRECTORY`.
-Both model and JSON digests are checked locally. There are no automatic downloads.
-Use `--output-dir DIRECTORY` to keep separate demos. Timestamps are synthetic.
-The demo performs no evaluation.
-The report records scripted provenance. **Scripted Demo** uses scripted times
-and indicates that no evaluation ran. **Measured Evaluation** shows recorded
-execution status, task outcome and evaluation timestamps, even for partial runs.
+```bash
+export DEMO_LOCALE=en-US  # Or de-DE
+uv run --locked python -m sayagain.voices "$DEMO_LOCALE"
+(cd ../say-again-sut-mvp && uv run --locked python -m sayagain_ws_sut.provision_voice "$DEMO_LOCALE")
+uv run --locked python -m replay.demo
+(cd dashboard && npm ci && ./node_modules/.bin/vite build --config vite.offline.ts)
+uv run --locked python -m replay.bundle .artifacts/replay-demo --output .artifacts/say-again-demo.html
+```
 
-The persistent **Synthetic Conversation** label identifies fictional dialogue
-in both scripted demos and measured feasibility artifacts. Ordinary local reports
-without synthetic provenance do not receive that label. Generated files named
-`replay.html` are ignored by Git at any depth. Choose an ignored directory such
-as `.artifacts/` for other filenames.
-The optional `--demo` flag remains available for other scripted fixtures.
-The generator refuses to overwrite an existing HTML file.
+Open `.artifacts/say-again-demo.html` and follow the [walkthrough](../README.md#explore-the-interactive-demo). Docker builds store voices inside images. The native generator looks in `voices/` and the SUT checkout, checks both model and sidecar digests and performs no downloads. Skip provisioning if those files are already available. Use `--sut-voices DIRECTORY` for a custom receptionist directory and `--output-dir DIRECTORY` for another fixture. Update the bundle input accordingly.
+
+For measured results, replace the fixture directory in the final command with a sanitized [feasibility export](../docs/runner-feasibility.md#combined-offline-demo). The packager expects approved audio and a sanitized report. It does not sanitize arbitrary local runs. A scripted fixture never supplies a measured judgment.
+
+## Checks
 
 ```sh
-python -m replay.demo
-python -m replay .artifacts/replay-demo --output .artifacts/demo.html
-python -m unittest discover -s tests -p test_replay.py
+uv run --locked python -m unittest discover -s tests -p test_replay.py
 node replay/player.test.cjs
 ```
 
-The optional player test uses the dashboard's installed jsdom with simulated media.
-It reads the player template and supplies fictional turns in memory. It runs
-independently of the demo files, Piper and any previous HTML export.
-For manual verification open the demo offline, start playback, seek across turns,
-change speed, pause, restart and confirm that the highlighted speaker and transcript
-caption follow the audible clip through the final turn. With a long transcript,
-activate a turn using the keyboard and check that focus stays visible as playback
-advances. Check for unwanted clock announcements with a screen reader.
-
-## Offline replay and dashboard
-
-Use a sanitized synthetic feasibility export containing `evaluation.json` and
-its approved WAVs, or generate the scripted fixture above. The packager reads
-the report automatically. It does not sanitize arbitrary recordings or text.
-From the repository root with the existing Python and dashboard environments:
-
-```sh
-(cd dashboard && npm run build && ./node_modules/.bin/vite build --config vite.offline.ts)
-python -m replay.bundle .artifacts/replay-demo --output .artifacts/say-again-demo.html
-```
-
-Replace the input directory with the sanitized export for measured results.
-Choose a new output filename each time. Open the HTML directly, play through
-the last clip or choose **View results**, then use **Back to replay**.
-The file contains the dialogue and speech. Share only approved demo material.
-
-Hybrid shows supported task judgments, positive terminal timers and effort
-counts. A reported bot turn counts as a verified exchange only when it follows
-a sent caller turn and the received pairs reconcile with the reported total.
-A judged zero misunderstandings remains zero. Placeholder-only evidence cannot
-establish task completion. Missing judgments and failed evaluations remain visible. Illustrations
-for unmapped metrics use a separate 250-call cohort. Run filters hide these
-illustrations. Measured only excludes that cohort. Simulated only explores it
-independently. Scripted playback has no measured evaluation.
-The normal dashboard build retains its GitHub Pages base path.
+The Node check uses the dashboard's installed jsdom with simulated media. For a listening check, seek across turns, change speed and verify that captions and speaker highlighting match each clip.

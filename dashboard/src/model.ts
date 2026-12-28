@@ -12,6 +12,11 @@ export type Turn = {
   end?: number;
   audio?: string;
   event?: string;
+  clarification?: {
+    day: string;
+    kind: "misunderstanding" | "repeat";
+    resolved: boolean;
+  };
   phrase?: string;
   source?: string;
   heard?: string;
@@ -24,6 +29,7 @@ export type Finding = {
 };
 export type Sample = number | [number, number] | { values: number[] } | null;
 export type Call = {
+  locale?: "en-US" | "de-DE";
   id: string;
   batch?: string;
   date: string;

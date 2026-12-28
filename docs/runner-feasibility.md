@@ -1,4 +1,4 @@
-# Issue #6 · Runner feasibility
+# Runner feasibility
 
 The **Runner feasibility** workflow runs one fictional US English or German rescheduling call on
 `ubuntu-latest` using Docker Compose. Only manual dispatch is enabled. Run only
@@ -11,7 +11,7 @@ reviewed, trusted revisions of both repositories. No hosted inference API is use
    and the pinned checkout and upload-artifact actions. Confirm available minutes
    and artifact storage for the private repository.
 2. Confirm read access to `emilian-m/say-again-sut-mvp` and availability of
-   `a7f4a292b1fa1e2326f6943baa3d64ad61913aa7`. This revision merges multilingual support.
+   `3fdaf286572d84c343a26a68ee2aeabc2e13a798`. This revision includes multilingual support, opt-in transcript logging and sanitized WebSocket errors.
    Review compatibility before changing the pin. The SUT needs its Dockerfile,
    locale-specific voice provisioning, the audio WebSocket protocol and session preparation.
 3. For a public SUT, leave `SUT_READ_TOKEN` unset. For a private SUT, create an
@@ -32,7 +32,7 @@ reviewed, trusted revisions of both repositories. No hosted inference API is use
 | reference | qwen2.5:7b | Whisper small |
 | lightweight | qwen2.5:3b | Whisper base |
 
-Both use the existing Piper voices. The lighter profile changes evaluation
+Both use the same locale-specific Piper voices. Check the [Qwen 3B research license](../THIRD_PARTY_NOTICES.md) before choosing the lightweight profile. The lighter profile changes evaluation
 behavior and needs separate validation. It does not reduce every image layer.
 Model tags can change. Treat the results as capacity observations for the
 recorded profile and revisions.
@@ -123,7 +123,7 @@ Open `replay.html` locally and press Play or select a transcript turn. The
 self-contained file embeds synthetic speech and text. Handle it with the same
 care as the WAV files. The persistent **Synthetic Conversation** label identifies the fictional dialogue.
 **Measured Evaluation** means the evaluator ran, including when execution was
-interrupted. The player shows the recorded execution status, business outcome
+interrupted. The player shows the recorded execution status, task outcome
 and turn timestamps. **Scripted Demo** is reserved for scripted fixtures
 without an evaluation. Git ignores generated `replay.html` files at any depth.
 Playback skips unavailable clips and excludes inference delays.
@@ -137,7 +137,7 @@ failed or incomplete run status. Without a sanitized report, replay is skipped.
 If generation fails or writing the page would breach the 512 MiB reserve, the
 step fails and the workflow still attempts to upload the remaining evidence.
 
-## Issue #7 · Combined offline demo
+## Combined offline demo
 
 Download and extract the same feasibility artifact. Open `say-again-demo.html`
 directly in a browser. Play through the last available clip or choose **View
@@ -154,8 +154,8 @@ npm registry with lifecycle scripts, audit and funding requests disabled.
 The install has 35 seconds and the container has 55 seconds total.
 
 A 512 MiB memory filesystem holds dependencies, cache and build scratch files.
-Only two output files are writable on host disk, each capped at 32 MiB.
-The build checks for the 512 MiB disk reserve plus both output caps before,
+Only the dashboard script, stylesheet and license text are writable on host disk, each capped at 32 MiB.
+The build checks for the 512 MiB disk reserve plus all three output caps before,
 during and after execution. It polls every 250 ms and stops the container if
 space falls below that threshold. A failed build leaves measurement and
 standalone replay enabled. The packaging step then reports the failure before
@@ -182,13 +182,7 @@ python -m unittest discover -s tests -p test_replay.py
 node replay/player.test.cjs
 ```
 
-To check the combined file locally with existing dashboard dependencies and
-a disposable sanitized synthetic export, run from the repository root:
-
-```sh
-(cd dashboard && ./node_modules/.bin/vite build --config vite.offline.ts)
-python -m replay.bundle path/to/sanitized-export --output .artifacts/say-again-demo.html
-```
+See the [local packaging instructions](../replay/README.md#build-the-interactive-demo) to check a combined file using an approved export.
 
 The optional Node check uses the existing dashboard jsdom installation and
 simulates playback. The Python checks use synthetic files and mocked Linux counters.

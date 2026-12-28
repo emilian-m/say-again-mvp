@@ -79,8 +79,9 @@ def has_task_evidence(report):
 
     cited = set(report.metrics.task_completion_turn_ids)
     turns = report.transcript.turns
-    return (bool(cited) and cited <= {t.id for t in turns}
-            and any(t.id in cited and substantive(t.text) for t in turns)
+    bot_ids = {t.id for t in turns if t.speaker == "bot" and substantive(t.text)}
+    return (bool(cited) and cited <= bot_ids
+            and len({t.id for t in turns}) == len(turns)
             and any(substantive(x) for x in report.metrics.task_completion_evidence))
 
 
@@ -110,10 +111,21 @@ def build_timeline(directory, report, demo=False, synthetic=False):
                 turns=turns, duration=elapsed)
 
 
+# Apply the saved palette before parsing styles or painting the offline page.
+THEME_INIT = """<script>
+try {
+  document.documentElement.classList.toggle("dark", localStorage.theme === "dark");
+} catch { /* Storage can be disabled on file URLs. */ }
+</script>"""
+
+
 def render(data):
     payload = json.dumps(data, allow_nan=False).replace("<", r"\u003c")
-    return Path(__file__).with_name("player.html").read_text(encoding="utf-8").replace(
-        "__REPORT__", payload)
+    template = Path(__file__).with_name("player.html").read_text(encoding="utf-8")
+    theme = Path(__file__).resolve().parents[1] / "dashboard/src/theme.css"
+    return (template.replace("<!-- THEME_INIT -->", THEME_INIT)
+            .replace("/* THEME_CSS */", theme.read_text(encoding="utf-8"))
+            .replace("__REPORT__", payload))
 
 
 def main():

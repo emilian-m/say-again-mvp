@@ -144,3 +144,17 @@ class ReplayTest(unittest.TestCase):
         self.assertTrue(has_task_evidence(report))
         cited.text = "[redacted]"
         self.assertFalse(has_task_evidence(report))
+
+    def test_completion_requires_receptionist_citations(self):
+        self.report([None, None])
+        path = self.run / "evaluation.json"
+        report = json.loads(path.read_text())
+        caller, bot = report["transcript"]["turns"]
+        caller["id"], bot["id"] = "caller", "bot"
+        report.update(status="completed", metrics={
+            "task_completion_status": "completed", "task_completion_evidence": [caller["text"]]
+        })
+        for ids in (["caller"], ["caller", "bot"], ["bot"]):
+            report["metrics"]["task_completion_turn_ids"] = ids
+            path.write_text(json.dumps(report))
+            self.assertEqual(timeline(self.run)["outcome"], "completed" if ids == ["bot"] else None)

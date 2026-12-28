@@ -240,3 +240,21 @@ test("localized calls preserve matched outcomes, repetition and recovery evidenc
       expect(call.samples[id]).toEqual(german[i].samples[id]);
   }
 });
+
+test("task results require exclusively receptionist citations", () => {
+  for (const ids of [["a"], ["a", "b"]]) {
+    const run = fromV2({
+      ...judged,
+      metrics: { ...judged.metrics, task_completion_turn_ids: ids },
+    });
+    expect(run.outcome).toBeUndefined();
+    expect(run.samples["TASK-002"]).toBeUndefined();
+  }
+});
+test("imported transcript locale follows configuration and sanitized scenario names", () => {
+  const german = { ...judged, scenario_name: "de_clear_formal_reschedule" };
+  expect(fromV2(german).locale).toBe("de-DE");
+  expect(fromV2({ ...german, configuration: { locale: "en-US" } }).locale).toBe(
+    "en-US",
+  );
+});
