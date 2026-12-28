@@ -23,7 +23,7 @@ test("rates reconcile to filtered evidence and exclude unknown outcomes", () => 
     calls,
     select(calls, {
       version: "v1.1",
-      scenario: "Termin absagen",
+      scenario: "Cancel an appointment",
       from: "2026-06-02",
       to: "2026-06-09",
     }),
@@ -227,4 +227,16 @@ test("execution categories keep technical and judgment failures separate from ta
       }),
     ),
   ).toBe("failed");
+});
+
+test("localized calls preserve matched outcomes, repetition and recovery evidence", () => {
+  const german = generate(54127, "de-DE");
+  expect(german[0].turns[0].text).toContain("Guten Tag");
+  expect(calls[0].turns[0].text).toContain("Good morning");
+  for (const [i, call] of calls.entries()) {
+    expect(call.outcome).toBe(german[i].outcome);
+    expect(call.citations).toEqual(german[i].citations);
+    for (const id of ["EFFORT-008", "REC-001", "REC-002", "TASK-002"])
+      expect(call.samples[id]).toEqual(german[i].samples[id]);
+  }
 });

@@ -4,7 +4,9 @@ from datetime import date, time
 from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator, field_validator
 
-LanguageProfile = Literal["hochdeutsch", "broken_german"]
+from sayagain.locales import Locale
+
+LanguageProfile = Literal["hochdeutsch", "broken_german", "standard_english", "hesitant_english"]
 NoiseProfile = Literal["none", "moderate", "heavy_train"]
 TaskCompletionStatus = Literal["completed", "partial", "failed"]
 
@@ -63,11 +65,19 @@ class Appointment(StrictModel):
 
 
 class Scenario(StrictModel):
+    locale: Locale = "de-DE"  # Legacy scenario files predate locale selection.
     name: str
     description: str = ""
     appointment: Appointment | None = None
     caller: Caller
     sut: SUTConnection
+
+    @model_validator(mode="after")
+    def check_language(self):
+        english = self.caller.input_profile.language_profile.endswith("_english")
+        if english != (self.locale == "en-US"):
+            raise ValueError("Caller language profile conflicts with scenario locale")
+        return self
 
 
 class TurnEvent(StrictModel):

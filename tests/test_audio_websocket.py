@@ -31,7 +31,8 @@ class TTS:
         ]
 
 
-def test_audio_exchange_and_transcription(monkeypatch, tmp_path):
+@pytest.mark.parametrize("language", ["en", "de"])
+def test_audio_exchange_and_transcription(monkeypatch, tmp_path, language):
     monkeypatch.setattr("sayagain.runner.wav_to_opus", AsyncMock(return_value=OPUS))
     monkeypatch.setattr("sayagain.runner.opus_to_wav", AsyncMock(return_value=b"wav"))
 
@@ -45,6 +46,7 @@ def test_audio_exchange_and_transcription(monkeypatch, tmp_path):
                         "type": "audio.output",
                         "codec": "opus",
                         "audio_bytes": base64.b64encode(OPUS).decode(),
+                        "metadata": {"language": language},
                         "response": "Hello back",
                         "transcription": "What SUT heard",
                     }
@@ -52,7 +54,7 @@ def test_audio_exchange_and_transcription(monkeypatch, tmp_path):
             )
 
         async with serve(handler, "127.0.0.1", 0) as server:
-            scenario = load_scenario(SCENARIO)
+            scenario = load_scenario(SCENARIO.with_name(f"{language}_clear_formal.yaml"))
             scenario.caller.behaviors.max_turns = 1
             scenario.sut.endpoint = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}"
             return await run_call(scenario, Caller(), TTS(), tmp_path)

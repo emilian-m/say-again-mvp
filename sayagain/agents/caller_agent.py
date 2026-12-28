@@ -8,7 +8,7 @@ from sayagain.models import CallTranscript, Scenario
 from sayagain.appointments import caller_fidelity
 from sayagain.caller_policy import followup_policy, validate_policy
 from sayagain.ollama_client import StructuredClient
-from sayagain.prompts import CALLER_PROMPT_VERSION, CALLER_SYSTEM_PROMPT
+from sayagain.prompts import CALLER_PROMPT_VERSION, caller_prompt
 
 
 class CallerPhraseAgent(Protocol):
@@ -45,6 +45,7 @@ class OllamaCallerAgent:
     async def next_utterance(self, scenario: Scenario, transcript: CallTranscript) -> str | None:
         output_schema, policy = followup_policy(scenario, transcript)
         data = {
+            "locale": scenario.locale,
             "caller": scenario.caller.model_dump(mode="json"),
             "appointment": scenario.appointment.model_dump(mode="json")
             if scenario.appointment
@@ -79,7 +80,7 @@ class OllamaCallerAgent:
                     }
                 )
         parsed = await self.client.generate(
-            CALLER_SYSTEM_PROMPT,
+            caller_prompt(scenario.locale),
             messages,
             CallerTurnResponse,
             100,

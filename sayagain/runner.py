@@ -14,6 +14,7 @@ from sayagain.appointments import slot_check
 from sayagain.audio_codec import opus_to_wav, wav_to_opus
 from sayagain.models import CallResult, CallTranscript, CallerScript, TurnEvent
 from sayagain.runtime import deadline, seconds, remaining
+from sayagain.locales import caller_voice, check_sut
 from sayagain.scenario import load_scenario, screen_scenario
 from sayagain.speech import PiperSpeechSynthesizer
 from websockets.asyncio.client import connect
@@ -137,6 +138,7 @@ async def run_call(scenario, caller, synthesizer, output_dir=None, artifacts=Non
                         )
                     response = _parse_websocket_response(raw)
                     turn.sut_transcription = response.get("transcription")
+                    check_sut(scenario.locale, response.get("metadata"))
                     if artifacts and isinstance(response.get("metadata"), dict):
                         artifacts.report.configuration["sut"] = response["metadata"]
                     bot = TurnEvent(
@@ -181,7 +183,7 @@ async def run_scenario(
     ollama_endpoint,
     sut_endpoint=None,
     model="qwen2.5:7b",
-    piper_voice="voices/de_DE-thorsten-medium.onnx",
+    piper_voice=None,
     output_dir="results",
 ):
     artifacts = RunArtifacts(
@@ -210,6 +212,8 @@ async def run_scenario(
         report.configuration["call_timeout_seconds"] = seconds("CALL_TIMEOUT_SECONDS", 300)
         report.configuration["judge_timeout_seconds"] = seconds("JUDGE_TIMEOUT_SECONDS", 120)
         scenario = load_scenario(scenario_path)
+        piper_voice = caller_voice(scenario.locale, piper_voice)
+        report.configuration.update(locale=scenario.locale, caller_voice=piper_voice)
         if sut_endpoint:
             scenario.sut.endpoint = sut_endpoint
         report.scenario_name = scenario.name

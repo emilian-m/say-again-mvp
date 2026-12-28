@@ -6,7 +6,7 @@ from typing import Literal, Protocol
 from pydantic import BaseModel, ConfigDict, Field
 from sayagain.models import CallTranscript, Scenario
 from sayagain.ollama_client import StructuredClient
-from sayagain.prompts import JUDGE_PROMPT_VERSION, JUDGE_SYSTEM_PROMPT
+from sayagain.prompts import JUDGE_PROMPT_VERSION, judge_prompt
 
 
 class JudgeResult(BaseModel):
@@ -44,6 +44,7 @@ class OllamaJudgeAgent:
         for field in ("task_completion_turn_ids", "misunderstood_turn_ids"):
             output_schema["properties"][field]["items"] = {"type": "string", "enum": bot_ids}
         data = {
+            "locale": scenario.locale,
             "allowed_bot_turn_ids": bot_ids,
             "caller_goal": scenario.caller.goal,
             "appointment": scenario.appointment.model_dump(mode="json")
@@ -54,7 +55,7 @@ class OllamaJudgeAgent:
             ],
         }
         return await self.client.generate(
-            JUDGE_SYSTEM_PROMPT,
+            judge_prompt(scenario.locale),
             [
                 {
                     "role": "user",

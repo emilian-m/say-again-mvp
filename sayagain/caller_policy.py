@@ -1,6 +1,7 @@
 """Constrain appointment follow-up actions using verified facts, not model arithmetic."""
 
 import re
+from sayagain import english
 from sayagain.appointments import MONTHS, slot_check
 
 
@@ -19,6 +20,7 @@ def turn_schema(done, utterances=None):
 def followup_policy(scenario, transcript):
     if scenario.appointment is None:
         return {"anyOf": [turn_schema(True), turn_schema(False)]}, {"action": "free_conversation"}
+    en = scenario.locale == "en-US"
     a = scenario.appointment
     bots = [t for t in transcript.turns if t.speaker == "bot"]
     check = slot_check(scenario, transcript, [t.id for t in bots])
@@ -30,15 +32,27 @@ def followup_policy(scenario, transcript):
         surname = a.doctor.split()[-1]
         if re.search(r"\b" + re.escape(surname) + r"\b", turn.text, re.I):
             return turn_schema(True), {"action": "confirmed_goal", "confirmation_check": check}
-        clarification = f"Bitte bestätigen Sie auch den Arztnamen: {a.doctor}."
+        clarification = (
+            f"Please also confirm the doctor is {a.doctor}."
+            if en
+            else f"Bitte bestätigen Sie auch den Arztnamen: {a.doctor}."
+        )
         return {"anyOf": [turn_schema(True), turn_schema(False, [clarification])]}, {
             "action": "confirmed_time_or_clarify_doctor",
             "confirmation_check": check,
         }
     date = f"{a.requested_date.day}. {MONTHS[a.requested_date.month - 1].capitalize()} {a.requested_date.year}"
-    target = f"den Termin bei {a.doctor} am {date} um {a.requested_time:%H:%M} Uhr"
+    target = (
+        english.describe(a)
+        if en
+        else f"den Termin bei {a.doctor} am {date} um {a.requested_time:%H:%M} Uhr"
+    )
     if check["status"] == "contradicted":
-        correction = f"Ich meine {target}. Bitte bestätigen Sie die korrigierten Angaben."
+        correction = (
+            f"I meant {target}. Please confirm the corrected details."
+            if en
+            else f"Ich meine {target}. Bitte bestätigen Sie die korrigierten Angaben."
+        )
         return turn_schema(False, [correction]), {
             "action": "correct_explicit_mismatch",
             "confirmation_check": check,
@@ -52,7 +66,11 @@ def followup_policy(scenario, transcript):
         )
         and "?" not in bots[-1].text
     ):
-        clarification = f"Bitte bestätigen Sie {target} verbindlich."
+        clarification = (
+            f"Please confirm {target}."
+            if en
+            else f"Bitte bestätigen Sie {target} verbindlich."
+        )
         return turn_schema(False, [clarification]), {
             "action": "request_affirmative_confirmation",
             "confirmation_check": check,

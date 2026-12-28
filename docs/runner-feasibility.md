@@ -1,6 +1,6 @@
 # Issue #6 · Runner feasibility
 
-The **Runner feasibility** workflow runs one fictional German rescheduling call on
+The **Runner feasibility** workflow runs one fictional US English or German rescheduling call on
 `ubuntu-latest` using Docker Compose. Only manual dispatch is enabled. Run only
 reviewed, trusted revisions of both repositories. No hosted inference API is used.
 
@@ -11,10 +11,9 @@ reviewed, trusted revisions of both repositories. No hosted inference API is use
    and the pinned checkout and upload-artifact actions. Confirm available minutes
    and artifact storage for the private repository.
 2. Confirm read access to `emilian-m/say-again-sut-mvp` and availability of
-   `809f32ac6bf28a98f75efc96f752a6627ab08345`. The workflow pins this revision
-   from the [local acceptance record](implementation-acceptance-2026-12-20.md).
+   `a7f4a292b1fa1e2326f6943baa3d64ad61913aa7`. This revision merges multilingual support.
    Review compatibility before changing the pin. The SUT needs its Dockerfile,
-   the Kerstin voice, the audio WebSocket protocol and session preparation.
+   locale-specific voice provisioning, the audio WebSocket protocol and session preparation.
 3. For a public SUT, leave `SUT_READ_TOKEN` unset. For a private SUT, create an
    Actions secret named `SUT_READ_TOKEN` in the evaluator repository. Use a
    fine-grained token limited to that SUT repository with read-only Contents
@@ -25,7 +24,7 @@ reviewed, trusted revisions of both repositories. No hosted inference API is use
    voices, Ollama weights and Whisper weights. Local inference on a fresh VM
    still needs these downloads. The workflow never uses a developer's model cache.
 5. Under **Actions → Runner feasibility → Run workflow**, choose a trusted
-   evaluator revision. The default profile is `lightweight`. Select `reference`
+   evaluator revision and locale (`en-US` by default, or `de-DE`). The default profile is `lightweight`. Select `reference`
    to measure the larger models. Download and extract the artifact after completion.
 
 | Profile | Shared caller, SUT and judge | CPU recognition |
@@ -60,7 +59,7 @@ The 20-minute job starts its recovery clock before checkout. It reserves the las
 five minutes for service shutdown, evidence recovery and upload. The sampler
 subtracts elapsed setup time from its 900-second ceiling. For example, 75 seconds
 of setup leaves 825 seconds for measurement. The build, Ollama and SUT startup, real model
-preparation and one `scenarios/de_clear_formal.yaml` call share this budget.
+preparation and one clear formal call in the selected locale share this budget.
 The summary records configured limits under `timeouts_seconds`. The job and
 measurement step allow 1,200 and 960 seconds. The effective sampler budget includes up to 480 for startup and 240 for preparation. The shared
 startup deadline starts before the Ollama image pull and is checked on every
@@ -75,7 +74,7 @@ of termination grace. Upload has two minutes. The remaining 72 seconds cover
 cleanup and step overhead. Recovery runs even after ordinary failures. Cancellation, a hard timeout,
 disk exhaustion or VM loss can prevent artifact recovery.
 
-The artifact name includes the profile, run ID and attempt. Retention is three days.
+The artifact name includes the locale, profile, run ID and attempt. Retention is three days.
 
 - `summary.json` records selected models, revisions, logical CPUs, sampled peaks,
   disk growth from the initial sample, minimum free space, elapsed time, stage

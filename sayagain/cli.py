@@ -6,6 +6,7 @@ import logging
 from pathlib import Path
 import typer
 from sayagain.artifacts import RunLogFormatter, redact_urls
+from sayagain.locales import demo_scenario
 from sayagain.runner import run_scenario
 from sayagain.tooling import prepare as prepare_stack, batch as batch_runs, audio_check
 
@@ -25,16 +26,18 @@ def execute(coroutine):
 
 @app.command()
 def run(
-    scenario_path: str,
+    scenario_path: str = typer.Argument(None),
     endpoint: str = typer.Option("http://127.0.0.1:11434", envvar="OLLAMA_HOST"),
     sut_endpoint: str = typer.Option("ws://127.0.0.1:8765"),
     model: str = typer.Option("qwen2.5:7b", envvar="OLLAMA_MODEL"),
-    piper_voice: str = typer.Option("voices/de_DE-thorsten-medium.onnx", envvar="PIPER_VOICE"),
+    piper_voice: str = typer.Option(None, envvar="PIPER_VOICE"),
     output_dir: Path = typer.Option(Path("results"), envvar="OUTPUT_DIR"),
 ):
     """Run one scenario; --output-dir is a root containing isolated run directories."""
     report = execute(
-        run_scenario(scenario_path, endpoint, sut_endpoint, model, piper_voice, output_dir)
+        run_scenario(
+            scenario_path or demo_scenario(), endpoint, sut_endpoint, model, piper_voice, output_dir
+        )
     )
     typer.echo(
         f"Execution: {report.status}; task: {report.metrics.task_completion_status}; end: {report.termination_reason}"
@@ -44,15 +47,19 @@ def run(
 
 @app.command()
 def prepare(
-    scenario_path: str = "scenarios/de_clear_formal.yaml",
+    scenario_path: str = typer.Option(None),
     endpoint: str = typer.Option("http://127.0.0.1:11434", envvar="OLLAMA_HOST"),
     sut_endpoint: str = typer.Option("ws://127.0.0.1:8765"),
     model: str = typer.Option("qwen2.5:7b", envvar="OLLAMA_MODEL"),
-    piper_voice: str = typer.Option("voices/de_DE-thorsten-medium.onnx", envvar="PIPER_VOICE"),
+    piper_voice: str = typer.Option(None, envvar="PIPER_VOICE"),
     output_dir: Path = typer.Option(Path("results"), envvar="OUTPUT_DIR"),
 ):
     """Explicitly warm/check real models and codecs; readiness polling never does inference."""
-    execute(prepare_stack(scenario_path, endpoint, model, piper_voice, sut_endpoint, output_dir))
+    execute(
+        prepare_stack(
+            scenario_path or demo_scenario(), endpoint, model, piper_voice, sut_endpoint, output_dir
+        )
+    )
     typer.echo("Prepared: caller speech, Opus codec, Ollama and SUT speech/model paths")
 
 
@@ -63,7 +70,7 @@ def batch(
     endpoint: str = typer.Option("http://127.0.0.1:11434", envvar="OLLAMA_HOST"),
     sut_endpoint: str = typer.Option("ws://127.0.0.1:8765"),
     model: str = typer.Option("qwen2.5:7b", envvar="OLLAMA_MODEL"),
-    piper_voice: str = typer.Option("voices/de_DE-thorsten-medium.onnx", envvar="PIPER_VOICE"),
+    piper_voice: str = typer.Option(None, envvar="PIPER_VOICE"),
     output_dir: Path = typer.Option(Path("results"), envvar="OUTPUT_DIR"),
 ):
     """Alternate supplied scenarios serially; never retry a whole failed call."""
@@ -77,10 +84,10 @@ def batch(
 
 
 @app.command("audio-check")
-def check_audio(directory: Path, model: str = "base"):
+def check_audio(directory: Path, model: str = "base", locale: str = typer.Option(None)):
     """Transcribe saved WAVs with cached weights (requires the audio extra)."""
     try:
-        results = audio_check(directory, model)
+        results = audio_check(directory, model, locale)
         typer.echo(
             f"Checked {len(results)} WAVs; {directory}/audio-checks.json (no human listening)"
         )

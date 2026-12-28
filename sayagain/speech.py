@@ -21,13 +21,13 @@ class PiperSpeechSynthesizer:
     def __init__(self, voice_path: str):
         self.voice_path = str(Path(voice_path).resolve())
 
-    def tts_text(self, text: str) -> str:
-        return normalize_speech(text)
+    def tts_text(self, text: str, locale="de-DE") -> str:
+        return normalize_speech(text, locale)
 
     async def synthesize(self, scenario: Scenario, script: CallerScript):
         result = []
         for text in script.utterances:
-            spoken = self.tts_text(text)
+            spoken = self.tts_text(text, scenario.locale)
             audio = await command(
                 [sys.executable, "-m", "sayagain.speech", self.voice_path], spoken.encode(), 60
             )

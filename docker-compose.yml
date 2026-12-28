@@ -17,11 +17,23 @@ services:
     build:
       context: ${SUT_REPO_DIR:-../say-again-sut-mvp}
       args:
+        SUT_LOCALE: ${DEMO_LOCALE:-en-US}
         SOURCE_REVISION: ${SUT_REVISION:-unknown}
     depends_on:
       ollama:
         condition: service_healthy
-    command: ["--host", "0.0.0.0", "--port", "8765", "--ollama-host", "http://ollama:11434", "--ollama-model", "${OLLAMA_MODEL:-qwen2.5:7b}", "--whisper-model", "${WHISPER_MODEL:-small}", "--piper-voice", "${SUT_PIPER_VOICE:-/app/de_DE-kerstin-medium.onnx}", "--operation-timeout", "${SUT_OPERATION_TIMEOUT_SECONDS:-180}"]
+    environment:
+      SUT_PIPER_VOICE: "${SUT_PIPER_VOICE:-}"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ -n "$$SUT_PIPER_VOICE" ]; then
+          set -- "$$@" --piper-voice "$$SUT_PIPER_VOICE"
+        fi
+        exec sayagain-ws-sut "$$@"
+      - sayagain-ws-sut
+    command: ["--locale", "${DEMO_LOCALE:-en-US}", "--host", "0.0.0.0", "--port", "8765", "--ollama-host", "http://ollama:11434", "--ollama-model", "${OLLAMA_MODEL:-qwen2.5:7b}", "--whisper-model", "${WHISPER_MODEL:-small}", "--operation-timeout", "${SUT_OPERATION_TIMEOUT_SECONDS:-180}"]
     volumes:
       - whisper_data:/root/.cache/huggingface
     healthcheck:
@@ -34,6 +46,7 @@ services:
     build:
       context: .
       args:
+        DEMO_LOCALE: ${DEMO_LOCALE:-en-US}
         SOURCE_REVISION: ${EVALUATOR_REVISION:-unknown}
     profiles: ["evaluator"]
     depends_on:
@@ -44,7 +57,8 @@ services:
     environment:
       OLLAMA_HOST: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
-      PIPER_VOICE: ${PIPER_VOICE:-/app/voices/de_DE-thorsten-medium.onnx}
+      DEMO_LOCALE: ${DEMO_LOCALE:-en-US}
+      PIPER_VOICE: ${PIPER_VOICE:-}
       OUTPUT_DIR: /output
       OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-180}
       CALL_TIMEOUT_SECONDS: ${CALL_TIMEOUT_SECONDS:-300}
@@ -53,7 +67,7 @@ services:
     volumes:
       - ${OUTPUT_DIR:-./results}:/output
       - whisper_data:/root/.cache/huggingface
-    command: ["run", "scenarios/de_clear_formal.yaml", "--sut-endpoint", "ws://sut:8765"]
+    command: ["run", "--sut-endpoint", "ws://sut:8765"]
 volumes:
   ollama_data:
   whisper_data:

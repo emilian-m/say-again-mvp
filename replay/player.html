@@ -99,7 +99,7 @@ h2{font-size:21px}
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-const {bundle, turns, duration, title, status:execution, outcome, demo, synthetic} = JSON.parse($('#data').textContent);
+const {bundle, locale, turns, duration, title, status:execution, outcome, demo, synthetic} = JSON.parse($('#data').textContent);
 const clips = turns.filter(t => t.audio);
 const cards = [...document.querySelectorAll('article')];
 const play = $('#play'), seek = $('input'), speed = $('select'), list = $('#list');
@@ -113,7 +113,7 @@ $('h1').textContent = title;
 $('#synthetic').hidden = !(synthetic || demo);
 $('#mode').textContent = demo ? 'Scripted Demo' : 'Measured Evaluation';
 if (demo) $('#timing').textContent = 'Scripted times follow the lengths of the synthetic speech clips.';
-$('#status').textContent = demo ? 'Synthetic German conversation · No evaluation performed' :
+$('#status').textContent = demo ? 'Synthetic ' + (locale === 'en-US' ? 'English' : 'German') + ' conversation · No evaluation performed' :
   'Execution: ' + execution + (execution==='completed' ? '' : ' (incomplete evaluation)') +
   '  ·  Task: ' + (outcome || 'unassessed');
 $('#count').textContent = clips.length + ' of ' + turns.length + ' turns with audio';

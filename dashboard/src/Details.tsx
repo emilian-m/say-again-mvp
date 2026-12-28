@@ -145,7 +145,7 @@ export function MetricDetail({
       )}
       <p>
         {id === "ROBUST-003"
-          ? "Standard German compared with regional accent."
+          ? "Standard speech compared with regional accent."
           : id === "ROBUST-004"
             ? "Standard pace compared with fast speech."
             : id === "ROBUST-005"

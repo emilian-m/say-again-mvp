@@ -6,11 +6,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
 COPY pyproject.toml uv.lock README.md LICENSE THIRD_PARTY_NOTICES.md ./
 COPY LICENSES/ LICENSES/
 COPY sayagain/ sayagain/
-RUN uv lock --check && uv sync --frozen --no-dev --no-editable --extra audio \
-    && /app/.venv/bin/python -m piper_tts.download_voices --download-dir /app/voices de_DE-thorsten-medium
+RUN uv lock --check && uv sync --frozen --no-dev --no-editable --extra audio
+ARG DEMO_LOCALE=en-US
+ENV DEMO_LOCALE=$DEMO_LOCALE
+RUN /app/.venv/bin/python -m sayagain.voices "$DEMO_LOCALE"
 COPY scenarios/ scenarios/
 ARG SOURCE_REVISION=unknown
 ENV SOURCE_REVISION=$SOURCE_REVISION
 ENV PATH=/app/.venv/bin:$PATH
-ENV PIPER_VOICE=/app/voices/de_DE-thorsten-medium.onnx
 ENTRYPOINT ["sayagain"]

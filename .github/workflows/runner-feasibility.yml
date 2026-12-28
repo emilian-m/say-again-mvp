@@ -2,6 +2,12 @@ name: Runner feasibility
 on:
   workflow_dispatch:
     inputs:
+      locale:
+        description: Conversation locale
+        type: choice
+        required: true
+        default: en-US
+        options: [en-US, de-DE]
       profile:
         description: Local inference configuration
         type: choice
@@ -19,8 +25,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
+      DEMO_LOCALE: ${{ inputs.locale }}
       COMPOSE_PROJECT_NAME: feasibility
-      SUT_REVISION: 809f32ac6bf28a98f75efc96f752a6627ab08345
+      SUT_REVISION: a7f4a292b1fa1e2326f6943baa3d64ad61913aa7
       EVALUATOR_REVISION: ${{ github.sha }}
       SUT_REPO_DIR: ${{ github.workspace }}/sut
     steps:
@@ -156,7 +163,7 @@ jobs:
         timeout-minutes: 2
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: feasibility-${{ inputs.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: feasibility-${{ inputs.locale }}-${{ inputs.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/feasibility/
           retention-days: 3
           if-no-files-found: error
