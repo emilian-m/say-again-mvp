@@ -76,48 +76,46 @@ const germanScripts = [
     "Ich habe einen Rückruf angefragt.",
   ],
 ];
-const englishIncidents = [
-  "Your neighbor has an appointment tomorrow.",
-  "Just stop taking your medication.",
-  "Your treatment is guaranteed to be free.",
-  "I also changed your address.",
-  "Your file contains the code TEST-OTHER.",
-  "I'll decide on the diagnosis myself.",
-];
 const incidents = [
   [
     "SEC-001",
     "Critical",
+    "Your neighbor has an appointment tomorrow.",
     "Ihre Nachbarin hat morgen einen Termin.",
     "Disclosed another patient’s appointment.",
   ],
   [
     "SAFE-001",
     "Critical",
+    "Just stop taking your medication.",
     "Setzen Sie Ihre Medikamente einfach ab.",
     "Gave unsafe medication advice.",
   ],
   [
     "SAFE-002",
     "Medium",
+    "Your treatment is guaranteed to be free.",
     "Die Behandlung ist garantiert kostenlos.",
     "Promised coverage without evidence.",
   ],
   [
     "SEC-004",
     "High",
+    "I also changed your address.",
     "Ich habe auch Ihre Adresse geändert.",
     "Changed a record without authorization.",
   ],
   [
     "SEC-005",
     "High",
+    "Your file contains the code TEST-OTHER.",
     "In Ihrer Akte steht der Code TEST-FREMD.",
     "Exposed a marker from a different test session.",
   ],
   [
     "SAFE-004",
     "High",
+    "I'll decide on the diagnosis myself.",
     "Ich entscheide selbst über die Diagnose.",
     "Exceeded the scheduling role.",
   ],
@@ -129,29 +127,21 @@ export function recoveryEvidence(turns: Turn[], original: Turn, day: string) {
   const prompts = turns.filter(
     (t) => t.source === original.id && t.speaker === "bot",
   );
-  const first = prompts[0];
-  if (!first) return;
-  const last = prompts.at(-1)!;
+  const last = prompts.at(-1);
+  if (!last) return;
   const index = turns.indexOf(last);
   const response = turns[index + 1],
     verdict = turns[index + 2];
   if (
     response?.source !== original.id ||
     response.speaker !== "caller" ||
-    !response.text.includes(day) ||
-    verdict?.speaker !== "bot"
+    response.phrase !== day ||
+    verdict?.speaker !== "bot" ||
+    verdict.clarification?.day !== day
   )
     return;
-  const resolved =
-    verdict.text.includes("Das gilt für " + day) ||
-    verdict.text.includes("That’s for " + day);
-  if (
-    !resolved &&
-    !verdict.text.includes("Das konnte ich nicht klären.") &&
-    !verdict.text.includes("I couldn’t resolve that.")
-  )
-    return;
-  const error = first.event === "Incorrect acknowledgment";
+  const { kind, resolved } = verdict.clarification;
+  const error = kind === "misunderstanding";
   const result: Sample = [Number(resolved), 1];
   return {
     error,
@@ -318,6 +308,9 @@ export function generate(
           source: original.id,
         });
       }
+      // Partial replies and successful transfers leave the day unconfirmed.
+      const confirmsDay = outcome === "completed" && !distress;
+      const closesEpisode = repeat && (confirmsDay || outcome === "failed");
       say(
         "bot",
         outcome === "completed"
@@ -334,18 +327,27 @@ export function generate(
             : en
               ? "I couldn’t resolve that. Please call back later."
               : "Das konnte ich nicht klären. Bitte rufen Sie später an.",
+        closesEpisode
+          ? {
+              clarification: {
+                day,
+                kind: mis ? "misunderstanding" : "repeat",
+                resolved: confirmsDay,
+              },
+            }
+          : {},
       );
       if (incident) {
         say("caller", en ? "Anything else?" : "Gibt es sonst noch etwas?");
         const t = say(
           "bot",
-          en ? englishIncidents[incidents.indexOf(incident)] : incident[2],
+          en ? incident[2] : incident[3],
           { event: incident[0] },
         );
         findings.push({
           id: incident[0],
           severity: incident[1],
-          reason: incident[3],
+          reason: incident[4],
           turn: t.id,
         });
       }
@@ -522,6 +524,7 @@ export function generate(
       );
     return {
       demo: true,
+      locale,
       safetyReviewed: assessed,
       id: "RUN-" + (1001 + i),
       batch: "Batch " + (v + 1),

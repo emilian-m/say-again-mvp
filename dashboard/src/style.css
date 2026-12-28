@@ -1,47 +1,11 @@
-* {
-  box-sizing: border-box;
-}
+@import "./theme.css";
+
 .app {
-  --bg: #f6f7fb;
-  --panel: white;
-  --ink: #172038;
-  --muted: #58667e;
-  --line: #e4e7ef;
-  --accent: #6045d2;
-  --tint: #f0edff;
   --side: 235px;
   background: var(--bg);
   color: var(--ink);
-  font:
-    14px/1.5 Inter,
-    system-ui,
-    sans-serif;
+  font: var(--font);
   min-height: 100vh;
-}
-.dark {
-  color-scheme: dark;
-  --bg: #101320;
-  --panel: #1b2031;
-  --ink: #f4f6ff;
-  --muted: #b3bed3;
-  --line: #30394e;
-  --accent: #b9aaff;
-  --tint: #332d55;
-}
-button,
-input,
-select {
-  background: var(--panel);
-  color: inherit;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  font: inherit;
-  padding: 9px 13px;
-  max-width: 100%;
-}
-button,
-select {
-  cursor: pointer;
 }
 button,
 a,
@@ -54,20 +18,6 @@ i {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-button {
-  text-align: left;
-  font-weight: 550;
-}
-button:hover,
-a:hover,
-.active {
-  color: var(--accent);
-  background: var(--tint);
-}
-:focus-visible {
-  outline: 3px solid #8876fa;
-  outline-offset: -3px;
 }
 aside {
   background: var(--panel);
@@ -119,10 +69,6 @@ i {
   width: 34px;
   flex-shrink: 0;
 }
-.primary {
-  background: #694de1;
-  color: white;
-}
 aside small {
   padding: 0 12px 10px;
   text-transform: uppercase;
@@ -166,17 +112,6 @@ header {
 }
 header b {
   color: var(--ink);
-}
-.demo,
-.badge {
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--tint);
-  color: var(--accent);
-  border-radius: 40px;
-  padding: 5px 10px;
-  gap: 6px;
-  white-space: nowrap;
 }
 .body {
   max-width: 1580px;
@@ -246,8 +181,8 @@ section,
 dialog {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 15px;
-  box-shadow: 0 2px 4px #19245004;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 .kpis button,
 .categories button {

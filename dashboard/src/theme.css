@@ -1,0 +1,111 @@
+/* Also inlined in standalone replay files by replay.render. */
+:root {
+  color-scheme: light;
+  --bg: #f6f7fb;
+  --panel: white;
+  --ink: #172038;
+  --muted: #58667e;
+  --line: #e4e7ef;
+  --accent: #6045d2;
+  --tint: #f0edff;
+  --caller: #096450;
+  --caller-tint: #d7f6ec;
+  --warning: #814808;
+  --font: 14px/1.5 Inter, system-ui, sans-serif;
+  --radius: 15px;
+  --shadow: 0 2px 4px #19245004;
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--font);
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #101320;
+  --panel: #1b2031;
+  --ink: #f4f6ff;
+  --muted: #b3bed3;
+  --line: #30394e;
+  --accent: #b9aaff;
+  --tint: #332d55;
+  --caller: #71dfc0;
+  --caller-tint: #203d3d;
+  --warning: #ffce85;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select {
+  background: var(--panel);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: inherit;
+  padding: 9px 13px;
+  max-width: 100%;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  text-align: left;
+  font-weight: 550;
+}
+button:hover:enabled,
+a:hover,
+.active {
+  color: var(--accent);
+  background: var(--tint);
+}
+.primary {
+  background: #694de1;
+  color: white;
+}
+:focus-visible {
+  outline: 3px solid #8876fa;
+  outline-offset: -3px;
+}
+.demo,
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--tint);
+  color: var(--accent);
+  border-radius: 40px;
+  padding: 5px 10px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.theme-switch {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root,
+  .app,
+  header,
+  aside,
+  section,
+  .deck,
+  #caption,
+  #list,
+  button,
+  select {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+}

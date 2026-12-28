@@ -10,18 +10,18 @@ import time
 
 from ci.measure import RESERVE, require_hosted_runner
 
-# Only two existing output files are writable on disk. npm, Vite and all
+# Only the listed output files are writable on disk. npm, Vite and all
 # temporary files live on a bounded tmpfs, including the npm download cache.
 FILE_LIMIT = 32 * 1024**2
-ASSETS = ("dashboard.js", "dashboard.css")
-BUILD = """
+ASSETS = ("dashboard.js", "dashboard.css", "third-party-licenses.txt")
+BUILD = f"""
 set -eu
 mkdir /tmp/dashboard
 cd /tmp/dashboard
 cp -R /input/. .
 timeout -k 2s 35s node /npm/bin/npm-cli.js ci --include=dev --ignore-scripts --no-audit --no-fund
 ./node_modules/.bin/vite build --config vite.offline.ts
-for asset in dashboard.js dashboard.css; do
+for asset in {" ".join(ASSETS)}; do
     cat "/tmp/.artifacts/offline/$asset" > "/output/$asset"
 done
 """

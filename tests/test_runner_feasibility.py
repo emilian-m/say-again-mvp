@@ -125,6 +125,7 @@ class RunnerFeasibilityTests(unittest.TestCase):
         build.mkdir(parents=True)
         (build / "dashboard.js").write_text('const logo = "/say-again-logo.png";')
         (build / "dashboard.css").write_text("body{color:navy}")
+        (build / "third-party-licenses.txt").write_text("MIT & BSD </pre><script>unsafe()</script>")
         branding = root / "assets/branding"
         branding.mkdir(parents=True)
         for name in ("say-again-logo.png", "say-again-character.png"):
@@ -153,6 +154,10 @@ class RunnerFeasibilityTests(unittest.TestCase):
                 page = (directory / "say-again-demo.html").read_text()
                 embedded = html.unescape(page.split('srcdoc="', 1)[1].split('"></iframe>', 1)[0])
                 for player in (standalone, embedded):
+                    self.assertIn('id="theme"', player)
+                    self.assertIn(':root.dark', player)
+                    self.assertNotIn('THEME_CSS', player)
+                    self.assertLess(player.index("localStorage.theme"), player.index("<style>"))
                     data = json.loads(player.split('id="data">', 1)[1].split("</script>", 1)[0])
                     self.assertEqual(data["outcome"], expected)
 
@@ -174,6 +179,9 @@ class RunnerFeasibilityTests(unittest.TestCase):
         self.assertNotIn("private", page)
         self.assertIn("data:image/png;base64,", page)
         self.assertIn("body{color:navy}", page)
+        self.assertIn("Third-party licenses", page)
+        self.assertIn("MIT &amp; BSD &lt;/pre&gt;", page)
+        self.assertNotIn("<script>unsafe()", page)
         self.assertIn('id="evaluation" data-scripted="false"', page)
         player = html.unescape(page.split('srcdoc="', 1)[1].split('"></iframe>', 1)[0])
         data = json.loads(player.split('id="data">', 1)[1].split("</script>", 1)[0])

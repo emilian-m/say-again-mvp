@@ -27,18 +27,18 @@ python -m metric_registry dashboard/src/registry.json
 
 See [the registry rules](../metric_registry/README.md) for shared methodology. The Metrics Explorer shows definition versions, status, units, dependencies and required evidence. Planned and experimental labels describe the registry, not validation of the displayed measurements.
 
-The public entry point supplies only synthetic data. The `Call` contract lives in `src/model.ts`. For private integration, pass an array of calls to the Dashboard component instead of using its demo default. To adapt a previously sanitized schema v2 report, use `fromV2(report, approvedRecordingUrls)` from `src/adapter.ts`. The optional Map explicitly associates audio_file names with approved playback URLs. No local paths are fetched automatically.
+The standalone dashboard starts with 250 simulated calls. Add `?locale=de-DE` before the URL fragment for German conversations. Imported transcript text is preserved. The [combined replay](../README.md#explore-the-interactive-demo) can also display measured evidence. The `Call` contract lives in `src/model.ts`. For private integration, pass an array of calls to the Dashboard component instead of using its demo default. To adapt a previously sanitized schema v2 report, use `fromV2(report, approvedRecordingUrls)` from `src/adapter.ts`. The optional Map explicitly associates audio_file names with approved playback URLs. No local paths are fetched automatically.
 
 The adapter reads execution metadata and transcript turns. Only completed reports with a verdict, supporting text and valid turn citations supply task outcomes. Other measurements, matched groups, incident reviews and version metadata require separate evidence and enrichment. No batch or environment is inferred from filenames. Never bundle actual reports, private transcripts or recordings into public static assets.
 
-## Reading the demo
+## Reading the simulated data
 
 - Seed 54127 produces 250 runs, one conversation per run. Each batch contains five scenarios × five acoustic environments × five cases. The two standard trials support consistency checks. The remaining cases vary accent, speech speed or packet loss separately. The two batches use different agent versions.
-- Total calls counts attempts. Execution and verdict are separate. The task completion card drills into partial and failed calls. Say Again Rate opens only assessed calls with actual unnecessary repeats. Select a run ID to see cited turns, errors, incident explanations and highlighted corrections. The demo has no recordings.
+- Total calls counts attempts. Execution and verdict are separate. The task completion card drills into partial and failed calls. Say Again Rate opens only assessed calls with actual unnecessary repeats. Select a run ID to see cited turns, errors, incident explanations and highlighted corrections. Simulated calls have no recordings.
 - Ratios pool numerator and denominator before rounding. Boolean measures display the percentage true. Counts and token usage are summed except turns per recovery. Scores and timings use sample means. Response delay excludes overlapping starts. Timing detail includes median and p95. Cost uses fictional EUR charges. Cost per success requires complete outcomes, so filter execution to Completed to see it.
 - Comparisons respect all filters. Keep both batches selected via All and retain quiet calls for acoustic baselines. Speech recognition and completion have separate eligible pairs. Positive degradation means worse performance. Relative change uses the first batch and is unavailable for zero baselines. Consistency compares repeat trials, regression compares previously successful cases, and evidence coverage refers to task judgments.
 - A dash means no supported value. Missing judgments, absent triggers, missing comparison groups and zero denominators do not count as zero measurements. Category cards use named measures without a composite score.
-- All timings, acoustic measurements, listening ratings, policy checks, charges and judgments are illustrative fixtures. The dashboard does not analyze audio or run model evaluations. Severity labels are synthetic incident annotations.
+- In the simulated dataset, all timings, acoustic measurements, listening ratings, policy checks, charges and judgments are illustrative fixtures. The dashboard does not analyze audio or run model evaluations. Severity labels are synthetic incident annotations.
 
 ## Evidence and import limits
 

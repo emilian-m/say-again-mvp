@@ -3,56 +3,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Say-again · Conversation replay</title>
+<!-- THEME_INIT -->
 <style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--mint:#66edce;--muted:#b0bbcd;--line:#313c50}
-body{margin:auto;max-width:1080px;padding:0 4% 3rem;background:#0b101a;color:#f5f7fc;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
-header,.controls,.section,article,.identity{display:flex;align-items:center;gap:14px}
-header{min-height:78px;flex-wrap:wrap;padding:10px 0;background:#0b101a;border-bottom:1px solid var(--line);font-size:21px;letter-spacing:-.7px}
-header svg{width:34px;color:var(--mint)}
-header:has(#synthetic:not([hidden])){position:sticky;top:0;z-index:1}
-html{scroll-padding-top:130px}
-#synthetic{margin-left:auto;background:#173c39;color:var(--mint);padding:5px 12px;border-radius:20px;font:bold 13px system-ui;letter-spacing:0}
+/* THEME_CSS */
+html{scroll-padding-top:90px}
+body{margin:0;overflow-wrap:anywhere}
+header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
+.bar,main{max-width:1060px;margin:auto;padding:0 4%}
+.bar,.controls,.section,article,.identity{display:flex;align-items:center;gap:12px}
+.bar{min-height:66px;letter-spacing:-.6px;font-size:19px}
+.bar>svg{width:28px;color:var(--accent)}
+.bar b{margin-right:auto;white-space:nowrap}
+#theme svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dark .moon,html:not(.dark) .sun{display:none}
+main{padding-bottom:48px}
 small,p,time,.section span{color:var(--muted)}
-h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1px;margin:4px 0}
-.intro{margin:28px 0 22px}
-.intro small{color:var(--mint);letter-spacing:2px;font-weight:650}
-p{margin:5px 0;font-size:14px}
-.deck{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#151e2d}
-.stage{display:grid;grid-template-columns:1fr 1fr}
-article{--ink:var(--mint);flex-direction:column;justify-content:center;padding:26px 8px 18px;gap:8px;background:radial-gradient(ellipse at 50% 25%,#21413f,transparent 74%)}
-article+article{--ink:#c2afff;border-left:1px solid var(--line);background:radial-gradient(ellipse at 50% 25%,#383052,transparent 74%)}
-.face{width:clamp(86px,14vw,126px);color:var(--ink);border-radius:50%;border:3px solid transparent;padding:5px}
-.talking .face{border-color:currentColor;box-shadow:0 0 26px #ffffff22;animation:nod 1.4s ease-in-out infinite alternate}
+h1{font-size:clamp(23px,4vw,29px);letter-spacing:-1px;margin:3px 0}
+.intro{margin:26px 0 20px}
+.intro small{color:var(--accent);font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:650}
+p{margin:5px 0;font-size:13px}
+.deck,#list{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+article{--speaker:var(--caller);--wash:var(--caller-tint);flex-direction:column;justify-content:center;padding:24px 8px 16px;gap:8px;background:radial-gradient(ellipse at 50% 20%,var(--wash),transparent 74%)}
+article+article{--speaker:var(--accent);--wash:var(--tint);border-left:1px solid var(--line)}
+.face{width:clamp(86px,14vw,120px);color:var(--speaker);border-radius:50%;border:3px solid transparent;padding:5px}
+.talking .face{border-color:currentColor;box-shadow:0 0 0 5px var(--wash);animation:nod 1.4s ease-in-out infinite alternate}
 .talking .mouth{transform-origin:center;transform-box:fill-box;animation:speak .21s infinite alternate}
 @keyframes nod{to{transform:translateY(-4px) rotate(3deg)}}
 @keyframes speak{to{transform:scaleY(3)}}
-article span{font-size:13px;color:var(--ink)}
-.wave{width:85%;height:46px;color:var(--ink)}
-#caption{display:grid;place-items:center;min-height:84px;text-align:center;padding:14px 6%;font-size:18px;background:#101826}
-.controls{padding:18px;flex-wrap:wrap}
-button,select{font:inherit;color:inherit;background:#253246;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
-button:hover:enabled,select:hover{background:#374663}
-:focus-visible{outline:3px solid #ffd485;outline-offset:2px}
+article span{font-size:12px;color:var(--speaker)}
+.wave{width:85%;height:42px;color:var(--speaker)}
+#caption{display:grid;place-items:center;min-height:76px;text-align:center;padding:14px 6%;font-size:17px;font-weight:550;background:var(--bg);border-block:1px solid var(--line)}
+.controls{padding:16px;flex-wrap:wrap}
+.controls button,select{min-height:44px}
+select:hover{border-color:var(--accent)}
 button:disabled{opacity:.65;cursor:default}
-#completion:not(:empty){margin-top:16px;color:var(--mint);font-weight:700}
-#results{margin-top:16px}
-#play,#play:hover{background:var(--mint);color:#08231e;font-weight:700;min-width:94px}
-input{accent-color:var(--mint);flex:1;min-width:110px;cursor:pointer;height:30px}
-output,time{font:14px ui-monospace,monospace}
-.section{justify-content:space-between}
-h2{font-size:21px}
-#list{max-height:430px;overflow:auto;padding:5px}
-.row{display:grid;width:100%;grid-template-columns:68px 90px 1fr;text-align:left;background:transparent;border-radius:8px;gap:8px;padding:15px 10px}
-.row strong{color:var(--mint)}
-.row.bot strong{color:#c2afff}
-.row[aria-current]{background:#202d41;box-shadow:inset 3px 0 var(--mint)}
-.row small{display:block}
-#notice{color:#ffd485}
-@media(max-width:650px){.controls{gap:9px;padding:12px}input{order:-1;flex-basis:100%}output{flex:1;font-size:12px}button,select{padding:8px}#play{min-width:72px}.row{grid-template-columns:62px 1fr}.row span{grid-column:1/-1}.identity{flex-direction:column;gap:0}#caption{font-size:16px}}
+#completion:not(:empty){margin-top:16px;color:var(--accent);font-weight:650}
+#results{margin-top:14px}
+#play{min-width:94px;text-align:center}
+input{accent-color:var(--accent);flex:1;min-width:110px;padding:0;cursor:pointer;height:30px}
+output,time{font-size:13px;font-variant-numeric:tabular-nums}
+.section{justify-content:space-between;margin:22px 0 12px}
+.section span{font-size:12px}
+h2{font-size:17px;letter-spacing:-.35px;margin:0}
+#list{max-height:430px;overflow:auto;padding:6px}
+.row{display:grid;width:100%;grid-template-columns:60px 86px minmax(0,1fr);background:transparent;border:0;gap:8px;padding:14px 12px;font-weight:400}
+.row strong{color:var(--caller)}
+.row.bot strong{color:var(--accent)}
+.row[aria-current]{background:var(--tint);box-shadow:inset 3px 0 var(--accent)}
+.row small{display:block;font-size:12px;margin-top:3px}
+#notice{color:var(--warning)}
+#timing{margin-top:12px}
+@media(max-width:650px){
+  .bar{gap:6px;font-size:16px;min-height:58px}
+  .bar>svg{width:22px}
+  .demo{font-size:10px;padding:5px 8px}
+  .intro{margin:18px 0 14px}
+  .controls{gap:8px;padding:12px}
+  input{order:-1;flex-basis:100%}
+  output{flex:1;font-size:12px;white-space:nowrap}
+  button,select{padding:8px}
+  #play{min-width:70px}
+  .row{grid-template-columns:52px 1fr;gap:4px;padding:12px 10px}
+  .row span{grid-column:1/-1}
+  .identity{flex-direction:column;gap:0}
+  #caption{font-size:16px}
+}
+@media(max-width:430px){
+  .controls{display:grid;grid-template-columns:auto 1fr auto}
+  input,output{grid-column:1/-1}
+  input{width:100%}
+  output{grid-row:2;text-align:center}
+}
+@media(max-width:355px){.bar>svg{display:none}.demo{white-space:normal;line-height:1.25}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M3 15v5m7-12v18M17 3v28M24 10v14m7-10v6"/></svg><b>Say-again</b><span id="synthetic" hidden>Synthetic Conversation</span></header>
+<header><div class="bar"><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M3 15v5m7-12v18M17 3v28M24 10v14m7-10v6"/></svg><b>Say-again</b><span class="demo" id="synthetic" hidden>Synthetic Conversation</span>
+<button id="theme" class="theme-switch" aria-label="Dark mode" aria-pressed="false">
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+</button></div></header>
 <main>
 <div class="intro"><small id="mode"></small><h1></h1><p id="status"></p></div>
 <div class="deck">
@@ -80,16 +110,16 @@ h2{font-size:21px}
 <div class="identity"><b>AI assistant</b><span>Ready</span></div><svg class="wave" viewBox="0 0 320 50" aria-hidden="true"></svg>
 </article>
 </div>
-<div id="caption" lang="de"></div>
+<div id="caption"></div>
 <div class="controls">
 <button id="restart" aria-label="Restart from beginning">↺</button>
-<button id="play">▶ Play</button>
+<button class="primary" id="play">▶ Play</button>
 <input type="range" min="0" step="any" value="0" aria-label="Playback position in seconds">
 <output aria-live="off"></output>
 <select aria-label="Playback speed"><option value=".75">0.75×</option><option selected value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
 </div></div>
 <div role="status" id="completion"></div>
-<button hidden id="results">View results →</button>
+<button class="primary" hidden id="results">View results →</button>
 <p id="notice" role="status"></p>
 <p id="timing">Playback follows recorded clip lengths. Evaluation times show when the evaluator logged each turn.</p>
 <div class="section"><h2>Transcript</h2><span id="count"></span></div>
@@ -100,6 +130,21 @@ h2{font-size:21px}
 'use strict';
 const $ = s => document.querySelector(s);
 const {bundle, locale, turns, duration, title, status:execution, outcome, demo, synthetic} = JSON.parse($('#data').textContent);
+$('#caption').lang = locale;
+function syncThemeControl() {
+  const dark = document.documentElement.classList.contains('dark');
+  $('#theme').setAttribute('aria-pressed', String(dark));
+  $('#theme').title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+}
+syncThemeControl();
+const host = bundle ? window.parent : window;
+host.addEventListener('theme-change', syncThemeControl);
+$('#theme').onclick = () => {
+  const dark = document.documentElement.classList.toggle('dark');
+  host.document.documentElement.classList.toggle('dark', dark);
+  try { host.localStorage.theme = dark ? 'dark' : 'light'; } catch { /* Offline storage may be disabled. */ }
+  host.dispatchEvent(new Event('theme-change'));
+};
 const clips = turns.filter(t => t.audio);
 const cards = [...document.querySelectorAll('article')];
 const play = $('#play'), seek = $('input'), speed = $('select'), list = $('#list');
@@ -124,7 +169,7 @@ const rows = turns.map(t => {
   row.className = 'row ' + t.speaker;
   row.disabled = !t.audio;
   const text = element('span', t.text);
-  text.lang = 'de';
+  text.lang = locale;
   const info = element('small', (demo ? 'Script +' : 'Evaluation +') + (t.timestamp_ms/1000).toFixed(3) + ' s · ' + t.state +
     (t.audio ? '' : ' · Audio unavailable'));
   info.lang = 'en';

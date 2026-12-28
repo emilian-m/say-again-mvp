@@ -1,90 +1,88 @@
 <img src="assets/branding/say-again-logo.png" alt="Say-again" width="360" />
 
-# Say-Again voice evaluator
+# Say-again
 
-Evaluate a local voice assistant with a scenario-driven caller, real synthesized speech, a direct Opus WebSocket connection, and a final LLM judgment.
+Say-again tests voice assistants by having an AI caller speak to them and recording what happened. It grew out of a failed attempt to make a doctor's appointment. A receptionist can sound convincing while confirming the wrong day or asking the caller to repeat information. Say-again lets you listen to the exchange, inspect the evidence and see how the evaluator reached its verdict.
 
-```text
-Scenario → Ollama caller → locale-specific date/time speech → Piper → Opus WebSocket
-  → companion SUT (Whisper small → Ollama → Piper) → audio + recognized text
-  → Ollama judge (turn references) → deterministic appointment checks → isolated run report
+This repository contains the caller, evaluator, replay player and dashboard. The [companion receptionist](https://github.com/emilian-m/say-again-sut-mvp) is the **system under test (SUT)**. Both run locally with fictional scenarios.
+
+## Explore the interactive demo
+
+Open a generated **`say-again-demo.html`** in a browser. The file works offline. To create one, follow the [scripted demo instructions](replay/README.md#build-the-interactive-demo). A [runner feasibility artifact](docs/runner-feasibility.md) can also include a measured replay.
+
+1. Choose **Play conversation**. Select a transcript turn to jump to it, or use the timeline and playback speed controls.
+2. Listen for the requested date and time. Compare them with the receptionist's final answer. Playback follows clip lengths, so use evaluation timestamps to inspect delays.
+3. Choose **View results** or let playback finish. Check whether the call ran successfully and whether the caller achieved the goal. Open a metric and select a run to inspect its evidence.
+4. Switch dashboard modes to see where each number came from. Choose **Back to replay** to listen again.
+
+| Mode | What you see |
+|---|---|
+| Hybrid | Evidence from the measured call when available. Eligible metrics outside the measured set use separately labeled examples from 250 simulated calls. Applying run filters hides those examples. |
+| Measured only | Only results supported by the evaluation report, such as task outcome, turn counts and timing. |
+| Simulated only | The 250 fictional calls used to illustrate comparisons, incidents and other metrics. |
+
+The dashboard never pools measured and simulated calls. A dash means unavailable. A **scripted** replay has synthesized speech and no evaluation. A **measured** replay can still say **Synthetic Conversation** because the participants are fictional. To explore simulated data alone, [run the dashboard](dashboard/README.md) without speech models.
+
+## How a call works
+
+```mermaid
+flowchart TD
+    Scenario[Scenario and expected facts] --> Caller
+    subgraph Evaluator
+        Caller[Caller policy and Ollama] --> Speech[Piper caller voice]
+        Record[Turn IDs, audio and transcript] --> Judge[Ollama judge]
+        Judge --> Check[Appointment checks]
+        Check --> Report[Evaluation report]
+    end
+    subgraph SUT[Companion receptionist]
+        Whisper[Whisper recognition] --> Bot[Ollama receptionist]
+        Bot --> Reply[Piper receptionist voice]
+    end
+    Speech -->|Ogg Opus over WebSocket| Whisper
+    Reply -->|Ogg Opus, reply text and recognition metadata| Record
+    Record -->|Conversation history| Caller
+    Scenario --> Judge
+    Scenario --> Check
 ```
 
-The project began with a failed attempt to make a doctor's appointment. It benchmarks conversational behavior with fictional scenarios; the companion SUT has no real appointment backend. Twilio and Foundry are follow-up integrations.
+The caller follows a scenario and can correct a misunderstood appointment. The receptionist receives audio, while the expected facts stay with the evaluator. Both agents and the judge share a local Ollama service and use separate prompts.
 
-## Start here
+The judge evaluates the transcript using the receptionist's returned text. It cites turn IDs so the evaluator can retrieve the actual replies. For appointment scenarios, a contradictory date or time makes the result **failed**. A completion claim without a matching cited confirmation becomes **partial**. An invalid judgment remains **unassessed**.
 
-Clone both repositories into the same parent directory, then enter the evaluator checkout.
+Each attempt gets its own directory under `results/`. Start with `evaluation.json`, then compare the cited turns with the WAV files, recognized speech and model traces. [Offline audio checks](docs/local-runbook.md#audio-checks) provide a second transcription without changing the verdict.
+
+## Languages and limits
+
+| Conversation locale | Caller | Receptionist | Whisper language |
+|---|---|---|---|
+| US English (`en-US`, Compose default) | Norman | Kristin | `en` |
+| German (`de-DE`) | Thorsten | Kerstin | `de` |
+
+The dashboard controls are in English. The standalone SUT and legacy scenarios without a locale default to German.
+
+- The receptionist has no calendar or appointment database. Completion means conversational agreement.
+- The SUT handles one turn-based call at a time. There is no telephone connection, streaming or interruption handling. Noise descriptions in local scenarios guide the caller prompt.
+- English time ranges such as “from 2 PM to 3 PM” can be read as a move to 3 PM. Review those cases manually.
+- The judge can make mistakes. Check the recording when spoken and written responses may differ.
+
+## Quick local setup
+
+Use a Bash shell, Git, a running Docker engine and Docker Compose v2 with `--wait` support. The first run downloads images, dependencies, voices and several gigabytes of model data. Review the [model and voice terms](THIRD_PARTY_NOTICES.md) first.
 
 ```bash
 git clone https://github.com/emilian-m/say-again-mvp.git
 git clone https://github.com/emilian-m/say-again-sut-mvp.git
 cd say-again-mvp
-```
-
-Follow the [local runbook](docs/local-runbook.md) for build, real-model preparation, one evaluation, a six-case serial batch, audio inspection and shutdown. It documents the explicit CLI commands and schema-2 output migration.
-
-```bash
-export SUT_REPO_DIR=../say-again-sut-mvp
+export DEMO_LOCALE=en-US  # Set de-DE here for German.
 docker compose --profile evaluator build sut evaluator
 docker compose up -d --wait sut
 docker compose --profile evaluator run --rm --no-deps evaluator prepare --sut-endpoint ws://sut:8765
 docker compose --profile evaluator run --rm --no-deps evaluator run --sut-endpoint ws://sut:8765
+docker compose stop sut ollama
 ```
 
-Every attempt gets a unique directory. Reports retain partial turns, audio references, original and synthesized text, SUT transcription, raw model output, one bounded repair and failure stage. Invalid judgment is unassessed, never silently reported as task completion. English and German appointment scenarios have typed date/time facts; contradictions in final bot confirmation override an LLM false positive. Parsing is deliberately bounded and unsupported/ambiguous forms cannot establish completion.
+The last evaluation command prints a report path. Container `/output` maps to host `./results` by default. This produces a measured report and audio. To listen in a browser, [render a local replay](replay/README.md). For different checkout paths, switching languages, batch runs or tests, see the [local runbook](docs/local-runbook.md).
 
-Caller and judge have separate versioned prompts. For typed appointment scenarios, verified facts constrain follow-up actions: explicit mismatches produce a factual correction, and an established confirmation permits stopping. Initial requests and genuine questions still use model-generated speech; this hybrid caller avoids repeated invented time corrections. The SUT receives only audio/protocol metadata, never the evaluator's expected appointment facts. The SUT supports one call at a time and performs inference in a cancellable child process.
+**Privacy.** Transcript logging is off by default. Reports, recordings and exported HTML can still contain sensitive information. See [logging and retention](docs/local-runbook.md#logging-and-privacy).
 
-## Demo languages
-
-| `DEMO_LOCALE` | Caller | Receptionist | Whisper | Scenarios in `scenarios/` |
-|---|---|---|---|---|
-| `en-US` (default) | Norman | Kristin | `en` | `en_clear_formal.yaml`, `en_train_hesitant_english.yaml` |
-| `de-DE` | Thorsten | Kerstin | `de` | `de_clear_formal.yaml`, `de_train_broken_german.yaml` |
-
-For German, run `export DEMO_LOCALE=de-DE` before the build and startup commands above.
-Rebuild both images and recreate the SUT when changing locales. Each image provisions
-only its selected voice and verifies SHA-256 for the ONNX and JSON files.
-See [voice sources and licensing limits](THIRD_PARTY_NOTICES.md).
-
-The CLI defaults to the clear scenario for the chosen locale. Explicit scenario
-paths select their own locale. Legacy scenarios without a locale remain German.
-Use one locale per batch with a matching SUT. English validation accepts explicit
-US month/day/year, named months or ISO dates, and AM/PM or unambiguous 24-hour times.
-**Known limitation:** English time ranges such as “from 2 PM to 3 PM” can be
-interpreted as a move to 3 PM. Use a single explicit appointment time and
-review range-based confirmations manually. Range handling is deferred.
-
-The same cited confirmation, contradiction, repair and scoring rules apply in both languages.
-Offline audio checks read each run's scenario snapshot to choose Whisper's language.
-Use `audio-check DIRECTORY --locale en-US` for English clips without a snapshot.
-
-For native use, `python -m sayagain.voices en-US` installs the pinned caller under
-`voices/`. See [replay instructions](replay/README.md) for the two-voice scripted demo.
-The standalone dashboard defaults to English. Add `?locale=de-DE` for German
-synthetic conversations. Imported transcript text is preserved.
-
-The manual feasibility workflow exposes the same locale choices and pins
-the multilingual SUT merge `a7f4a292b1fa1e2326f6943baa3d64ad61913aa7`. Use that revision
-for reproducible local runs. Compose builds the actual sibling checkout.
-
-## Evidence and plan
-
-- [Implementation acceptance and before/after results](docs/implementation-acceptance-2026-12-20.md)
-- [Documentation index](docs/README.md)
-- [Implementation plan](docs/say-again-implementation-plan.md)
-- [Repository review](docs/say-again-repository-review.md)
-- [Six-run baseline](docs/say-again-local-run-evidence-2026-12-20.md), including recordings and failures
-- [Date/time speech comparison](docs/evidence/speech-comparison/README.md)
-
-The baseline and generated speech diagnostics use fictional data. Raw model traces, audio and transcripts can be sensitive when adapting this tool to other data; they are retained locally under the chosen results root.
-
-## Tests and license
-
-```bash
-uv sync --locked --extra test
-uv run --locked --extra test python -m pytest
-```
-
-Original code is GPL-3.0-or-later. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md) for dependencies and voice-model terms. Container runtime images and Python dependencies are pinned/locked; recorded model and voice identities still matter when comparing runs.
+[Documentation and historical reports](docs/README.md) · [Metric definitions](metric_registry/README.md) · [GPL-3.0-or-later](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

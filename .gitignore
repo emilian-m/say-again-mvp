@@ -22,3 +22,27 @@ secrets.yaml
 
 # Standalone replay embeds conversation text and audio
 replay.html
+
+# Local secrets, recordings and generated diagnostics
+.envrc
+secrets/
+.secrets/
+secrets.*
+credentials.*
+*.ppk
+*.jks
+id_rsa
+id_ed25519
+id_ecdsa
+*.wav
+*.ogg
+*.opus
+*.flac
+*.mp3
+*.m4a
+*.webm
+recordings/
+logs/
+*.log
+*.log.*
+say-again-demo.html

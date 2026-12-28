@@ -1,9 +1,12 @@
+import { license, notices } from "./src/licenses.mjs";
 import { defineConfig } from "vite";
 
 // A classic script works from file: without fetching ES modules.
 export default defineConfig({
   publicDir: false,
+  plugins: [notices],
   build: {
+    license,
     outDir: "../.artifacts/offline",
     emptyOutDir: false,
     cssCodeSplit: false,

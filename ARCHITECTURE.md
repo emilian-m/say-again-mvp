@@ -1,11 +1,19 @@
-# Architecture
+# Call lifecycle and evidence
 
-The evaluator owns expected scenario facts, caller generation, turn IDs, deadlines, raw-output traces and run reports. Ollama caller and judge prompts are independent. `appointments.py` checks only explicit supported German date/time facts; it never feeds expected values to the SUT or repairs recognized speech using the expected answer.
+See the [architecture diagram](README.md#how-a-call-works) for the audio path and the [SUT protocol](https://github.com/emilian-m/say-again-sut-mvp#protocol) for message fields.
 
-A run directory is created before scenario parsing. `RunArtifacts` checkpoints schema-2 state atomically at stage/turn boundaries. HTTP requests are cancellable, evaluator TTS runs in a child process, and FFmpeg processes have bounded waits and process-group cleanup. One schema repair is permitted per caller/judge request and is recorded separately from the original output. Cancellation is not treated as an assessed partial task outcome.
+## Before the call
 
-The companion SUT reserves one WebSocket session before touching its history. A persistent child process owns the Whisper/Ollama/Piper pipeline. The parent event loop stays responsive to busy/disconnect events. Disconnect or worker timeout kills/reaps the worker group before another session may start. Models are reused for normal sequential calls, with history reset per accepted session. Metadata and raw SUT responses preserve recognized caller text for diagnosis.
+Compose starts a shared Ollama service and the SUT. The TCP health check establishes liveness. The evaluator's `prepare` command exercises real inference and codecs, then clears warmup history. Each `run` allocates a directory before parsing the scenario. [RunArtifacts](sayagain/artifacts.py) writes atomic schema 2 checkpoints at stage and turn boundaries.
 
-Compose owns evaluator, SUT and a shared local Ollama. `prepare` explicitly warms speech/model paths and validates codecs. TCP liveness does not imply model readiness. `batch` executes serially and retains failed attempts. Docker checks lockfile freshness before frozen installation.
+## During the call
 
-The live conversation uses the SUT's supplied response text, not an independently recognized audio transcript. Optional post-run audio checks do not change this trust boundary and same-model ASR agreement is not perceptual ground truth. The local SUT simulates conversation and does not modify a real appointment system. Noise profiles are prompt context; streaming, barge-in, Twilio and Foundry are outside this milestone.
+The [runner](sayagain/runner.py) assigns turn IDs, records delivery state and preserves the raw SUT responses. The [caller policy](sayagain/caller_policy.py) uses verified appointment facts to decide when to correct a mismatch or stop. Only the synthesized request crosses the WebSocket on an audio turn.
+
+The SUT reserves a single session before resetting its history. A child process owns blocking recognition, generation and synthesis. Normal sequential calls reuse models. A disconnect during inference or a worker timeout triggers process-group cleanup before another call can start.
+
+## After the call
+
+The [judge](sayagain/agents/judge_agent.py) has its own deadline. Caller and judge requests each allow one recorded repair after validation failure. The [appointment checks](sayagain/appointments.py) compare explicit English or German date and time facts with the requested slot. Reports preserve the model verdict and the effective outcome separately.
+
+The evaluator trusts the SUT's supplied response text for the conversation and judgment. Saved audio and optional offline recognition help identify differences between that text and what the caller would hear. [Replay packaging](replay/README.md) and [dashboard calculations](dashboard/README.md) consume evidence after the run.

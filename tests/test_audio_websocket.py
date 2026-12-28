@@ -32,7 +32,12 @@ class TTS:
 
 
 @pytest.mark.parametrize("language", ["en", "de"])
-def test_audio_exchange_and_transcription(monkeypatch, tmp_path, language):
+@pytest.mark.parametrize("setting", [None, "0", "1"])
+def test_audio_exchange_and_transcription(monkeypatch, tmp_path, language, setting, caplog):
+    monkeypatch.delenv("SAYAGAIN_LOG_TRANSCRIPTS", raising=False)
+    if setting is not None:
+        monkeypatch.setenv("SAYAGAIN_LOG_TRANSCRIPTS", setting)
+    caplog.set_level("DEBUG")
     monkeypatch.setattr("sayagain.runner.wav_to_opus", AsyncMock(return_value=OPUS))
     monkeypatch.setattr("sayagain.runner.opus_to_wav", AsyncMock(return_value=b"wav"))
 
@@ -59,7 +64,16 @@ def test_audio_exchange_and_transcription(monkeypatch, tmp_path, language):
             scenario.sut.endpoint = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}"
             return await run_call(scenario, Caller(), TTS(), tmp_path)
 
-    result = asyncio.run(run())
+    artifacts = RunArtifacts(tmp_path, {})
+    try:
+        result = asyncio.run(run())
+    finally:
+        artifacts.close()
+    log = (artifacts.directory / "run.log").read_text()
+    assert ("Client said: 'Hello'" in log) == (setting == "1")
+    assert ("SUT said: 'Hello back'" in log) == (setting == "1")
+    assert "What SUT heard" not in log
+    assert "audio_bytes" not in log
     assert [t.text for t in result.transcript.turns] == ["Hello", "Hello back"]
     assert result.transcript.turns[0].sut_transcription == "What SUT heard"
     assert result.transcript.turns[0].state == "sent"

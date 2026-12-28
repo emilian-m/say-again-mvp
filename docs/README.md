@@ -1,13 +1,20 @@
-# Say-Again project documentation
+# Say-again documentation
 
-Start with the [local runbook](local-runbook.md) to build, prepare, run, inspect and stop the complete local voice evaluation cycle.
+## Current guides
 
-| Document | Purpose |
-| --- | --- |
-| [Implementation acceptance](implementation-acceptance-2026-12-20.md) | Changes, regression checks, repeated local runs, improvements and remaining limits |
-| [Implementation plan](say-again-implementation-plan.md) | Five implemented work packages and their acceptance criteria |
-| [Repository review](say-again-repository-review.md) | Original assessment of both repositories and Mac setup; historical findings |
-| [Original six-run evidence](say-again-local-run-evidence-2026-12-20.md) | Before-change observations, including the false positive and invalid outputs |
-| [Speech comparison](evidence/speech-comparison/README.md) | Frozen date/time corpus and evidence for normalization plus Whisper small |
+- [Overview and first call](../README.md) and [local runbook](local-runbook.md) for setup, batches, audio checks, privacy and tests.
+- [Architecture](../ARCHITECTURE.md) and [companion SUT](https://github.com/emilian-m/say-again-sut-mvp) for the call lifecycle and WebSocket protocol.
+- [Replay and interactive demo](../replay/README.md), [dashboard](../dashboard/README.md) and [metric registry](../metric_registry/README.md) for playback, data sources and calculation rules.
+- [Runner feasibility](runner-feasibility.md) for the manual workflow, resource limits and exported artifacts.
 
-All three original project documents and the complete original evidence archive are kept here. Historical reports describe their original revisions and should not be read as the current implementation status. New acceptance evidence includes unsuccessful development attempts as well as both completed batches. All scenarios use fictional appointment data.
+## Historical reports
+
+These documents describe earlier revisions. Use the current guides for setup. The original recordings, logs and generated reports are excluded from this checkout.
+
+| Document | What it preserves |
+|---|---|
+| [Repository review](say-again-repository-review.md) | Initial reliability and setup findings |
+| [Six-call baseline](say-again-local-run-evidence-2026-12-20.md) | Failure cases and an incorrect completion verdict |
+| [Implementation plan](say-again-implementation-plan.md) | Original acceptance criteria |
+| [Acceptance report](implementation-acceptance-2026-12-20.md) | Repeated local runs and the date and time speech comparison |
+| [Technical analysis](SAY_AGAIN_MVP_ANALYSIS.md) | Earlier schema and dashboard integration analysis |

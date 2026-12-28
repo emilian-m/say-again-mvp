@@ -228,12 +228,16 @@ export function Transcript({ c, id }: { c: Call; id?: string }) {
                 {t.event} {t.source && "↩ " + t.source}
               </mark>
             )}
-            <div lang="de">
+            <div lang={c.locale}>
               {before}
               {t.phrase && <mark>{t.phrase}</mark>}
               {after}
             </div>
-            {t.heard && <small>Heard: {t.heard}</small>}
+            {t.heard && (
+              <small>
+                Heard: <span lang={c.locale}>{t.heard}</span>
+              </small>
+            )}
             {t.audio && <audio controls src={t.audio} />}
           </article>
         );

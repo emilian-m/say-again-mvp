@@ -1,5 +1,7 @@
 # Say-Again repository review
 
+> **Historical snapshot.** This document describes earlier revisions. See the [current guides](README.md) for setup and supported behavior. Raw evidence files are excluded from this checkout.
+
 Reviewed: 20 December 2026.
 
 ## Overall assessment

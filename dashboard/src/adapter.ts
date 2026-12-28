@@ -22,6 +22,7 @@ const report = z.object({
   ended_at: field.nullish(),
   status: field,
   scenario_name: field.nullish(),
+  configuration: z.object({ locale: z.string().optional() }).nullish(),
   error: field.nullish(),
   metrics: z.object({
     iteration_count: z.number().int().nonnegative().optional(),
@@ -89,12 +90,16 @@ export function fromV2(
   const citations = m.task_completion_turn_ids;
   const substantive = (text: string) =>
     !!text.replace(/\[redacted\]/gi, "").trim();
+  const botIds = new Set(
+    turns
+      .filter((t) => t.speaker === "bot" && substantive(t.text))
+      .map((t) => t.id),
+  );
   const outcome =
     r.status === "completed" &&
     !r.error &&
     citations.length &&
-    citations.every((id) => ids.has(id)) &&
-    turns.some((t) => citations.includes(t.id) && substantive(t.text)) &&
+    citations.every((id) => botIds.has(id)) &&
     m.task_completion_evidence.some(substantive)
       ? (m.task_completion_status ?? undefined)
       : undefined;
@@ -128,8 +133,15 @@ export function fromV2(
     if (r.ended_at && m.total_duration_ms)
       samples["PERF-003"] = m.total_duration_ms;
   }
+  const locale = r.configuration?.locale;
   return {
     demo: false,
+    locale:
+      locale === "de-DE" || locale === "en-US"
+        ? locale
+        : r.scenario_name?.startsWith("de_")
+          ? "de-DE"
+          : "en-US",
     id: r.run_id,
     date: r.started_at.slice(0, 10),
     scenario: r.scenario_name ?? undefined,

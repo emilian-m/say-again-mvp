@@ -1,6 +1,6 @@
 import { fromV2, limits } from "./adapter";
 import { test, expect } from "vitest";
-import { generate } from "./synthetic";
+import { generate, recoveryEvidence } from "./synthetic";
 import {
   affected,
   batchPairs,
@@ -82,8 +82,8 @@ test("P1-03: cite observed clarification results and withhold unsupported policy
             (id === "REC-002" && t.event === "Repeat request"),
         ),
       ).toBe(true);
-      expect(evidence.at(-1)?.text).toContain(
-        value([c], id) ? "That’s for" : "I couldn’t resolve that.",
+      expect(evidence.at(-1)?.clarification?.resolved).toBe(
+        value([c], id) === 100,
       );
     }
   }
@@ -201,3 +201,25 @@ test("P1-01: an unmatched noisy observation cannot change either acoustic baseli
   });
   expect(result.n).toBe(3);
 });
+
+test.each(["en-US", "de-DE"] as const)(
+  "recovery is independent of %s wording",
+  (locale) => {
+    const calls = affected(generate(undefined, locale), "REC-002");
+    expect(calls.length).toBeGreaterThan(0);
+    for (const call of calls) {
+      const turns = call.turns.map((t) => ({ ...t, text: "…", event: "…" }));
+      const verdict = turns.find((t) => t.clarification)!;
+      const day = verdict.clarification!.day;
+      const original = turns.find((t) => t.id === call.citations[0])!;
+      const evidence = recoveryEvidence(turns, original, day);
+      expect(evidence?.result).toEqual(call.samples["REC-002"]);
+      expect(evidence?.error).toBe(call.samples["REC-001"] != null);
+      expect(evidence?.replies).toEqual(call.samples["REC-003"]);
+      expect(evidence?.citations).toEqual(call.citations);
+      expect(recoveryEvidence(turns, original, "other")).toBeUndefined();
+      delete verdict.clarification;
+      expect(recoveryEvidence(turns, original, day)).toBeUndefined();
+    }
+  },
+);
