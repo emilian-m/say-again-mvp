@@ -13,6 +13,7 @@ from sayagain.artifacts import RunArtifacts, atomic_json, sanitize_endpoint
 from sayagain.appointments import slot_check
 from sayagain.audio_codec import opus_to_wav, wav_to_opus
 from sayagain.models import CallResult, CallTranscript, CallerScript, TurnEvent
+from sayagain.ollama_client import ModelValidationExhausted
 from sayagain.runtime import deadline, seconds, remaining
 from sayagain.locales import caller_voice, check_sut
 from sayagain.scenario import load_scenario, screen_scenario
@@ -278,6 +279,11 @@ async def run_scenario(
         )
         if isinstance(error, (TimeoutError, ConversationTimeoutError)):
             status = "evaluation_timeout" if report.stage == "judge" else "timeout"
+        if status == "caller_error":
+            report.error_code = (
+                "caller_validation_exhausted" if isinstance(error, ModelValidationExhausted)
+                else "caller_generation_failed"
+            )
         if report.termination_reason is None:
             report.termination_reason = "error"
         artifacts.finish(status, str(error) or f"{report.stage} {type(error).__name__}")

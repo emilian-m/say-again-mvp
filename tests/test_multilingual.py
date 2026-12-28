@@ -239,3 +239,17 @@ def test_replay_preserves_existing_artifacts(tmp_path, monkeypatch, name):
     load.assert_not_called()
     assert list(tmp_path.iterdir()) == [existing]
     assert existing.read_bytes() == b"preserve"
+
+
+@pytest.mark.parametrize("name", ["Dr. Weber", "Weber"])
+def test_doctor_is_still_validates_the_actual_surname(name):
+    scenario = load_scenario("scenarios/en_clear_formal.yaml")
+    response = CallerTurnResponse(done=False, utterance=f"Please confirm the doctor is {name}.")
+    with pytest.raises(ValueError, match="doctor's name"):
+        caller_fidelity(response, scenario, transcript("Please repeat the name."))
+
+
+def test_doctor_is_with_title_accepts_correct_surname():
+    scenario = load_scenario("scenarios/en_clear_formal.yaml")
+    response = CallerTurnResponse(done=False, utterance="Please confirm the doctor is Dr. Schneider.")
+    assert caller_fidelity(response, scenario, transcript("Please repeat the name.")) == response

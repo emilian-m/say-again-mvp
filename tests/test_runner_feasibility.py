@@ -73,6 +73,23 @@ class RunnerFeasibilityTests(unittest.TestCase):
         self.assertFalse(data["demo"])
         return data
 
+    def test_caller_error_export_keeps_only_allowlisted_code(self):
+        self.report.update(status="caller_error", stage="caller", error="private details",
+                           error_code="caller_validation_exhausted", metrics={})
+        self.save()
+        self.assertFalse(export(self.raw, self.out))
+        content = (self.out / "evaluation.json").read_text()
+        self.assertNotIn("private", content)
+        self.assertIsNone(json.loads(content)["error"])
+        self.assertEqual(json.loads(content)["error_code"], "caller_validation_exhausted")
+
+    def test_arbitrary_diagnostic_text_is_rejected(self):
+        self.report.update(status="caller_error", stage="caller", error_code="private details")
+        self.save()
+        with self.assertRaises(ValueError):
+            export(self.raw, self.out)
+        self.assertFalse((self.out / "evaluation.json").exists())
+
     def test_replay_embeds_exported_wavs_and_outcome(self):
         self.clips()
         self.save()
