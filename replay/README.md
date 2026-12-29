@@ -39,3 +39,56 @@ node replay/player.test.cjs
 ```
 
 The Node check uses the dashboard's installed jsdom with simulated media. For a listening check, seek across turns, change speed and verify that captions and speaker highlighting match each clip.
+
+## Four-conversation public demo
+
+Use the separate generator from the evaluator root with the existing offline
+dashboard build in `.artifacts/offline/` (dashboard.js, dashboard.css and
+third-party-licenses.txt). No service or network connection is needed.
+
+```sh
+python -m replay.public_demo .artifacts/public-input --output .artifacts/public-demo
+```
+
+Supply one subdirectory per card in `.artifacts/public-input/`. Its name must
+match the schema 2 report's `scenario_name`.
+
+| Directory | Conversation |
+| --- | --- |
+| `en_demo_direct` | Straightforward change |
+| `en_demo_surname` | Difficult surname |
+| `en_demo_correction` | Time correction |
+| `en_train_hesitant_english_reschedule` | Hesitant English |
+
+Each directory contains an approved, sanitized `evaluation.json` and its
+local WAV clips. Use the same input contract as `replay.bundle`. Measured
+exports have `run_directory` set to `.`, empty configuration and clips starting
+at `turn00_caller.wav` and `turn00_sut.wav`. For scripted development fixtures
+use `{"scripted_demo": true, "locale": "en-US"}` as configuration and start
+at turn 01. Keep fixture provenance intact. The selector labels scripted calls
+and their simulated results separately.
+
+Each card needs a distinct, nonblank run ID. For raw measured calls, place
+one run directory per scenario under the same four names, for example
+`.artifacts/public-raw/en_demo_direct/20270115T090000Z-0123456789/evaluation.json`
+with its WAV files alongside it. Run the following instead of the command above.
+
+```sh
+python -m replay.public_demo .artifacts/public-raw --from-raw --output .artifacts/public-demo
+```
+
+This mode applies the feasibility sanitizer in temporary directories, requiring
+each report to match its card. Missing or withheld audio, incomplete execution
+and scripted inputs stop publication. The CI allowlist stays unchanged.
+Without `--from-raw`, inputs must already be sanitized. Use only approved
+fictional calls and review speech and text before publishing. Automated
+redaction cannot identify all private information.
+
+Choose an unused output path. Open `index.html` locally or serve the entire
+generated directory from a GitHub Pages project subdirectory. Keep all five
+files together. Choose a card, select **View results** and use **Measured only**
+to isolate recorded measurements in the existing dashboard. **All conversations**
+returns to the selector from either view.
+
+Run `python -m unittest tests.test_public_demo tests.test_replay` for offline
+regression checks with temporary fixture reports and WAV clips.

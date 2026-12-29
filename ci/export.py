@@ -93,6 +93,11 @@ def validate_metadata(report):
 
 
 def export(raw, destination):
+    """Keep the standalone feasibility workflow restricted to its original scenarios."""
+    return _export(raw, destination, (None, "de_clear_formal_reschedule", "en_clear_formal_reschedule"))
+
+
+def _export(raw, destination, scenarios, *, measured_only=False):
     export_preparation(raw, destination)
     runs = [p for p in raw.iterdir() if RUN.fullmatch(p.name) and not p.is_symlink()
             and p.is_dir()]
@@ -103,7 +108,9 @@ def export(raw, destination):
     if data.get("schema_version") != 2 or data.get("run_id") != run.name:
         raise ValueError("Unexpected report")
     report = EvalReport.model_validate(data, strict=True)
-    if report.scenario_name not in (None, "de_clear_formal_reschedule", "en_clear_formal_reschedule"):
+    if measured_only and "scripted_demo" in report.configuration:
+        raise ValueError("Unexpected scripted input")
+    if report.scenario_name not in scenarios:
         raise ValueError("Unexpected scenario")
     validate_metadata(report)
     report.run_directory = "."
