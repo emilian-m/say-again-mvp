@@ -1,0 +1,25 @@
+locale: en-US
+name: en_demo_correction
+description: Correct the requested time during the opening request for a fictional appointment.
+sut:
+  transport: websocket
+  endpoint: wss://your-bot.example/ws
+caller:
+  persona:
+    name: Morgan
+    role: Patient
+    style: Clear, polite US English.
+  goal: >-
+    I have an appointment with Dr. Bell on January 15, 2027 at 9:30 AM.
+    I start by asking to move it to January 19, 2027 at 9:30 AM, then immediately correct myself in the same request. Sorry, change it to January 19, 2027 at 3:00 PM.
+  input_profile:
+    language_profile: standard_english
+    noise_profile: none
+  behaviors:
+    max_turns: 12
+appointment:
+  doctor: Dr. Bell
+  original_date: '2027-01-15'
+  original_time: '09:30'
+  requested_date: '2027-01-19'
+  requested_time: '15:00'
