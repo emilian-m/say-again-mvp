@@ -11,6 +11,7 @@ from pathlib import Path
 from sayagain.agents import OllamaCallerAgent, OllamaJudgeAgent
 from sayagain.artifacts import RunArtifacts, atomic_json, sanitize_endpoint
 from sayagain.appointments import slot_check
+from sayagain.corrections import CorrectionTracker
 from sayagain.audio_codec import opus_to_wav, wav_to_opus
 from sayagain.models import CallResult, CallTranscript, CallerScript, TurnEvent
 from sayagain.ollama_client import ModelValidationExhausted
@@ -58,7 +59,8 @@ async def run_call(scenario, caller, synthesizer, output_dir=None, artifacts=Non
     started = time.monotonic()
     limit = seconds("CALL_TIMEOUT_SECONDS", 300)
     token = deadline.set(started + limit)
-    reason = "turn_limit"
+    reason = "exchange_limit"
+    corrections = CorrectionTracker(scenario) if scenario.appointment else None
 
     log_transcripts = os.getenv("SAYAGAIN_LOG_TRANSCRIPTS") == "1"
 
@@ -159,7 +161,14 @@ async def run_call(scenario, caller, synthesizer, output_dir=None, artifacts=Non
                         (Path(output_dir) / bot.audio_file).write_bytes(wav)
                     if log_transcripts:
                         logger.info("SUT said: %r", bot.text)
+                    if corrections:
+                        if corrections.observe(turn, bot):
+                            reason = "correction_loop"
+                        if artifacts:
+                            artifacts.report.metrics.appointment_corrections = corrections.evidence
                     checkpoint("conversation")
+                    if reason == "correction_loop":
+                        break
         if artifacts:
             artifacts.report.termination_reason = reason
         return CallResult(

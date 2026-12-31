@@ -10,16 +10,14 @@ caller:
     role: Patient
     style: Clear, polite US English.
   goal: >-
-    I have an appointment with Dr. Bell on January 15, 2027 at 9:30 AM.
-    I start by asking to move it to January 19, 2027 at 9:30 AM, then immediately correct myself in the same request. Sorry, change it to January 19, 2027 at 3:00 PM.
+    I have an appointment with Dr. Bell on March 8, 2027 at 9:30 AM.
+    Please move it to April 6, 2027 at 9:30 AM. Sorry, change it to April 6, 2027 at 3:00 PM.
   input_profile:
     language_profile: standard_english
     noise_profile: none
-  behaviors:
-    max_turns: 12
 appointment:
   doctor: Dr. Bell
-  original_date: '2027-01-15'
+  original_date: '2027-03-08'
   original_time: '09:30'
-  requested_date: '2027-01-19'
+  requested_date: '2027-04-06'
   requested_time: '15:00'

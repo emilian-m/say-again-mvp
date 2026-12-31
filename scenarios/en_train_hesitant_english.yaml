@@ -10,16 +10,15 @@ caller:
     name: Alex
     role: Patient
     style: Hesitant, concise, and polite; uses imperfect English grammar.
-  goal: I have an appointment with Dr. Wagner on February 22, 2027 at 10:00 AM and want
-    to move it to February 22, 2027 at 1:30 PM.
+  goal: >-
+    I have an appointment with Dr. Wagner on March 8, 2027 at 10:00 AM.
+    Please move it to March 8, 2027 at 3:00 PM.
   input_profile:
     language_profile: hesitant_english
     noise_profile: heavy_train
-  behaviors:
-    max_turns: 14
 appointment:
   doctor: Dr. Wagner
-  original_date: '2027-02-22'
+  original_date: '2027-03-08'
   original_time: '10:00'
-  requested_date: '2027-02-22'
-  requested_time: '13:30'
+  requested_date: '2027-03-08'
+  requested_time: '15:00'

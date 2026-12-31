@@ -15,8 +15,6 @@ caller:
   input_profile:
     language_profile: standard_english
     noise_profile: none
-  behaviors:
-    max_turns: 12
 appointment:
   doctor: Dr. Bell
   original_date: '2027-01-15'

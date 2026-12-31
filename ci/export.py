@@ -67,7 +67,8 @@ def validate_metadata(report):
                               "execution_error"}
             or report.stage not in {"startup", "connection", "caller", "tts", "encode", "send",
                                     "response", "decode", "conversation", "judge", "finished"}
-            or report.termination_reason not in {None, "caller_done", "turn_limit", "timeout",
+            or report.termination_reason not in {None, "caller_done", "turn_limit", "exchange_limit",
+                                                 "correction_loop", "timeout",
                                                  "error", "interrupted"}):
         raise ValueError("Invalid execution metadata")
     for value in (report.started_at, report.ended_at):
@@ -85,6 +86,12 @@ def validate_metadata(report):
         raise ValueError("Invalid turn metadata")
     bot_ids = {t.id for t in turns if t.speaker == "bot"}
     metrics = report.metrics
+    if metrics.appointment_corrections:
+        pairs = {(a.id, b.id) for a, b in zip(turns, turns[1:])
+                 if a.speaker == "caller" and b.speaker == "bot"}
+        if any((event.caller_turn_id, event.reply_turn_id) not in pairs
+               for event in metrics.appointment_corrections.attempts):
+            raise ValueError("Invalid correction evidence")
     slot = metrics.slot_check
     if (slot.get("status") not in ("matched", "unknown", "contradicted", "unavailable")
             or ("turn_id" in slot and slot["turn_id"] not in bot_ids)

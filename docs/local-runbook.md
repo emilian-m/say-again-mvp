@@ -19,6 +19,55 @@ The CLI chooses the clear scenario for the selected locale. An explicit scenario
 
 For a lighter run, set `OLLAMA_MODEL=qwen2.5:3b` and `WHISPER_MODEL=base` in the exported environment before startup. The [3B license](../THIRD_PARTY_NOTICES.md) restricts use to noncommercial research or evaluation without separate permission. Record the model choices when comparing results.
 
+## Conversation limits
+
+`caller.behaviors.max_turns` sets the maximum number of complete caller and
+receptionist exchanges. It defaults to five. Set it to a positive integer in
+the scenario to override it. The final reply and its audio are saved before
+the call ends with `exchange_limit`. The judge assesses the full conversation
+normally, so even the last exchange can complete the task. If a correction
+loop reaches its threshold on the same reply, `correction_loop` takes precedence.
+Existing timeouts still apply throughout the call.
+
+### Appointment correction limit
+
+English and German appointment calls stop after three consecutive unsuccessful
+corrections of the same requested date or time. To override this per scenario,
+set a positive integer in the existing caller block.
+
+```yaml
+caller:
+  behaviors:
+    max_turns: 5
+    max_failed_corrections: 3
+```
+
+The first wrong reply establishes the mismatch. A correction counts when the
+caller restates the requested value after an explicit contradiction. The next
+reply must explicitly contradict that slot again to advance its streak. A
+correct, missing or ambiguous value breaks the streak. A new wrong value for
+the same slot can still advance it. The detector uses the existing appointment
+parser and requires complete dates including the year. It does not evaluate
+doctor names or unstructured goals. Turn and time budgets still apply.
+
+For January 19 repeatedly confirmed as January 9, the fourth wrong reply ends
+the call after three unsuccessful corrections. The runner saves that reply and
+its audio, closes the conversation and sends the full transcript to the judge.
+A judged loop has `termination_reason=correction_loop`, execution status
+`completed` and effective task status `failed` under the existing contradiction
+rule. Judge failures keep their technical status and leave the verdict unset.
+
+In `evaluation.json`, `metrics.appointment_corrections` records the limit,
+caller and reply IDs, corrected slots, subsequent contradictions and stop slots.
+Its `registry_counts` cover only observed appointment corrections. EFFORT-005
+counts each correction turn once, including successful corrections. EFFORT-006
+counts a sequence once at its second unsuccessful cycle, independently of the
+stop limit. A limit of one can stop a call before it meets the registry loop
+definition. These scoped observations leave the registry's planned statuses
+unchanged. EFFORT-009 counts exchanges, EFFORT-001 uses the judge's reported
+misunderstandings and TASK-001 uses the effective verdict. A correction alone
+does not establish an avoidable repetition for EFFORT-008.
+
 ## Preparation and batches
 
 Run batches before stopping the stack. The TCP health check establishes liveness. The `prepare` command checks caller speech and codecs, warms Ollama and the receptionist’s speech pipeline, saves a preparation record and clears warmup history.

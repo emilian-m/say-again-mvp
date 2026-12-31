@@ -77,7 +77,7 @@ def test_audio_exchange_and_transcription(monkeypatch, tmp_path, language, setti
     assert [t.text for t in result.transcript.turns] == ["Hello", "Hello back"]
     assert result.transcript.turns[0].sut_transcription == "What SUT heard"
     assert result.transcript.turns[0].state == "sent"
-    assert result.termination_reason == "turn_limit"
+    assert result.termination_reason == "exchange_limit"
     assert (tmp_path / "turn00_sut.wav").read_bytes() == b"wav"
 
 
