@@ -73,6 +73,29 @@ class RunnerFeasibilityTests(unittest.TestCase):
         self.assertFalse(data["demo"])
         return data
 
+    def test_loop_export_preserves_correction_references_and_rejects_bad_pairs(self):
+        self.report["termination_reason"] = "correction_loop"
+        attempt = dict(caller_turn_id="t003", reply_turn_id="t004", corrected_slots=["date"],
+                       contradicted_again=["date"])
+        self.report["metrics"]["appointment_corrections"] = dict(
+            limit=1, attempts=[attempt], stop_slots=["date"],
+            registry_counts={"EFFORT-005": 1, "EFFORT-006": 0})
+        self.clips()
+        for turn in self.report["transcript"]["turns"].copy():
+            audio = turn["audio_file"]
+            name = audio.replace("00", "01")
+            (self.run / name).write_bytes((self.run / audio).read_bytes())
+            self.report["transcript"]["turns"].append(turn | {"audio_file": name})
+        self.save()
+        self.assertTrue(export(self.raw, self.out))
+        saved = EvalReport.model_validate_json((self.out / "evaluation.json").read_bytes())
+        self.assertEqual(saved.termination_reason, "correction_loop")
+        self.assertEqual(saved.metrics.appointment_corrections.attempts[0].reply_turn_id, "t004")
+        attempt["reply_turn_id"] = "t002"
+        self.save()
+        with self.assertRaisesRegex(ValueError, "Invalid correction evidence"):
+            export(self.raw, self.out)
+
     def test_caller_error_export_keeps_only_allowlisted_code(self):
         self.report.update(status="caller_error", stage="caller", error="private details",
                            error_code="caller_validation_exhausted", metrics={})
@@ -224,6 +247,15 @@ class RunnerFeasibilityTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "disk reserve"):
                 generate(self.out, demo=True)
         self.assertEqual(before, {p.name: p.read_bytes() for p in self.out.iterdir()})
+
+    def test_exchange_limit_and_legacy_turn_limit_are_exportable(self):
+        self.clips()
+        for reason in ("exchange_limit", "turn_limit"):
+            self.report["termination_reason"] = reason
+            self.save()
+            self.assertTrue(export(self.raw, self.out))
+            data = json.loads((self.out / "evaluation.json").read_text())
+            self.assertEqual(data["termination_reason"], reason)
 
     def test_completed_failed_task_and_piped_audio(self):
         self.save()

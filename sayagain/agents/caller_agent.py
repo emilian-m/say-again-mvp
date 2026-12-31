@@ -46,7 +46,9 @@ class OllamaCallerAgent:
         output_schema, policy = followup_policy(scenario, transcript)
         data = {
             "locale": scenario.locale,
-            "caller": scenario.caller.model_dump(mode="json"),
+            "caller": scenario.caller.model_dump(
+                mode="json", exclude={"behaviors": {"max_failed_corrections"}}
+            ),
             "appointment": scenario.appointment.model_dump(mode="json")
             if scenario.appointment
             else None,

@@ -1,6 +1,7 @@
 """Offline demo locale regression tests."""
 
 import asyncio
+from datetime import date, time
 import io
 import json
 import sys
@@ -86,6 +87,9 @@ def test_default_and_legacy(monkeypatch):
 ])
 def test_english_confirmation(text, status):
     scenario = load_scenario("scenarios/en_train_hesitant_english.yaml")
+    # Keep half-hour parsing coverage independent of the live demo schedule.
+    scenario.appointment.original_date = scenario.appointment.requested_date = date(2027, 2, 22)
+    scenario.appointment.requested_time = time(13, 30)
     history = transcript(text)
     assert slot_check(scenario, history, ["t001"])["status"] == status
     if status == "contradicted":

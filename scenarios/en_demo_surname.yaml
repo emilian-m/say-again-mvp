@@ -10,16 +10,14 @@ caller:
     role: Patient
     style: Clear, polite US English.
   goal: >-
-    I have an appointment with Dr. Szczepanski on January 15, 2027 at 9:30 AM.
-    Please move it to January 19, 2027 at 3:00 PM.
+    I have an appointment with Dr. Szczepanski on March 8, 2027 at 10:00 AM.
+    Please move it to March 8, 2027 at 3:00 PM.
   input_profile:
     language_profile: standard_english
     noise_profile: none
-  behaviors:
-    max_turns: 12
 appointment:
   doctor: Dr. Szczepanski
-  original_date: '2027-01-15'
-  original_time: '09:30'
-  requested_date: '2027-01-19'
+  original_date: '2027-03-08'
+  original_time: '10:00'
+  requested_date: '2027-03-08'
   requested_time: '15:00'

@@ -15,8 +15,6 @@ caller:
   input_profile:
     language_profile: broken_german
     noise_profile: heavy_train
-  behaviors:
-    max_turns: 14
 appointment:
   doctor: Dr. Wagner
   original_date: '2027-02-22'

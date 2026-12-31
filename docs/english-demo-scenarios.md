@@ -1,15 +1,15 @@
 # English rescheduling demos
 
-All names and bookings are fictional. Morgan has a January 15, 2027 appointment
-at 9:30 AM. The expected outcome is an affirmative rescheduling confirmation
-for January 19, 2027 at 3:00 PM with the same doctor. Only the caller inputs
-and target are fixed. Dialogue, recognition and judgments vary by run.
+All bookings are fictional. The expected outcome is explicit confirmation of
+the requested slot with the same doctor. Dates are in 2027. Dialogue and
+judgments vary by run.
 
-| File under `scenarios/` | Doctor | Required case evidence |
-|---|---|---|
-| en_demo_direct.yaml | Dr. Bell | Caller identifies the original booking and directly requests the target. Bot confirms the change. |
-| en_demo_surname.yaml | Dr. Szczepanski | Caller audio contains the surname. Compare it with the bot's spoken name and transcript. Cite any clarification and the final correct readback. |
-| en_demo_correction.yaml | Dr. Bell | In the opening turn the caller requests January 19 at 9:30 AM, then retracts that time in favor of 3:00 PM. Cite both times and the subsequent confirmation of the corrected slot. |
+| Scenario file | Doctor | Original → requested | Required evidence |
+|---|---|---|---|
+| en_demo_direct.yaml | Dr. Bell | January 15, 9:30 AM → January 19, 3 PM | Direct request and confirmation of the new date and time. |
+| en_demo_surname.yaml | Dr. Szczepanski | March 8, 10 AM → March 8, 3 PM | Compare the spoken surname and transcript. Cite any clarification and the final readback. |
+| en_demo_correction.yaml | Dr. Bell | March 8, 9:30 AM → April 6, 3 PM | The caller initially requests April 6 at 9:30 AM and corrects it to 3 PM in the opening turn. Cite both times and the final confirmation. |
+| en_train_hesitant_english.yaml | Dr. Wagner | March 8, 10 AM → March 8, 3 PM | Cite the hesitant request, any clarification and the final readback. |
 
 ## Reviewing measured evidence
 

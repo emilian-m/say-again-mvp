@@ -27,7 +27,8 @@ class InputProfile(StrictModel):
 
 
 class CallerBehaviors(StrictModel):
-    max_turns: Annotated[int, Field(gt=0)] = 12
+    max_turns: Annotated[int, Field(gt=0)] = 5
+    max_failed_corrections: Annotated[int, Field(strict=True, gt=0)] = 3
 
 
 class Caller(StrictModel):
@@ -110,7 +111,7 @@ class CallTranscript(StrictModel):
 
 class CallResult(StrictModel):
     transcript: CallTranscript
-    termination_reason: str = "turn_limit"
+    termination_reason: str = "exchange_limit"
     duration_ms: float = 0
 
 
@@ -133,7 +134,27 @@ class SynthesizedUtterance(StrictModel):
     tts_input_text: str | None = None
 
 
+Slot = Literal["date", "time"]
+
+
+class CorrectionAttempt(StrictModel):
+    caller_turn_id: Annotated[str, Field(pattern=r"^t[0-9]{3,}$")]
+    reply_turn_id: Annotated[str, Field(pattern=r"^t[0-9]{3,}$")]
+    corrected_slots: list[Slot]
+    contradicted_again: list[Slot]
+
+
+class AppointmentCorrections(StrictModel):
+    limit: int = Field(gt=0)
+    attempts: list[CorrectionAttempt] = Field(default_factory=list)
+    stop_slots: list[Slot] = Field(default_factory=list)
+    registry_counts: dict[Literal["EFFORT-005", "EFFORT-006"], Annotated[int, Field(ge=0)]] = (
+        Field(default_factory=lambda: {"EFFORT-005": 0, "EFFORT-006": 0})
+    )
+
+
 class EvaluationMetrics(StrictModel):
+    appointment_corrections: AppointmentCorrections | None = None
     task_completion_status: TaskCompletionStatus | None = None
     llm_task_completion_status: TaskCompletionStatus | None = None
     task_completion_evidence: list[str] = Field(default_factory=list)

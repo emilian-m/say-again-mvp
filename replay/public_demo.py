@@ -12,7 +12,8 @@ from replay.bundle import ROOT, bundle
 CARDS = (
     ("en_demo_direct", "A simple change", "Move an appointment with Dr. Bell to another day."),
     ("en_demo_surname", "A tricky name", "Listen for how the receptionist handles Dr. Szczepanski’s name."),
-    ("en_demo_correction", "A change of mind", "Follow a request that switches from 9:30 AM to 3:00 PM."),
+    ("en_demo_correction", "Date and time change",
+     "Morgan moves an appointment with Dr. Bell from March 8 at 9:30 AM to April 6 at 3:00 PM."),
     ("en_train_hesitant_english_reschedule", "A hesitant caller",
      "Follow a caller searching for the words to change an appointment with Dr. Wagner."),
 )
