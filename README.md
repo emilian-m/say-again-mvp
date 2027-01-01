@@ -8,6 +8,20 @@ This repository contains the caller, evaluator, replay player and dashboard. The
 
 ## Explore the interactive demo
 
+### [▶ Try the live demo](https://emilian-m.github.io/say-again-mvp/)
+
+Explore four recorded conversations between an AI caller
+and an AI receptionist. Listen to their interactions,
+inspect the evaluation results and discover where
+voice assistants succeed or fail.
+
+No installation, registration or API keys required.
+
+The conversations use fictional data. Measured results
+come from actual evaluation runs.
+
+### Offline demo
+
 Open a generated **`say-again-demo.html`** in a browser. The file works offline. To create one, follow the [scripted demo instructions](replay/README.md#build-the-interactive-demo). A [runner feasibility artifact](docs/runner-feasibility.md) can also include a measured replay.
 
 1. Choose **Play conversation**. Select a transcript turn to jump to it, or use the timeline and playback speed controls.
